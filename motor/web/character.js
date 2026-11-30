@@ -1,0 +1,220 @@
+// Personagem 2D desenhado por código (vetor em canvas) e colocado como "cartão" dentro da cena 3D.
+// Unidades do desenho em metros; origem no quadril; x = para onde o personagem olha; y = para cima.
+import * as THREE from 'three';
+
+const OL = 0.032;          // espessura do contorno preto
+const INK = '#141414';
+const L1 = 0.26, L2 = 0.25; // coxa, canela
+const A1 = 0.19, A2 = 0.18; // braço, antebraço
+
+export const BASE_POSE = {
+  bodyRot: 0, lean: 0, headTilt: 0, look: 0.5,
+  legL: { a: -0.05, k: 0.05 }, legR: { a: 0.05, k: 0.05 },
+  armL: { a: 0.35, e: 0.25 }, armR: { a: 0.35, e: 0.25 },
+  eyes: 'dot', mouth: 'none', brow: 0, sweat: 0, blush: 0,
+};
+
+export class Character {
+  constructor({ kit, size = 1024, worldSize = 3.2 }) {
+    this.kit = kit; this.size = size; this.ws = worldSize; this.ppm = size / worldSize;
+    this.hipH = 0.56;
+    this.canvas = document.createElement('canvas');
+    this.canvas.width = this.canvas.height = size;
+    this.ctx = this.canvas.getContext('2d');
+    this.tex = new THREE.CanvasTexture(this.canvas);
+    this.tex.colorSpace = THREE.SRGBColorSpace;
+    this.tex.anisotropy = 8;
+    const mat = new THREE.MeshBasicMaterial({ map: this.tex, alphaTest: 0.5, side: THREE.DoubleSide, alphaToCoverage: true });
+    mat.color.setRGB(0.92, 0.93, 0.97);
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(worldSize, worldSize), mat);
+    this.facing = 1;
+    // sombra "blob"
+    const sc = document.createElement('canvas'); sc.width = sc.height = 128;
+    const g = sc.getContext('2d'); const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+    gr.addColorStop(0, 'rgba(0,0,0,0.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    const st = new THREE.CanvasTexture(sc);
+    this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false }));
+    this.shadow.rotation.x = -Math.PI / 2; this.shadow.renderOrder = 1;
+    this.group = new THREE.Group(); this.group.add(this.mesh); this.group.add(this.shadow);
+  }
+
+  // root = posição dos pés no mundo; cam = câmera; dir = vetor (mundo) da direção "para frente" do personagem
+  place(root, cam, pose, dir) {
+    const right = new THREE.Vector3(); cam.getWorldDirection(right);
+    right.cross(cam.up).setY(0).normalize();
+    if (dir) {
+      const d = dir.x * right.x + dir.z * right.z;
+      if (Math.abs(d) > 0.12) this.facing = d > 0 ? 1 : -1;
+    }
+    this.mesh.position.set(root.x, root.y + this.hipH, root.z);
+    this.mesh.rotation.set(0, Math.atan2(cam.position.x - root.x, cam.position.z - root.z), 0);
+    const h = Math.max(0, root.y + (pose.groundOffset || 0));
+    this.shadow.position.set(root.x, 0.03, root.z);
+    const s = (pose.shadowW || 0.9) * (1 - Math.min(0.6, h * 0.35));
+    this.shadow.scale.set(s, s * 0.55, 1);
+    this.shadow.material.opacity = 1 - Math.min(0.7, h * 0.4);
+    this.draw(pose);
+  }
+
+  draw(p) {
+    const c = this.ctx, s = this.size, k = this.ppm, K = this.kit, f = this.facing;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, s, s);
+    c.translate(s / 2, s / 2); c.scale(k * f, -k);
+    c.rotate(-(p.bodyRot || 0));
+    c.lineCap = 'round'; c.lineJoin = 'round';
+
+    // ---- pernas
+    const leg = (hx, L) => {
+      const a = L.a, a2 = L.a - L.k;
+      const kn = [hx + L1 * Math.sin(a), -L1 * Math.cos(a)];
+      const ft = [kn[0] + L2 * Math.sin(a2), kn[1] - L2 * Math.cos(a2)];
+      return { h: [hx, 0.02], kn, ft, a2 };
+    };
+    const drawLeg = (g) => {
+      const w = 0.07;
+      line(c, [g.h, g.kn, g.ft], w + OL * 2, INK);
+      line(c, [g.h, g.kn], w, K.skin);
+      // meião
+      const mid = [g.kn[0] * 0.75 + g.ft[0] * 0.25, g.kn[1] * 0.75 + g.ft[1] * 0.25];
+      line(c, [mid, g.ft], w, K.socks);
+      // chuteira
+      c.save(); c.translate(g.ft[0] + Math.cos(g.a2) * 0.045, g.ft[1] + Math.sin(g.a2) * 0.045); c.rotate(g.a2);
+      c.beginPath(); c.ellipse(0, 0, 0.1, 0.05, 0, 0, Math.PI * 2);
+      c.fillStyle = K.boots || '#1b1b1b'; c.fill(); c.lineWidth = OL; c.strokeStyle = INK; c.stroke();
+      c.restore();
+    };
+    const gL = leg(-0.075, p.legL), gR = leg(0.075, p.legR);
+    drawLeg(gL); drawLeg(gR);
+
+    // ---- tronco (com inclinação própria)
+    c.save(); c.translate(0, 0.05); c.rotate(-(p.lean || 0)); c.translate(0, -0.05);
+    const tor = () => { c.beginPath(); c.ellipse(0, 0.33, 0.225, 0.31, 0, 0, Math.PI * 2); };
+    const shoulderY = 0.5;
+    const arm = (side, A) => {
+      const sh = [side * 0.18, shoulderY];
+      const el = [sh[0] + side * A1 * Math.sin(A.a), sh[1] - A1 * Math.cos(A.a)];
+      const b = A.a + A.e;
+      const hd = [el[0] + side * A2 * Math.sin(b), el[1] - A2 * Math.cos(b)];
+      return { sh, el, hd };
+    };
+    const drawArm = (g) => {
+      const w = 0.055;
+      line(c, [g.sh, g.el, g.hd], w + OL * 2, INK);
+      line(c, [g.sh, g.el, g.hd], w, K.skin);
+      const sl = [g.sh[0] * 0.45 + g.el[0] * 0.55, g.sh[1] * 0.45 + g.el[1] * 0.55];
+      line(c, [g.sh, sl], w + 0.03, K.sleeve || K.shirt);
+      const r = K.gloves ? 0.075 : 0.048;
+      c.beginPath(); c.arc(g.hd[0], g.hd[1], r, 0, Math.PI * 2);
+      c.fillStyle = K.gloves || K.skin; c.fill(); c.lineWidth = OL; c.strokeStyle = INK; c.stroke();
+    };
+    const aL = arm(-1, p.armL), aR = arm(1, p.armR);
+
+    // corpo
+    c.save(); tor(); c.clip();
+    c.fillStyle = K.shirt; c.fillRect(-0.4, -0.1, 0.8, 0.9);
+    if (K.stripe) { c.fillStyle = K.stripe; for (let x = -0.4; x < 0.4; x += 0.12) c.fillRect(x, -0.1, 0.055, 0.9); }
+    if (K.sash) { c.fillStyle = K.sash; c.beginPath(); c.moveTo(-0.3, 0.6); c.lineTo(-0.18, 0.66); c.lineTo(0.3, 0.12); c.lineTo(0.18, 0.06); c.fill(); }
+    // sombra lateral do corpo (volume)
+    const gr = c.createLinearGradient(-0.22, 0, 0.22, 0);
+    gr.addColorStop(0, 'rgba(255,255,255,0.10)'); gr.addColorStop(0.6, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.22)');
+    c.fillStyle = gr; c.fillRect(-0.4, -0.1, 0.8, 0.9);
+    // calção
+    c.fillStyle = K.shorts; c.fillRect(-0.4, -0.1, 0.8, 0.23);
+    c.strokeStyle = INK; c.lineWidth = OL * 0.6; c.beginPath(); c.moveTo(-0.3, 0.13); c.lineTo(0.3, 0.13); c.stroke();
+    // número
+    c.save(); c.scale(f * 0.01, -0.01); c.fillStyle = K.numberColor || '#fff'; c.font = 'bold 17px Arial';
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 1.4; c.strokeStyle = INK;
+    c.strokeText(K.number || '', 4 * f, -34); c.fillText(K.number || '', 4 * f, -34); c.restore();
+    c.restore();
+    tor(); c.lineWidth = OL; c.strokeStyle = INK; c.stroke();
+    // gola
+    c.beginPath(); c.moveTo(-0.07, 0.62); c.lineTo(0, 0.55); c.lineTo(0.07, 0.62); c.lineWidth = OL * 0.7; c.stroke();
+
+    drawArm(aL); drawArm(aR);
+
+    // ---- cabeça
+    c.save(); c.translate(0, 0.6); c.rotate(-(p.headTilt || 0)); c.translate(0, -0.6);
+    const hx = 0.02 + (p.look || 0) * 0.02, hy = 0.93, R = 0.355;
+    const head = () => { c.beginPath(); c.arc(hx, hy, R, 0, Math.PI * 2); };
+    head();
+    const hg = c.createRadialGradient(hx - 0.1, hy + 0.12, 0.02, hx, hy, R);
+    hg.addColorStop(0, shade(K.skin, 1.12)); hg.addColorStop(0.75, K.skin); hg.addColorStop(1, shade(K.skin, 0.82));
+    c.fillStyle = hg; c.fill();
+    // cabelo
+    c.save(); head(); c.clip(); c.fillStyle = K.hair;
+    if (K.hairStyle === 'curly') {
+      for (let i = 0; i < 9; i++) { const ang = Math.PI * (0.05 + i * 0.11); c.beginPath(); c.arc(hx + Math.cos(ang) * 0.31, hy + Math.sin(ang) * 0.31, 0.105, 0, 7); c.fill(); }
+      c.beginPath(); c.arc(hx, hy + 0.27, 0.26, 0, 7); c.fill();
+    } else if (K.hairStyle !== 'bald') {
+      c.beginPath(); c.moveTo(hx - 0.37, hy + 0.07);
+      c.quadraticCurveTo(hx - 0.2, hy + 0.14, hx - 0.06, hy + 0.1);
+      c.quadraticCurveTo(hx + 0.08, hy + 0.17, hx + 0.37, hy + 0.07);
+      c.lineTo(hx + 0.37, hy + 0.45); c.lineTo(hx - 0.37, hy + 0.45); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.12)'; c.beginPath(); c.ellipse(hx - 0.08, hy + 0.23, 0.12, 0.04, -0.2, 0, 7); c.fill();
+    }
+    c.restore();
+    head(); c.lineWidth = OL; c.strokeStyle = INK; c.stroke();
+
+    // rosto
+    const lx = (p.look || 0) * 0.08, ex = 0.11, ey = hy + 0.02;
+    c.fillStyle = INK; c.strokeStyle = INK;
+    const eyes = p.eyes;
+    for (const sd of [-1, 1]) {
+      const x = hx + lx + sd * ex;
+      if (eyes === 'wide') {
+        c.beginPath(); c.arc(x, ey, 0.065, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = OL * 0.7; c.stroke();
+        c.beginPath(); c.arc(x + lx * 0.35, ey, 0.026, 0, 7); c.fillStyle = INK; c.fill();
+      } else if (eyes === 'happy') {
+        c.beginPath(); c.arc(x, ey - 0.02, 0.045, 0.15 * Math.PI, 0.85 * Math.PI); c.lineWidth = OL * 0.9; c.stroke();
+      } else if (eyes === 'closed') {
+        c.beginPath(); c.moveTo(x - 0.045, ey + sd * 0.01); c.lineTo(x + 0.045, ey - sd * 0.01); c.lineWidth = OL * 0.9; c.stroke();
+      } else {
+        c.beginPath(); c.ellipse(x, ey, 0.036, 0.05, 0, 0, 7); c.fill();
+      }
+      if (p.brow) { // sobrancelha (positivo = brava/foco)
+        c.beginPath(); c.moveTo(x - 0.05, ey + 0.1 + sd * p.brow * 0.03); c.lineTo(x + 0.05, ey + 0.1 - sd * p.brow * 0.03);
+        c.lineWidth = OL * 0.8; c.stroke();
+      }
+    }
+    if (p.blush) { c.fillStyle = `rgba(255,90,90,${0.35 * p.blush})`; for (const sd of [-1, 1]) { c.beginPath(); c.ellipse(hx + lx + sd * 0.16, hy - 0.07, 0.05, 0.03, 0, 0, 7); c.fill(); } }
+    const mx = hx + lx * 0.8, my = hy - 0.13;
+    c.lineWidth = OL * 0.8; c.strokeStyle = INK;
+    switch (p.mouth) {
+      case 'smile': c.beginPath(); c.arc(mx, my + 0.04, 0.07, 1.15 * Math.PI, 1.85 * Math.PI); c.stroke(); break;
+      case 'frown': c.beginPath(); c.arc(mx, my - 0.07, 0.07, 0.2 * Math.PI, 0.8 * Math.PI); c.stroke(); break;
+      case 'o': c.beginPath(); c.ellipse(mx, my, 0.03, 0.04, 0, 0, 7); c.fillStyle = '#3a1010'; c.fill(); c.stroke(); break;
+      case 'open': {
+        c.beginPath(); c.ellipse(mx, my - 0.01, 0.075, 0.07, 0, 0, 7); c.fillStyle = '#3a1010'; c.fill();
+        c.save(); c.clip(); c.fillStyle = '#e0605e'; c.beginPath(); c.ellipse(mx, my - 0.07, 0.05, 0.035, 0, 0, 7); c.fill(); c.restore();
+        c.beginPath(); c.ellipse(mx, my - 0.01, 0.075, 0.07, 0, 0, 7); c.stroke(); break;
+      }
+      case 'grin': case 'clench': {
+        const w = p.mouth === 'grin' ? 0.12 : 0.09, h = p.mouth === 'grin' ? 0.075 : 0.05;
+        rrect(c, mx - w, my - h, w * 2, h * 1.6, 0.03); c.fillStyle = '#fff'; c.fill(); c.stroke();
+        c.lineWidth = OL * 0.5; c.beginPath(); c.moveTo(mx - w, my - h + h * 0.8); c.lineTo(mx + w, my - h + h * 0.8);
+        for (let i = 1; i < 4; i++) { const x = mx - w + i * w / 2; c.moveTo(x, my - h); c.lineTo(x, my - h + h * 1.6); }
+        c.stroke(); break;
+      }
+    }
+    if (p.sweat) { // gota de suor estilo emoji
+      const sx = hx - 0.3, sy = hy + 0.16;
+      c.beginPath(); c.moveTo(sx, sy + 0.09); c.quadraticCurveTo(sx + 0.06, sy - 0.02, sx, sy - 0.04); c.quadraticCurveTo(sx - 0.06, sy - 0.02, sx, sy + 0.09);
+      c.fillStyle = '#8fd4ff'; c.fill(); c.lineWidth = OL * 0.6; c.strokeStyle = '#1a4a7a'; c.stroke();
+    }
+    c.restore(); // cabeça
+    c.restore(); // tronco
+    this.tex.needsUpdate = true;
+  }
+}
+
+function line(c, pts, w, col) {
+  c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+  c.lineWidth = w; c.strokeStyle = col; c.stroke();
+}
+function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function shade(hex, m) {
+  const n = parseInt(hex.slice(1), 16); const r = Math.min(255, ((n >> 16) & 255) * m), g = Math.min(255, ((n >> 8) & 255) * m), b = Math.min(255, (n & 255) * m);
+  return `rgb(${r | 0},${g | 0},${b | 0})`;
+}
