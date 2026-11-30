@@ -1,0 +1,94 @@
+// Objetos de cena extras: lousa no cavalete, setas táticas, anéis, tabuleiro de xadrez, bola dourada.
+import * as THREE from 'three';
+import { clamp } from './util.js';
+
+export function buildProps(scene) {
+  const P = {};
+
+  // ---------------- lousa (quadro-negro) num cavalete na lateral do campo
+  const bc = document.createElement('canvas'); bc.width = 1400; bc.height = 1000;
+  const bt = new THREE.CanvasTexture(bc); bt.colorSpace = THREE.SRGBColorSpace; bt.anisotropy = 8;
+  const board = new THREE.Group();
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.0), new THREE.MeshStandardMaterial({ map: bt, roughness: 0.95 }));
+  face.position.z = 0.04; board.add(face);
+  const wood = new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.7 });
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.2, 0.07), wood); board.add(frame);
+  const tray = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.06, 0.16), wood); tray.position.set(0, -1.07, 0.1); board.add(tray);
+  for (const sx of [-1, 1]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.09, 3.6, 0.09), wood); leg.position.set(sx * 1.25, -0.55, -0.15); leg.rotation.z = sx * 0.06; board.add(leg); }
+  const chalk = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 8), new THREE.MeshStandardMaterial({ color: 0xffffff })); chalk.rotation.z = Math.PI / 2; chalk.position.set(0.7, -1.02, 0.12); board.add(chalk);
+  board.position.set(-31.5, 1.75, -20); board.rotation.y = Math.PI / 2 - 0.25; board.rotation.x = -0.06;
+  scene.add(board); board.visible = false; P.board = board;
+  // escreve linhas com "giz" de forma progressiva. lines: [{t:'texto', size, color, circle?}], prog 0..1
+  const chalkNoise = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * 0.55})`; g.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2, 1 + Math.random() * 2); } return c; })();
+  P.setBoard = (lines, prog) => {
+    const key = JSON.stringify(lines) + prog.toFixed(3); if (P._bk === key) return; P._bk = key;
+    const g = bc.getContext('2d');
+    g.fillStyle = '#1f3b2c'; g.fillRect(0, 0, 1400, 1000);
+    for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${0.015 + (i % 3) * 0.006})`; g.beginPath(); g.ellipse((i * 137) % 1400, (i * 251) % 1000, 220, 60, i, 0, 7); g.fill(); }
+    let total = lines.reduce((a, l) => a + l.t.length, 0), used = 0;
+    let y = 120 + (4 - lines.length) * 60;
+    for (const l of lines) {
+      const size = l.size || 120; g.font = `900 ${size}px Nunito, Arial`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const share = l.t.length / total; const lp = clamp((prog - used) / share, 0, 1); used += share;
+      const w = g.measureText(l.t).width;
+      g.save(); g.beginPath(); g.rect(700 - w / 2 - 10, y - size, (w + 20) * lp, size * 2); g.clip();
+      g.fillStyle = l.color || '#f3f3ea'; g.fillText(l.t, 700, y);
+      if (l.underline) { g.strokeStyle = l.color || '#f3f3ea'; g.lineWidth = 9; g.beginPath(); g.moveTo(700 - w / 2, y + size * 0.6); g.lineTo(700 + w / 2, y + size * 0.6); g.stroke(); }
+      g.restore();
+      if (l.circle && lp >= 1) { const cp = clamp((prog - used) * 6, 0, 1); g.strokeStyle = '#ffd23f'; g.lineWidth = 12; g.beginPath(); g.ellipse(700, y, w / 2 + 50, size * 0.75, -0.04, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2.1 * cp); g.stroke(); }
+      y += size * 1.45;
+    }
+    g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 0.5;
+    for (let x = 0; x < 1400; x += 256) for (let yy = 0; yy < 1000; yy += 256) g.drawImage(chalkNoise, x, yy);
+    g.globalCompositeOperation = 'destination-over'; g.globalAlpha = 1; g.fillStyle = '#1f3b2c'; g.fillRect(0, 0, 1400, 1000);
+    g.globalCompositeOperation = 'source-over';
+    bt.needsUpdate = true;
+  };
+
+  // ---------------- setas táticas no gramado
+  const arrowShape = (() => { const s = new THREE.Shape(); s.moveTo(-0.5, 0); s.lineTo(0.5, 0); s.lineTo(0.5, 0.82); s.lineTo(1.0, 0.82); s.lineTo(0, 1.0 + 0.001); s.lineTo(-1.0, 0.82); s.lineTo(-0.5, 0.82); s.closePath(); return s; })();
+  const arrowGeo = new THREE.ShapeGeometry(arrowShape);
+  P.arrows = [];
+  P.addArrow = (color) => {
+    const m = new THREE.Mesh(arrowGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
+    m.material.color.multiplyScalar(1.3); m.rotation.x = -Math.PI / 2; m.renderOrder = 3; m.visible = false; scene.add(m); P.arrows.push(m); return m;
+  };
+  // desenha seta de (x0,z0) para (x1,z1) com largura w e progresso p
+  P.setArrow = (m, x0, z0, x1, z1, w, p) => {
+    m.visible = p > 0.001; if (!m.visible) return;
+    const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) * p;
+    m.position.set(x0, 0.06, z0); m.scale.set(w, L, 1);
+    m.rotation.set(-Math.PI / 2, Math.atan2(-dx, -dz), 0, 'YXZ');
+  };
+
+  // ---------------- anéis de destaque (amarelos) no chão
+  P.rings = [];
+  for (let i = 0; i < 12; i++) {
+    const r = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.05, 48), new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }));
+    r.material.color.multiplyScalar(1.4); r.rotation.x = -Math.PI / 2; r.renderOrder = 3; r.visible = false; scene.add(r); P.rings.push(r);
+  }
+  P.hideTactics = () => { for (const a of P.arrows) a.visible = false; for (const r of P.rings) r.visible = false; };
+
+  // ---------------- tabuleiro de xadrez no gramado com peças
+  const chess = new THREE.Group();
+  const sq = 0.55;
+  const light = new THREE.MeshStandardMaterial({ color: 0xf1e3c6, roughness: 0.5 }), dark = new THREE.MeshStandardMaterial({ color: 0x5b3a22, roughness: 0.5 });
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const t = new THREE.Mesh(new THREE.BoxGeometry(sq, 0.08, sq), (i + j) % 2 ? dark : light); t.position.set((i - 3.5) * sq, 0.04, (j - 3.5) * sq); chess.add(t); }
+  const rim = new THREE.Mesh(new THREE.BoxGeometry(sq * 8 + 0.3, 0.07, sq * 8 + 0.3), new THREE.MeshStandardMaterial({ color: 0x3a2414 })); rim.position.y = 0.03; chess.add(rim);
+  const lathe = (pts, mat) => new THREE.Mesh(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 32), mat);
+  const pawnPts = [[0, 0], [0.2, 0], [0.2, 0.05], [0.15, 0.08], [0.09, 0.2], [0.07, 0.32], [0.12, 0.34], [0.07, 0.37], [0.11, 0.43], [0.11, 0.5], [0.06, 0.56], [0, 0.57]];
+  const kingPts = [[0, 0], [0.24, 0], [0.24, 0.06], [0.17, 0.1], [0.11, 0.3], [0.09, 0.55], [0.16, 0.58], [0.1, 0.62], [0.15, 0.72], [0.13, 0.8], [0, 0.82]];
+  const blue = new THREE.MeshStandardMaterial({ color: 0x1f4fbf, roughness: 0.35, metalness: 0.1 });
+  const red = new THREE.MeshStandardMaterial({ color: 0xd4202c, roughness: 0.35, metalness: 0.1 });
+  const place = (mesh, i, j, s = 1) => { mesh.position.set((i - 3.5) * sq, 0.08, (j - 3.5) * sq); mesh.scale.setScalar(s); chess.add(mesh); return mesh; };
+  for (const [i, j] of [[1, 6], [2, 5], [4, 6], [5, 6], [6, 5]]) place(lathe(pawnPts, blue), i, j, 1.1);
+  for (const [i, j] of [[1, 2], [3, 1], [5, 2], [6, 1]]) place(lathe(pawnPts, red), i, j, 1.1);
+  const kB = place(lathe(kingPts, blue), 3, 7, 1.25); const cB = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.2, 0.05), blue); cB.position.y = 0.88; kB.add(cB); const cB2 = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.05, 0.05), blue); cB2.position.y = 0.9; kB.add(cB2);
+  const kR = place(lathe(kingPts, red), 4, 0, 1.25); const cR = cB.clone(); cR.material = red; kR.add(cR); const cR2 = cB2.clone(); cR2.material = red; kR.add(cR2);
+  chess.position.set(0, 0, 5); chess.visible = false; scene.add(chess); P.chess = chess; P.chessSq = sq;
+  P.chessCell = (i, j) => new THREE.Vector3(chess.position.x + (i - 3.5) * sq, 0.08, chess.position.z + (j - 3.5) * sq);
+
+  // ---------------- material da bola dourada ("gol de ouro")
+  P.goldMat = new THREE.MeshStandardMaterial({ color: 0xffc53d, metalness: 0.85, roughness: 0.25, emissive: 0x6a4500, emissiveIntensity: 0.7 });
+  return P;
+}

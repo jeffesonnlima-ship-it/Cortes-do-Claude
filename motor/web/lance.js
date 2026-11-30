@@ -268,3 +268,4 @@ export function frameState(v) {
   const confettiT = shot.kind === 'celeb' ? tau - 6.4 : -1;
   return { v, tau, shot, striker, ball, keeper, defender, cam, focusPt, excite, flash, replay: shot.kind === 'replay', confettiT, celebCenter: CELEB.clone().add(V(1, 0, -1)), score: tau >= T_LINE ? 1 : 0 };
 }
+export { remapMain, runPose, camMain, camReplay, camCeleb, T_KICK, T_LINE, B, TGT, K0, D0, CELEB, V_KICK_MAIN };

@@ -47,11 +47,16 @@ export class Character {
       const d = dir.x * right.x + dir.z * right.z;
       if (Math.abs(d) > 0.12) this.facing = d > 0 ? 1 : -1;
     }
-    this.mesh.position.set(root.x, root.y + this.hipH, root.z);
-    this.mesh.rotation.set(0, Math.atan2(cam.position.x - root.x, cam.position.z - root.z), 0);
+    const hd = Math.hypot(cam.position.x - root.x, cam.position.z - root.z);
+    const elev = Math.atan2(cam.position.y - (root.y + this.hipH), hd);
+    const tilt = Math.max(0, elev - 0.3) * 0.9;
+    this.mesh.rotation.set(-tilt, Math.atan2(cam.position.x - root.x, cam.position.z - root.z), 0, 'YXZ');
+    const sc = pose.scale || 1; this.mesh.scale.setScalar(sc);
+    const off = new THREE.Vector3(0, this.hipH * sc, 0).applyEuler(this.mesh.rotation);
+    this.mesh.position.set(root.x + off.x, root.y + off.y, root.z + off.z);
     const h = Math.max(0, root.y + (pose.groundOffset || 0));
     this.shadow.position.set(root.x, 0.03, root.z);
-    const s = (pose.shadowW || 0.9) * (1 - Math.min(0.6, h * 0.35));
+    const s = (pose.shadowW || 0.9) * (pose.scale || 1) * (1 - Math.min(0.6, h * 0.35));
     this.shadow.scale.set(s, s * 0.55, 1);
     this.shadow.material.opacity = 1 - Math.min(0.7, h * 0.4);
     this.draw(pose);
@@ -212,6 +217,16 @@ export class Character {
       const sx = hx - 0.3, sy = hy + 0.14;
       c.beginPath(); c.moveTo(sx, sy + 0.09); c.quadraticCurveTo(sx + 0.06, sy - 0.02, sx, sy - 0.04); c.quadraticCurveTo(sx - 0.06, sy - 0.02, sx, sy + 0.09);
       c.fillStyle = '#8fd4ff'; c.fill(); c.lineWidth = OL * 0.6; c.strokeStyle = '#1a4a7a'; c.stroke();
+    }
+    if (p.bulb) { // lâmpada da "ideia"
+      const k2 = p.bulb, bx = hx + 0.05, by = hy + R + 0.27;
+      c.save(); c.translate(bx, by); c.scale(k2, k2);
+      const gl = c.createRadialGradient(0, 0.03, 0.01, 0, 0.03, 0.3); gl.addColorStop(0, 'rgba(255,240,120,0.9)'); gl.addColorStop(1, 'rgba(255,220,60,0)');
+      c.fillStyle = gl; c.beginPath(); c.arc(0, 0.03, 0.3, 0, 7); c.fill();
+      c.beginPath(); c.arc(0, 0.05, 0.11, 0, 7); c.fillStyle = '#ffe66b'; c.fill(); c.lineWidth = OL * 0.8; c.strokeStyle = INK; c.stroke();
+      rrect(c, -0.055, -0.14, 0.11, 0.1, 0.02); c.fillStyle = '#9aa3ad'; c.fill(); c.stroke();
+      c.lineWidth = OL * 0.6; for (let i = 0; i < 7; i++) { const an = Math.PI * (0.05 + i * 0.15); c.beginPath(); c.moveTo(Math.cos(an) * 0.16, 0.05 + Math.sin(an) * 0.16); c.lineTo(Math.cos(an) * 0.22, 0.05 + Math.sin(an) * 0.22); c.stroke(); }
+      c.restore();
     }
     c.restore(); // cabeça
     c.restore(); // tronco

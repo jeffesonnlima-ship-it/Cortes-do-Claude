@@ -12,6 +12,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((a, x, i, arr) => (
 const W = +(args.w || 1080), H = +(args.h || 1920), FPS = +(args.fps || 30);
 const out = path.resolve(args.out || 'frames'); fs.mkdirSync(out, { recursive: true });
 const from = +(args.from || 0), to = +(args.to || 10);
+const DUR = +(args.dur || 10);
 const times = args.only ? args.only.split(',').map(Number) : Array.from({ length: Math.round((to - from) * FPS) }, (_, i) => from + i / FPS);
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript' };
@@ -25,14 +26,14 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const page = await browser.newPage({ viewport: { width: W, height: H } });
 page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('[page]', m.text()); });
 page.on('pageerror', e => console.log('[pageerror]', e.message));
-await page.goto(`http://localhost:${port}/web/index.html?w=${W}&h=${H}`);
+await page.goto(`http://localhost:${port}/web/${args.page || 'index.html'}?w=${W}&h=${H}`);
 await page.waitForFunction('window.READY === true', null, { timeout: 120000 });
 
 const t0 = Date.now();
 for (let i = 0; i < times.length; i++) {
   const v = times[i];
   const info = await page.evaluate((v) => window.renderFrame(v), v);
-  const data = await page.evaluate(() => document.querySelector('canvas').toDataURL('image/jpeg', 0.94));
+  const data = await page.evaluate(() => (document.getElementById('out') || document.querySelector('canvas')).toDataURL('image/jpeg', 0.94));
   const name = args.only ? `t_${v.toFixed(2)}.jpg` : `f_${String(Math.round((v - 0) * FPS)).padStart(4, '0')}.jpg`;
   fs.writeFileSync(path.join(out, name), Buffer.from(data.split(',')[1], 'base64'));
   if (i % 15 === 0 || args.only) console.log(`${name} v=${v.toFixed(2)} tau=${info.tau.toFixed(2)} ${info.shot} (${((Date.now() - t0) / (i + 1) / 1000).toFixed(2)}s/quadro)`);

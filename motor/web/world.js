@@ -131,7 +131,7 @@ export function buildWorld(scene, renderer) {
     g.fillStyle = '#23262e'; g.fillRect(0, 0, w, h);
     const cw = w / PEOPLE_X, ch = h / PEOPLE_Y;
     const skins = ['#f1c7a0', '#e0ac7e', '#c68a5c', '#8d5a3b', '#5e3b26', '#f6d3b5'];
-    const shirts = ['#ff7a1a', '#ff7a1a', '#ff8c2e', '#f26a00', '#ffffff', '#6ec6ff', '#6ec6ff', '#1d3d7a', '#ff7a1a', '#ffd23f', '#e8e8e8'];
+    const shirts = ['#1f4fbf', '#1f4fbf', '#ffc72c', '#2a5fd6', '#ffffff', '#d4202c', '#d4202c', '#0a7a3a', '#ffc72c', '#fcd116', '#e8e8e8'];
     const hairs = ['#1a1a1a', '#3b2416', '#6b4423', '#d9b36c', '#111', '#555'];
     for (let r = 0; r < PEOPLE_Y; r++) for (let cI = 0; cI < PEOPLE_X; cI++) {
       const x0 = cI * cw, y0 = r * ch; const cx = x0 + cw / 2 + (R() - 0.5) * cw * 0.15;
@@ -188,7 +188,7 @@ export function buildWorld(scene, renderer) {
 
   // ---------- placas de publicidade (LED) — marcas fictícias
   const adTex = canvasTex(2048, 64, (g, w, h) => {
-    const ads = [['FUTEBOL 3D', '#0b1a4a', '#ffd23f'], ['GOL DE PLACA', '#ff7a1a', '#ffffff'], ['ARENA TV', '#111', '#6ef0ff'], ['BOLA NA REDE', '#0f5c2e', '#ffffff'], ['CHUTEIRA X', '#c4122f', '#fff']];
+    const ads = [['FUTZUANDO', '#0a7a3a', '#ffd23f'], ['GOL DE PLACA', '#ff7a1a', '#ffffff'], ['FUTZUANDO', '#111', '#7dff7a'], ['BOLA NA REDE', '#0f5c2e', '#ffffff'], ['CHUTEIRA X', '#c4122f', '#fff']];
     const cw = w / 5; ads.forEach(([t, bg, fg], i) => { g.fillStyle = bg; g.fillRect(i * cw, 0, cw, h); g.fillStyle = fg; g.font = 'bold 40px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, i * cw + cw / 2, h / 2 + 2); });
   });
   adTex.wrapS = THREE.RepeatWrapping;
@@ -201,17 +201,19 @@ export function buildWorld(scene, renderer) {
   // ---------- placar de LED
   const sbCanvas = document.createElement('canvas'); sbCanvas.width = 1024; sbCanvas.height = 320;
   const sbTex = new THREE.CanvasTexture(sbCanvas); sbTex.colorSpace = THREE.SRGBColorSpace;
-  W.setScore = (a, b) => {
-    if (W._score === a + 'x' + b) return; W._score = a + 'x' + b;
+  W.setBoard = (l1, l2 = '') => {
+    const key = l1 + '|' + l2; if (W._score === key) return; W._score = key;
     const g = sbCanvas.getContext('2d'); g.fillStyle = '#05070c'; g.fillRect(0, 0, 1024, 320);
-    g.fillStyle = '#ffb43a'; g.font = 'bold 96px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(`LEÕES ${a} x ${b} FALCÕES`, 512, 165);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const fit = (txt, size, y, col) => { g.font = `bold ${size}px Arial`; const w = g.measureText(txt).width; const k = Math.min(1, 960 / w); g.save(); g.translate(512, y); g.scale(k, 1); g.fillStyle = col; g.fillText(txt, 0, 0); g.restore(); };
+    if (l2) { fit(l1, 92, 115, '#ffb43a'); fit(l2, 74, 235, '#7fe3ff'); } else fit(l1, 100, 165, '#ffb43a');
     g.fillStyle = 'rgba(5,7,12,0.55)'; for (let y = 0; y < 320; y += 6) g.fillRect(0, y, 1024, 2); for (let x = 0; x < 1024; x += 6) g.fillRect(x, 0, 2, 320);
     sbTex.needsUpdate = true;
   };
+  W.setScore = (a, b) => W.setBoard(`LEÕES ${a} x ${b} FALCÕES`);
   W.setScore(0, 0);
   const sbMat = new THREE.MeshBasicMaterial({ map: sbTex }); sbMat.color.setScalar(2.2);
-  const sb = new THREE.Mesh(new THREE.PlaneGeometry(22, 6.9), sbMat); sb.position.set(0, 33, G - 30); scene.add(sb);
+  const sb = new THREE.Mesh(new THREE.PlaneGeometry(22, 6.9), sbMat); sb.position.set(0, 33, G - 30); scene.add(sb); W.sbPos = sb.position.clone();
   const sbFrame = new THREE.Mesh(new THREE.BoxGeometry(23, 7.8, 0.8), roofMat); sbFrame.position.set(0, 33, G - 30.5); scene.add(sbFrame);
 
   // ---------- refletores
@@ -256,7 +258,7 @@ export function buildWorld(scene, renderer) {
 
   // ---------- bandeiras na torcida (pano com onda)
   const flags = [];
-  const flagCols = [['#ff7a1a', '#ffffff'], ['#1d3d7a', '#ff7a1a'], ['#ff7a1a', '#111111'], ['#ffffff', '#ff7a1a']];
+  const flagCols = [['#1f4fbf', '#ffc72c'], ['#d4202c', '#0a7a3a'], ['#1f4fbf', '#ffc72c'], ['#d4202c', '#fcd116']];
   for (let i = 0; i < 18; i++) {
     const [c1, c2] = flagCols[i % 4];
     const t = canvasTex(128, 80, (g, w, h) => { g.fillStyle = c1; g.fillRect(0, 0, w, h); g.fillStyle = c2; g.fillRect(0, h * 0.36, w, h * 0.28); });
@@ -304,6 +306,7 @@ export function buildWorld(scene, renderer) {
     const data = [];
     for (let i = 0; i < N; i++) { im.setColorAt(i, cols[i % cols.length]); data.push({ x: (R() - 0.5) * 9, y: 3 + R() * 6, z: (R() - 0.5) * 9, vy: 0.5 + R() * 0.9, ph: R() * 10, sp: 2 + R() * 4, ax: R(), ay: R() }); }
     im.visible = false; scene.add(im);
+    W.setConfettiColors = (arr) => { const cs = arr.map(c => new THREE.Color(c)); for (let i = 0; i < N; i++) im.setColorAt(i, cs[i % cs.length]); im.instanceColor.needsUpdate = true; };
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
     W.confetti = (center, t) => {
       im.visible = t > 0;
