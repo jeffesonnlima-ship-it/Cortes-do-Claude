@@ -1,0 +1,235 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<script src="words.js"></script>
+<style>
+:root{--navy:#0E1F4D;--deep:#071233;--ink:#050C24;--gold:#D3AF59;--gold2:#EBD08F;--wpp:#25D366}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:var(--ink);font-family:'Inter',sans-serif;color:#fff}
+#root{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute}
+#bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#1A2E68 0%,#0E1F4D 38%,#071233 70%,#050C24 100%)}
+.ring{position:absolute;border-radius:50%;border:1.5px solid rgba(211,175,89,.2)}
+#head{position:absolute;left:0;right:0;top:58px;height:180px;text-align:center}
+.hl{position:absolute;left:20px;right:20px;top:0}
+.hl .lb{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:800;letter-spacing:3px;color:var(--ink);background:var(--gold);border-radius:999px;padding:6px 14px;text-transform:uppercase}
+.hl .lb.o{background:transparent;color:var(--gold);padding:6px 0}
+.hl .tt{font-family:'Inter Display','Inter';font-weight:800;font-size:40px;letter-spacing:-1.2px;line-height:1.05;margin-top:12px}
+.hl .tt em{font-style:normal;color:var(--gold2)}
+#dots{position:absolute;left:0;right:0;top:220px;display:flex;justify-content:center;gap:10px}
+#dots div{height:8px;width:8px;border-radius:4px;background:rgba(255,255,255,.2)}
+#phoneWrap{position:absolute;left:0;top:0;width:540px;height:960px}
+#phone{position:absolute;left:0;top:0;width:320px;height:669px;transform-origin:0 0;border-radius:48px;background:linear-gradient(145deg,#2a2f3d,#0b0d14);box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 2px #3a4152,inset 0 0 0 2px #000}
+#screen{position:absolute;left:10px;top:10px;width:300px;height:649px;border-radius:38px;overflow:hidden;background:#000}
+#sbar{position:absolute;left:0;top:0;width:300px;height:22px;display:flex;align-items:center;justify-content:space-between;padding:4px 26px 0;font-size:11px;font-weight:700;color:#fff;z-index:3}
+#notch{position:absolute;left:115px;top:6px;width:70px;height:18px;border-radius:10px;background:#000;z-index:4}
+.shot{position:absolute;left:0;top:22px;width:300px;height:627px}
+#mask{position:absolute;left:0;top:0;z-index:4;pointer-events:none}
+#spot{position:absolute;border-radius:14px;border:3px solid #D3AF59;box-shadow:0 0 26px 6px rgba(211,175,89,.55);pointer-events:none;z-index:5}
+#finger{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 4px rgba(211,175,89,.9),0 6px 18px rgba(0,0,0,.5);z-index:8}
+#ripple{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;border:3px solid #fff;z-index:7}
+#glare{position:absolute;inset:0;border-radius:38px;background:linear-gradient(115deg,rgba(255,255,255,.14) 0%,transparent 28%);pointer-events:none;z-index:9}
+#inst{position:absolute;left:40px;top:220px;width:220px;height:210px;border-radius:24px;background:rgba(14,31,77,.96);border:1.5px solid rgba(211,175,89,.6);z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.badge{position:absolute;white-space:nowrap;border-radius:999px;padding:10px 18px;font-weight:800;font-size:16px;box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;align-items:center;gap:8px}
+.bg-gold{background:var(--gold);color:var(--ink)}.bg-navy{background:var(--navy);color:#fff;border:1.5px solid rgba(211,175,89,.6)}
+#flash{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,240,205,.9),rgba(211,175,89,.25) 45%,transparent 75%);opacity:0;pointer-events:none}
+.vign{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(2,6,20,.7) 100%);pointer-events:none}
+.big{font-family:'Inter Display','Inter';font-weight:900;letter-spacing:-1.5px}
+</style></head>
+<body><div id="root">
+<div id="bg"></div><div id="rings"></div><div id="parts" class="abs" style="inset:0"></div>
+
+<div id="intro" class="abs" style="inset:0">
+  <div id="iLogoW" class="abs" style="left:170px;top:250px;width:200px;height:200px">
+    <div id="iHalo" class="abs" style="inset:-70px;border-radius:50%;background:radial-gradient(circle,rgba(211,175,89,.5),transparent 65%)"></div>
+    <img src="logo.png" class="abs" style="inset:0;width:200px;height:200px;border-radius:50%;box-shadow:0 0 0 5px #D3AF59,0 20px 50px rgba(0,0,0,.6)">
+  </div>
+  <div id="iPaz" class="abs" style="left:0;right:0;top:500px;text-align:center">
+    <div style="font-size:16px;font-weight:800;letter-spacing:5px;color:var(--gold)">PAZ DO SENHOR,</div>
+    <div class="big" style="font-size:80px;margin-top:4px">irmãos!</div>
+  </div>
+</div>
+
+<div id="phoneWrap"><div id="phone"><div id="screen">
+  <div id="sbar"><span>11:22</span><span style="display:flex;gap:4px;align-items:center">
+    <svg width="16" height="10" viewBox="0 0 16 10" fill="currentColor"><rect x="0" y="6" width="3" height="4" rx="1"/><rect x="4.5" y="4" width="3" height="6" rx="1"/><rect x="9" y="2" width="3" height="8" rx="1"/><rect x="13" y="0" width="3" height="10" rx="1"/></svg>
+    <svg width="22" height="11" viewBox="0 0 22 11"><rect x=".5" y=".5" width="18" height="10" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="13" height="7" rx="1.5" fill="currentColor"/></svg></span></div>
+  <div id="notch"></div>
+  <img id="sh1" class="shot" src="img/c1.png"><img id="sh2" class="shot" src="img/c2.png"><img id="sh3" class="shot" src="img/c3.png"><img id="sh4" class="shot" src="img/c4.png"><img id="sh5" class="shot" src="img/c5.png"><img id="sh6" class="shot" src="img/c6.png">
+  <svg id="mask" width="300" height="649" viewBox="0 0 300 649"><path id="maskP" fill="rgba(5,12,36,.6)" fill-rule="evenodd" d=""/></svg>
+  <div id="spot"></div>
+  <div id="inst"><svg width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="44" fill="none" stroke="rgba(211,175,89,.2)" stroke-width="9"/><circle id="iRing" cx="55" cy="55" r="44" fill="none" stroke="#D3AF59" stroke-width="9" stroke-linecap="round" transform="rotate(-90 55 55)"/>
+    <path id="iCheck" d="M36 56 L50 70 L76 42" fill="none" stroke="#EBD08F" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div id="iTxt" style="font-weight:800;font-size:18px;margin-top:12px">Instalando…</div></div>
+  <div id="ripple"></div><div id="finger"></div>
+  <div id="glare"></div>
+</div></div></div>
+
+<div id="headBg" class="abs" style="left:0;right:0;top:0;height:300px;background:linear-gradient(180deg,#050C24 0%,rgba(7,18,51,.95) 66%,rgba(7,18,51,0) 100%);pointer-events:none"></div>
+<div id="head"></div>
+<div id="dots"></div>
+
+<!-- badges -->
+<div id="bC1" class="badge bg-navy">⛪&#xFE0E; Cultos</div>
+<div id="bC2" class="badge bg-navy">Eventos</div>
+<div id="bC3" class="badge bg-navy">Devocional</div>
+<div id="bC4" class="badge bg-navy">Quiz</div>
+<div id="bC5" class="badge bg-gold">e muito mais!</div>
+<div id="bSimples" class="badge bg-gold"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="#050C24"/><path d="M5 9.5 L8 12 L13 6" fill="none" stroke="#D3AF59" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>É bem simples!</div>
+<div id="bWpp" class="badge" style="background:#25D366;color:#05210f"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z" fill="#05210f"/></svg>Grupo da igreja</div>
+<div id="bNao" class="badge bg-navy"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#D3AF59" stroke-width="2.4"/><path d="M12 7v6M12 16.5v.5" stroke="#D3AF59" stroke-width="2.6" stroke-linecap="round"/></svg>Ainda não instalado</div>
+<div id="bAdd" class="badge bg-navy" style="flex-direction:column;align-items:flex-start;gap:2px;border-radius:18px;padding:12px 18px"><span style="font-size:12px;letter-spacing:2px;color:var(--gold)">EM ALGUNS CELULARES:</span><span>“Adicionar à tela inicial”</span></div>
+<div id="bNome" class="badge bg-gold">AD Missão SGA</div>
+<div id="bConta" class="badge bg-gold"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="#050C24"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7Z" fill="#050C24"/></svg>Crie sua conta</div>
+<div id="bRank" class="badge bg-gold"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M7 3h10v4a5 5 0 0 1-10 0Z M7 5H3v1a4 4 0 0 0 4 4 M17 5h4v1a4 4 0 0 1-4 4 M10 14h4v3h-4Z M7 20h10v1H7Z" fill="#050C24" stroke="#050C24" stroke-width="1.5" stroke-linejoin="round"/></svg>Participe do ranking!</div>
+
+<!-- outro -->
+<div id="outro" class="abs" style="inset:0">
+  <div id="oLogo" class="abs" style="left:190px;top:140px;width:160px;height:160px"><div class="abs" style="inset:-60px;border-radius:50%;background:radial-gradient(circle,rgba(211,175,89,.45),transparent 65%)"></div>
+    <img src="logo.png" class="abs" style="inset:0;width:160px;height:160px;border-radius:50%;box-shadow:0 0 0 4px #D3AF59,0 20px 50px rgba(0,0,0,.6)"></div>
+  <div id="oName" class="abs" style="left:0;right:0;top:330px;text-align:center"><div style="font-size:15px;font-weight:800;letter-spacing:5px;color:var(--gold)">APP</div><div class="big" style="font-size:52px;margin-top:2px">Missão de Cristo</div></div>
+  <div id="oSlogan" class="abs" style="left:30px;right:30px;top:430px;text-align:center;font-size:26px;font-weight:700;line-height:1.3;color:#DCE3F5">Conectados pela <span style="color:var(--gold2)">fé</span>,<br>unidos em <span style="color:var(--gold2)">Cristo</span>!</div>
+  <div id="oShare" class="abs" style="left:70px;top:560px;width:400px;height:72px;border-radius:22px;background:#25D366;color:#05210f;font-weight:900;font-size:21px;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 18px 40px rgba(37,211,102,.3)">
+    <svg width="26" height="26" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" fill="#05210f"/><circle cx="6" cy="12" r="3" fill="#05210f"/><circle cx="18" cy="19" r="3" fill="#05210f"/><path d="M8.6 10.5 L15.4 6.5 M8.6 13.5 L15.4 17.5" stroke="#05210f" stroke-width="2.2"/></svg>Compartilhe com os irmãos</div>
+  <div id="oDeus" class="abs" style="left:0;right:0;top:680px;text-align:center"><div class="big" style="font-size:54px">Deus <span style="color:var(--gold2)">abençoe!</span></div>
+    <div style="font-size:13px;font-weight:700;letter-spacing:3px;color:#AEB9D6;margin-top:8px">AD MISSÃO DE CRISTO · SÃO GONÇALO DO AMARANTE</div></div>
+</div>
+<div id="flash"></div><div class="vign"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), p=(t,a,b)=>cl((t-a)/(b-a));
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, eo=x=>1-Math.pow(1-x,3), eo5=x=>1-Math.pow(1-x,5), ei=x=>x*x*x;
+const bk=x=>{const c1=1.6,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2);};
+const lerp=(a,b,x)=>a+(b-a)*x;
+function W(pref,after=0){const w=WD.find(w=>w[0]>=after&&w[2].toLowerCase().replace(/[^a-z0-9à-ú]/g,'').startsWith(pref));if(!w)throw new Error(pref);return w[0];}
+const T={irmaos:W('irmãos'),app:W('aplicativo'),cultos:W('cultos'),eventos:W('eventos'),devoc:W('devocional'),quiz1:W('quiz'),muito:W('muito'),instalar:W('instalar'),simples:W('simples'),
+ primeiro:W('primeiro'),whats:W('whatsapp'),link:W('link'),toqueLink:W('toque',19),abre:W('aplicativo',20),naveg:W('navegador'),instalado:W('instalado'),
+ toque3:W('toque',27),pontinhos:W('pontinhos'),menu:W('menu'),desca:W('desça'),opInst:W('instalar',33),alguns:W('alguns'),adicionar:W('adicionar'),toqueNela:W('toque',40),
+ agora4:W('agora',41),duas:W('duas'),toque1:W('toque',44),primeira:W('primeira'),pronto:W('pronto'),instal:W('instalação'),segundos:W('segundos'),
+ agora5:W('agora',51),lista:W('lista'),icone:W('ícone'),nome:W('nome'),abra:W('abre'),crie:W('crie'),quiz2:W('quiz',65),ranking:W('ranking'),
+ appM:W('app',68),conect:W('conectados'),comp:W('compartilhe'),deus:W('deus'),END:79.0};
+const K=300/720, sx=x=>x*K, sy=y=>(y-52)*K+22;            // screen-local
+const box=(x0,y0,x1,y1)=>({x:sx(x0),y:sy(y0),w:(x1-x0)*K,h:(y1-y0)*K});
+const ctr=b=>[b.x+b.w/2+10,b.y+b.h/2+10];                   // phone-local center
+const B={bubble:box(155,1130,697,1432),link:box(170,1330,690,1420),addr:box(95,1458,430,1542),dots:box(636,1462,708,1540),
+ inst:box(92,1296,684,1374),menu:box(64,205,708,1545),sheet:box(48,1188,672,1510),opt1:box(48,1188,672,1368),icon:box(22,186,198,404),top3:box(33,183,688,490),me:box(33,830,688,922)};
+const TAPS=[[T.toqueLink+0.15,670-250+0,1375],[T.pontinhos+0.1,672,1500],[T.toqueNela+0.15,330,1334],[T.primeira+0.1,380,1280],[T.abra-0.05,108,262]];
+TAPS[0][1]=420;
+// headlines [t, label, title, solidLabel, step]
+const HL=[[T.app-0.2,'Novidade','Nossa igreja tem <em>aplicativo!</em>',0,0],[T.instalar-0.2,'Tutorial · Android','Como <em>instalar</em> no seu celular',0,0],
+ [T.primeiro-0.2,'Passo 1','Abra o link no <em>WhatsApp</em>',1,1],[T.abre-0.2,'Passo 2','O app abre no <em>navegador</em>',1,2],
+ [T.toque3-0.2,'Passo 3','Toque nos <em>três pontinhos</em>',1,3],[T.desca-0.2,'Passo 3','<em>Instalar e criar atalho</em>',1,3],
+ [T.agora4-0.2,'Passo 4','Toque na <em>primeira opção</em>',1,4],[T.pronto-0.2,'Passo 4','<em>Pronto!</em> App instalado',1,4],
+ [T.agora5-0.2,'Passo 5','Procure o ícone <em>AD Missão SGA</em>',1,5],[T.abra-0.2,'Agora é com você','Abra e crie sua <em>conta</em>',0,6],
+ [T.quiz2-0.2,'Quiz bíblico','Apareça no <em>ranking</em>',0,6]];
+HL.forEach((h,i)=>{const d=document.createElement('div');d.className='hl';d.id='hl'+i;d.innerHTML=`<div class="lb ${h[3]?'':'o'}">${h[1]}</div><div class="tt">${h[2]}</div>`;$('head').appendChild(d);});
+for(let i=0;i<5;i++){$('dots').appendChild(document.createElement('div'));}
+// camera [timeReached,dur,scale,fx,fy,rotY,rotX]
+const PC=[160,335];
+const CAM=[[0,0,0.9,...PC,26,6],[T.app+1.2,1.4,0.96,...PC,-8,2],[T.instalar,0.8,1.0,...PC,0,0],
+ [T.primeiro+0.3,0.5,1.0,...PC,0,0],[T.link+0.2,0.7,1.55,...ctr(B.link),0,0],
+ [T.abre+0.3,0.5,1.0,...PC,0,0],[T.naveg+0.25,0.6,1.6,...ctr(B.addr),0,0],[T.instalado+0.2,0.6,1.0,...PC,0,0],
+ [T.toque3+0.25,0.6,1.75,ctr(B.dots)[0]-40,ctr(B.dots)[1]-30,0,0],[T.menu+0.3,0.6,1.0,...PC,0,0],
+ [T.opInst+0.2,0.6,1.45,...ctr(B.inst),0,0],[T.alguns+0.2,0.5,1.15,160,400,-8,0],[T.toqueNela,0.5,1.45,...ctr(B.inst),0,0],
+ [T.agora4+0.3,0.5,1.0,...PC,0,0],[T.duas+0.2,0.6,1.35,...ctr(B.sheet),0,0],[T.pronto,0.5,1.0,...PC,0,0],
+ [T.agora5+0.3,0.5,1.0,...PC,0,0],[T.icone,0.7,1.9,ctr(B.icon)[0]+30,ctr(B.icon)[1]+20,0,0],
+ [T.abra+0.4,0.5,1.0,...PC,0,0],[T.ranking+0.2,0.6,1.15,160,240,0,0],[T.appM+0.6,0.8,0.7,...PC,-16,8]];
+const C=[270,605];
+function cam(t){let st=CAM[0].slice(2);for(let i=1;i<CAM.length;i++){const k=CAM[i];const a=k[0]-k[1];if(t<=a)break;const q=eio(p(t,a,k[0]));st=st.map((v,j)=>lerp(v,k[2+j],q));}return st;}
+// spotlights [t0,t1,box]
+const SP=[[T.link-0.05,T.toqueLink+0.4,B.link],[T.naveg,T.instalado-0.1,B.addr],[T.toque3+0.1,T.menu-0.3,B.dots],[T.opInst-0.05,T.agora4-0.4,B.inst],
+ [T.duas,T.primeira-0.1,B.sheet],[T.primeira-0.05,T.pronto-0.2,B.opt1],[T.icone-0.1,T.abra-0.2,B.icon],[T.ranking-0.1,T.appM,B.top3]];
+// screens [t, idx, type]
+const SCR=[[0,2,'none'],[T.primeiro,1,'slide'],[T.abre-0.1,2,'slide'],[T.menu-0.35,3,'fade'],[T.agora4-0.1,4,'up'],[T.agora5-0.1,6,'fade'],[T.abra+0.15,2,'zoom'],[T.quiz2-0.1,5,'slide']];
+const SB={1:['#0B1014','#fff'],2:['#060D20','#fff'],3:['#060D20','#fff'],4:['#02050C','#ccc'],5:['#132C64','#fff'],6:['#000','#fff']};
+// decor
+[[270,330,260],[270,330,390],[60,820,220],[500,120,180]].forEach(([x,y,r],i)=>{const e=document.createElement('div');e.className='ring';e.style.cssText+=`left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px`;e.dataset.i=i;$('rings').appendChild(e);});
+for(let i=0;i<40;i++){const e=document.createElement('div');e.className='abs';const s=2+((i*13)%4);e.style.cssText=`width:${s}px;height:${s}px;border-radius:50%;background:#EBD08F;box-shadow:0 0 ${s*3}px #D3AF59`;e.dataset.x=(i*97)%540;e.dataset.sp=14+((i*31)%30);e.dataset.ph=(i*.37)%1;$('parts').appendChild(e);}
+$('iRing').style.strokeDasharray=2*Math.PI*44;$('iCheck').style.strokeDasharray=80;
+$('bC1').innerHTML='Cultos';
+
+function badge(id,t,t0,t1,x,y,rot=0){const e=$(id);const q=bk(p(t,t0,t0+0.35)),o=p(t,t1-0.2,t1);
+  e.style.display=(t>t0&&t<t1)?'flex':'none';e.style.left=x+'px';e.style.top=y+'px';e.style.transform=`scale(${Math.max(0,q)*(1-o*0.3)}) rotate(${rot}deg)`;e.style.opacity=1-o;}
+function render(t){
+  $('rings').querySelectorAll('.ring').forEach(r=>{const i=+r.dataset.i;r.style.transform=`scale(${1+0.05*Math.sin(t*0.6+i)}) translate(${Math.sin(t*0.3+i)*10}px,${Math.cos(t*0.25+i)*8}px)`;});
+  $('parts').querySelectorAll('div').forEach(e=>{const y=960-((t*(+e.dataset.sp)+(+e.dataset.ph)*1000)%1000);e.style.left=(+e.dataset.x+Math.sin(t+(+e.dataset.ph)*9)*12)+'px';e.style.top=y+'px';e.style.opacity=0.25+0.3*Math.sin(t*2+(+e.dataset.ph)*20);});
+  // intro
+  const io=p(t,T.app-0.6,T.app);
+  $('intro').style.display=t<T.app+0.1?'block':'none';
+  const lq=bk(p(t,0.05,0.65));$('iLogoW').style.transform=`translateY(${-ei(io)*240}px) scale(${Math.max(0,lq)*lerp(1,0.4,eo(io))})`;$('iLogoW').style.opacity=1-io;
+  $('iHalo').style.opacity=0.7+0.3*Math.sin(t*4);
+  const pq=p(t,0.4,0.8);$('iPaz').firstElementChild.style.opacity=pq;
+  const gq=p(t,T.irmaos-0.08,T.irmaos+0.18);const ig=$('iPaz').lastElementChild;ig.style.opacity=gq;ig.style.transform=`scale(${lerp(1.6,1,eo5(gq))})`;ig.style.filter=`blur(${(1-gq)*8}px)`;
+  $('iPaz').style.opacity=1-io;$('iPaz').style.transform=`translateY(${io*60}px)`;
+  // headlines
+  let step=0;
+  HL.forEach((h,i)=>{const e=$('hl'+i);const t0=h[0],t1=i<HL.length-1?HL[i+1][0]:T.appM;
+    const q=p(t,t0,t0+0.35),o=p(t,t1-0.05,t1+0.2);const vis=t>=t0&&t<t1+0.2;e.style.display=vis?'block':'none';if(t>=t0)step=h[4];
+    if(vis){e.style.opacity=q*(1-o);e.style.transform=`translateY(${(1-eo(q))*24-o*18}px)`;e.style.filter=`blur(${(1-q)*6+o*6}px)`;}});
+  const dv=t>T.primeiro-0.2&&t<T.appM;$('dots').style.opacity=dv?p(t,T.primeiro-0.2,T.primeiro+0.2):0;
+  [...$('dots').children].forEach((d,i)=>{const on=i+1<=step;d.style.width=(i+1===step?28:8)+'px';d.style.background=on?'#D3AF59':'rgba(255,255,255,.2)';});
+  // phone
+  const ph=$('phone');
+  const enter=eo5(p(t,T.app-0.4,T.app+0.8));const out=eio(p(t,T.appM,T.appM+0.8));
+  const [s,fx,fy,ry,rx]=cam(t);
+  const Tx=C[0]-s*fx, Ty=C[1]-s*fy+(1-enter)*720+out*560;
+  ph.style.transform=`translate(${Tx}px,${Ty}px) scale(${s})`;
+  $('phoneWrap').style.transform=(Math.abs(ry)<0.05&&Math.abs(rx)<0.05)?'none':`perspective(1400px) rotateY(${ry}deg) rotateX(${rx}deg)`;
+  $('phoneWrap').style.transformOrigin=`${C[0]}px ${C[1]}px`;
+  $('phoneWrap').style.opacity=t<T.app-0.4?0:1-out;
+  $('headBg').style.opacity=p(t,T.app-0.4,T.app)*(1-p(t,T.appM,T.appM+0.4));
+  // screens
+  let cur=2,prev=2,sw=-10,typ='none';for(const [ts,i,ty] of SCR){if(t>=ts){prev=cur;cur=i;sw=ts;typ=ty;}}
+  const sq=eio(p(t,sw,sw+0.45));
+  for(let i=1;i<=6;i++){const e=$('sh'+i);e.style.filter='none';e.style.opacity=1;e.style.transformOrigin='50% 50%';
+    if(i===cur){e.style.display='block';e.style.zIndex=2;
+      if(typ==='slide')e.style.transform=`translateX(${(1-sq)*300}px)`;
+      else if(typ==='up')e.style.transform=`translateY(${(1-sq)*627}px)`;
+      else if(typ==='fade'){e.style.transform=`scale(${lerp(1.06,1,sq)})`;e.style.opacity=sq;}
+      else if(typ==='zoom'){e.style.transformOrigin=`${sx(108)}px ${sy(262)-22}px`;e.style.transform=`scale(${lerp(0.15,1,sq)})`;e.style.opacity=cl(sq*2);}
+      else e.style.transform='none';}
+    else if(i===prev&&sq<1){e.style.display='block';e.style.zIndex=1;e.style.transform=typ==='slide'?`translateX(${-sq*90}px)`:'none';e.style.filter=`brightness(${1-sq*0.4})`;}
+    else e.style.display='none';}
+  const sbc=SB[sq<0.5?prev:cur];$('sbar').style.background=sbc[0];$('sbar').style.color=sbc[1];
+  // spotlight
+  const sp=$('spot');let shown=false;
+  for(const [t0,t1,b] of SP){if(t>t0-0.05&&t<t1+0.25){const q=eo(p(t,t0,t0+0.3)),o=p(t,t1,t1+0.25);shown=true;
+    const pad=lerp(14,4,q),x=b.x-pad,y=b.y-pad,w=b.w+pad*2,h=b.h+pad*2,r=14;
+    sp.style.left=x+'px';sp.style.top=y+'px';sp.style.width=w+'px';sp.style.height=h+'px';sp.style.opacity=q*(1-o);
+    $('maskP').setAttribute('d',`M0 0H300V649H0Z M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w} ${y+r}V${y+h-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+h-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`);
+    $('mask').style.opacity=q*(1-o);}}
+  sp.style.display=shown?'block':'none';$('mask').style.display=shown?'block':'none';
+  // finger taps
+  const fg=$('finger'),rp=$('ripple');fg.style.display='none';rp.style.display='none';
+  for(const [tt,ox,oy] of TAPS){if(t>tt-0.9&&t<tt+0.5){const X=sx(ox),Y=sy(oy);const mv=eo(p(t,tt-0.9,tt-0.15));
+      fg.style.display='block';fg.style.left=lerp(X+60,X,mv)+'px';fg.style.top=lerp(Y+90,Y,mv)+'px';
+      const press=t>tt-0.08&&t<tt+0.12;fg.style.transform=`scale(${press?0.78:1})`;fg.style.opacity=Math.min(cl(mv*2),1-p(t,tt+0.3,tt+0.5));
+      const rq=p(t,tt,tt+0.45);if(rq>0&&rq<1){rp.style.display='block';rp.style.left=X+'px';rp.style.top=Y+'px';rp.style.transform=`scale(${1+rq*3.5})`;rp.style.opacity=1-rq;}}}
+  // install overlay
+  const iv=t>T.pronto-0.1&&t<T.agora5-0.15;$('inst').style.display=iv?'flex':'none';
+  if(iv){const a=bk(p(t,T.pronto-0.1,T.pronto+0.3)),o=p(t,T.agora5-0.45,T.agora5-0.15);$('inst').style.transform=`scale(${Math.max(0,a)*(1-o*0.3)})`;$('inst').style.opacity=1-o;
+    const pr=eio(p(t,T.instal,T.segundos+0.2));$('iRing').style.strokeDashoffset=2*Math.PI*44*(1-pr);
+    const dn=p(t,T.segundos+0.2,T.segundos+0.5);$('iCheck').style.strokeDashoffset=80*(1-dn);$('iTxt').textContent=dn>0?'App instalado!':(pr>0?'Instalando… '+Math.round(pr*100)+'%':'Instalando…');}
+  // badges (absolute)
+  const P=(lx,ly)=>[Tx+s*lx,Ty+s*ly];
+  badge('bC1',t,T.cultos-0.1,T.instalar-0.2,26,400,-6);badge('bC2',t,T.eventos-0.1,T.instalar-0.2,392,470,5);
+  badge('bC3',t,T.devoc-0.1,T.instalar-0.2,18,560,-4);badge('bC4',t,T.quiz1-0.1,T.instalar-0.2,420,640,6);badge('bC5',t,T.muito-0.1,T.instalar-0.2,330,760,-3);
+  badge('bSimples',t,T.simples-0.1,T.primeiro-0.2,170,840,-2);
+  badge('bWpp',t,T.whats-0.15,T.link,330,300,4);
+  badge('bNao',t,T.instalado-0.2,T.toque3-0.1,140,330,-2);
+  let [bx,by]=P(ctr(B.inst)[0],B.inst.y+10);badge('bAdd',t,T.adicionar-0.25,T.toqueNela-0.15,bx-140,by-104,-2);
+  [bx,by]=P(ctr(B.icon)[0],B.icon.y+B.icon.h+10);badge('bNome',t,T.nome-0.1,T.abra-0.2,bx-50,by+20,-3);
+  badge('bConta',t,T.crie-0.1,T.quiz2-0.2,300,360,4);badge('bRank',t,T.ranking-0.15,T.appM,250,330,-4);
+  // outro
+  $('outro').style.display=t>T.appM?'block':'none';
+  const a1=bk(p(t,T.appM+0.1,T.appM+0.6));$('oLogo').style.transform=`scale(${Math.max(0,a1)})`;
+  const a2=p(t,T.appM+0.3,T.appM+0.7);$('oName').style.opacity=a2;$('oName').style.transform=`translateY(${(1-eo(a2))*24}px)`;
+  const a3=p(t,T.conect-0.1,T.conect+0.4);$('oSlogan').style.opacity=a3;$('oSlogan').style.transform=`translateY(${(1-eo(a3))*20}px)`;$('oSlogan').style.filter=`blur(${(1-a3)*6}px)`;
+  const a4=bk(p(t,T.comp-0.15,T.comp+0.25));$('oShare').style.transform=`scale(${Math.max(0,a4)*(1+0.03*Math.sin(Math.max(0,t-T.comp)*6))})`;
+  const a5=p(t,T.deus-0.1,T.deus+0.35);$('oDeus').style.opacity=a5;$('oDeus').style.transform=`translateY(${(1-eo(a5))*30}px)`;
+  let f=0;for(const ts of [T.app,T.pronto,T.deus-0.1]){if(t>ts-0.1&&t<ts+0.4)f=Math.max(f,t<ts?p(t,ts-0.1,ts)*0.5:(1-eo(p(t,ts,ts+0.4)))*0.5);}
+  $('flash').style.opacity=f;
+  $('root').style.opacity=1-p(t,T.END-0.5,T.END);
+}
+window.render=render;
+</script></body></html>
