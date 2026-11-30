@@ -15,9 +15,9 @@ const camera = new THREE.PerspectiveCamera(50, W / H, 0.05, 1500);
 const world = buildWorld(scene, renderer);
 
 // ---- jogadores
-const striker = new Character({ size: 2048, kit: { shirt: '#ff7a1a', stripe: null, sash: null, shorts: '#16264f', socks: '#ff7a1a', skin: '#c98c5f', hair: '#1a1a1a', hairStyle: 'curly', number: '9', numberColor: '#16264f', boots: '#f2f2f2' } });
-const keeper = new Character({ size: 1536, kit: { shirt: '#b6f23a', shorts: '#1b1b1b', socks: '#b6f23a', skin: '#f0c49b', hair: '#5a3a1e', hairStyle: 'short', number: '1', numberColor: '#1b1b1b', gloves: '#ffffff', sleeve: '#b6f23a' } });
-const defender = new Character({ size: 1024, kit: { shirt: '#6ec6ff', stripe: '#ffffff', shorts: '#ffffff', socks: '#6ec6ff', skin: '#8d5a3b', hair: '#111', hairStyle: 'short', number: '4', numberColor: '#0b2a4a' } });
+const striker = new Character({ size: 2048, kit: { shirt: '#ff7a1a', shorts: '#16264f', socks: '#ff7a1a', sockStripe: '#16264f', cuff: '#16264f', crest: '#ffffff', crest2: '#16264f', skin: '#c98c5f', hair: '#1a1a1a', hairStyle: 'curly' } });
+const keeper = new Character({ size: 1536, kit: { shirt: '#9fe03a', shorts: '#1b1b1b', socks: '#9fe03a', sockStripe: '#1b1b1b', cuff: '#1b1b1b', crest: '#1b1b1b', crest2: '#9fe03a', skin: '#f0c49b', hair: '#4a2e17', hairStyle: 'short', gloves: '#ffffff' } });
+const defender = new Character({ size: 1024, kit: { shirt: '#6ec6ff', stripe: '#ffffff', shorts: '#ffffff', socks: '#6ec6ff', sockStripe: '#ffffff', crest: '#0b2a4a', crest2: '#6ec6ff', skin: '#8d5a3b', hair: '#111', hairStyle: 'short' } });
 for (const c of [striker, keeper, defender]) scene.add(c.group);
 
 // ---- bola + rastro
