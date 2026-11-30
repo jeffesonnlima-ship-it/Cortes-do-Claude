@@ -137,25 +137,25 @@ export function keeperAt(tau) {
   const ready = { ...BASE_POSE, legL: { a: -0.4, k: 0.7 }, legR: { a: 0.4, k: 0.7 }, armL: { a: 0.95, e: 0.5 }, armR: { a: 0.95, e: 0.5 }, bodyRot: 0.05, eyes: 'dot', brow: 0.9, look: 0.6 };
   const dive = V(-1, 0, 0);
   let x = K0.x + 0.35 * Math.sin(tau * 1.7), y = Math.abs(Math.sin(tau * 7)) * 0.035, pose = ready, dir = B.clone().sub(K0).setY(0);
-  const xLoad = K0.x + 0.35 * Math.sin(3.62 * 1.7);
-  if (tau >= 3.62 && tau < 3.76) {
-    const k = smooth(seg(tau, 3.62, 3.76)); x = lerp(xLoad, xLoad - 0.3, k); y = 0;
+  const xLoad = K0.x + 0.35 * Math.sin(4.1 * 1.7);
+  if (tau >= 4.1 && tau < 4.22) {
+    const k = smooth(seg(tau, 4.1, 4.22)); x = lerp(xLoad, xLoad - 0.3, k); y = 0;
     pose = mixPose(ready, { ...ready, legL: { a: -0.5, k: 1.1 }, legR: { a: 0.5, k: 1.1 }, bodyRot: 0.25, eyes: 'wide', mouth: 'clench', brow: 0 }, k); dir = dive;
-  } else if (tau >= 3.76) {
-    const u = seg(tau, 3.74, 4.62);
+  } else if (tau >= 4.22) {
+    const u = seg(tau, 4.2, 4.98);
     const DIVE = { ...BASE_POSE, legL: { a: -0.25, k: 0.15 }, legR: { a: 0.35, k: 0.5 }, armL: { a: 2.75, e: 0.05 }, armR: { a: 2.95, e: 0.05 }, bodyRot: 1.45, eyes: 'wide', mouth: 'open', brow: 0, look: 1, groundOffset: 0 };
-    x = lerp(xLoad - 0.3, -1.75, easeOut(u)); y = 1.3 * Math.pow(Math.sin(Math.PI * Math.min(u, 1) * 0.92), 0.85);
+    x = lerp(xLoad - 0.3, -2.0, easeOut(u)); y = 1.2 * Math.pow(Math.sin(Math.PI * Math.min(u, 1) * 0.92), 0.85);
     pose = mixPose({ ...ready, bodyRot: 0.25, eyes: 'wide' }, DIVE, easeOut(Math.min(1, u / 0.5)));
     dir = dive;
-    if (tau >= 4.62) {
+    if (tau >= 4.98) {
       const LIE = { ...DIVE, bodyRot: 1.57, armL: { a: 2.4, e: 0.4 }, armR: { a: 2.6, e: 0.2 }, eyes: 'closed', mouth: 'frown' };
-      const v = seg(tau, 4.62, 4.85);
-      const y0 = 1.3 * Math.pow(Math.sin(Math.PI * 0.92), 0.85);
+      const v = seg(tau, 4.98, 5.2);
+      const y0 = 1.2 * Math.pow(Math.sin(Math.PI * 0.92), 0.85);
       pose = mixPose(DIVE, LIE, v);
-      y = lerp(y0, -0.37, easeIn(Math.min(1, v * 1.4))) + Math.max(0, 0.12 * Math.sin(Math.PI * seg(tau, 4.8, 5.0)));
-      if (tau > 5.7) {
+      y = lerp(y0, -0.37, easeIn(Math.min(1, v * 1.4))) + Math.max(0, 0.12 * Math.sin(Math.PI * seg(tau, 5.15, 5.35)));
+      if (tau > 5.9) {
         const SIT = { ...BASE_POSE, legL: { a: 1.45, k: 0.05 }, legR: { a: 1.55, k: 0.15 }, armL: { a: 0.6, e: 0.3 }, armR: { a: 2.6, e: 2.2 }, bodyRot: 0.15, headTilt: 0.25, eyes: 'closed', mouth: 'frown' };
-        const s = smooth(seg(tau, 5.7, 6.3)); pose = mixPose(LIE, SIT, s); y = lerp(-0.37, -0.3, s);
+        const s = smooth(seg(tau, 5.9, 6.5)); pose = mixPose(LIE, SIT, s); y = lerp(-0.37, -0.3, s);
       }
     }
   }
