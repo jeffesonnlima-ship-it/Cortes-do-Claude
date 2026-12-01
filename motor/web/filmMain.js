@@ -5,7 +5,9 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { buildWorld, ballTexture } from './world.js';
 import { buildProps } from './props.js';
 import { Character, BASE_POSE } from './character.js';
-import { filmState, CAST } from './film.js';
+const FILM = new URLSearchParams(location.search).get('film') || 'barbados';
+const { filmState, CAST, CONFIG } = await import(`./films/${FILM}.js`);
+const EC = CONFIG.endcard;
 import { ballAt, BALL_R } from './lance.js';
 import { clamp, seg, smooth, easeOut } from './util.js';
 
@@ -21,21 +23,21 @@ const ox = out.getContext('2d');
 for (const [fam, file, wt] of [['Nunito', '/node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2', 900], ['Fredoka', '/node_modules/@fontsource/fredoka/files/fredoka-latin-700-normal.woff2', 700]]) {
   const f = new FontFace(fam, `url(${file})`, { weight: String(wt) }); await f.load(); document.fonts.add(f);
 }
-const captions = await (await fetch('/web/captions.json')).json();
+const captions = await (await fetch(CONFIG.captions)).json();
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, W / H, 0.05, 1500);
-const world = buildWorld(scene, renderer);
+const world = buildWorld(scene, renderer, CONFIG.world);
 const P = buildProps(scene);
 const arrowMeshes = [P.addArrow(0xff3b3b), P.addArrow(0xff3b3b)];
-world.setConfettiColors(['#1f4fbf', '#ffc72c', '#ffffff', '#ffc72c', '#1f4fbf']);
+world.setConfettiColors(CONFIG.confetti);
 
 const pool = {};
 for (const [id, c] of Object.entries(CAST)) { const ch = new Character({ size: c.size, kit: c.kit }); ch.group.visible = false; scene.add(ch.group); pool[id] = ch; }
 
 const ballMat = new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 });
 const ball = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 48, 32), ballMat); scene.add(ball);
-const ballShadow = pool.bar4.shadow.clone(); ballShadow.material = pool.bar4.shadow.material.clone(); scene.add(ballShadow);
+const P0 = Object.values(pool)[0]; const ballShadow = P0.shadow.clone(); ballShadow.material = P0.shadow.material.clone(); scene.add(ballShadow);
 const goldGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,220,120,1)'); gr.addColorStop(1, 'rgba(255,180,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
 goldGlow.scale.set(0.9, 0.9, 1); scene.add(goldGlow);
 const trail = []; for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(ball.geometry, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22 * (1 - i / 10), depthWrite: false })); m.visible = false; scene.add(m); trail.push(m); }
@@ -124,17 +126,17 @@ function drawEndcard(te, t) {
   ox.shadowColor = 'rgba(0,0,0,0.4)'; ox.shadowBlur = 25 * S; ox.shadowOffsetY = 10 * S;
   rrect(ox, -440 * S, -125 * S, 880 * S, 250 * S, 34 * S); ox.fillStyle = '#132a54'; ox.fill(); ox.shadowColor = 'transparent';
   ox.lineWidth = 12 * S; ox.strokeStyle = '#ffd23f'; ox.stroke();
-  outlined(ox, 'GÊNIO OU', 0, -42 * S, 92 * S, '#ffffff', '#0b1a33', 0.12, 'Fredoka', 700);
-  outlined(ox, 'TRAPAÇA?', 0, 58 * S, 104 * S, '#ffd23f', '#0b1a33', 0.12, 'Fredoka', 700);
+  outlined(ox, EC.q1, 0, -42 * S, 92 * S, '#ffffff', '#0b1a33', 0.12, 'Fredoka', 700);
+  outlined(ox, EC.q2, 0, 58 * S, 104 * S, '#ffd23f', '#0b1a33', 0.12, 'Fredoka', 700);
   ox.restore();
   // mascote acenando
   const wave = Math.sin(t * 9) * 0.35;
-  const mp = { ...BASE_POSE, legL: { a: -0.12, k: 0.06 }, legR: { a: 0.12, k: 0.06 }, armL: { a: 0.35, e: 0.25 }, armR: { a: 2.55 + wave, e: 0.35 }, eyes: (te % 2.6) > 2.45 ? 'closed' : (te > 1.8 ? 'happy' : 'dot'), mouth: te > 1.8 ? 'grin' : 'smile', look: 0.15, blush: 0.6 };
+  const mp = { ...BASE_POSE, legL: { a: -0.12, k: 0.06 }, legR: { a: 0.12, k: 0.06 }, armL: { a: 0.35, e: 0.25 }, armR: { a: 2.55 + wave, e: 0.35 }, eyes: (te % 2.6) > 2.45 ? 'closed' : (te > EC.happy ? 'happy' : 'dot'), mouth: te > EC.happy ? 'grin' : 'smile', look: 0.15, blush: 0.6 };
   mascot.facing = 1; mascot.draw(mp);
   const ms = 1500 * S, my = H * 0.555 + Math.sin(te * 3) * 6 * S;
   ox.drawImage(mascot.canvas, W / 2 - ms / 2, my - ms / 2, ms, ms);
   // balão "COMENTA AÍ"
-  const bp = te < 1.4 ? 0 : easeOut(seg(te, 1.4, 1.65)) * (1 + 0.12 * Math.sin(seg(te, 1.4, 1.9) * Math.PI));
+  const B0 = EC.balloon; const bp = te < B0 ? 0 : easeOut(seg(te, B0, B0 + 0.25)) * (1 + 0.12 * Math.sin(seg(te, B0, B0 + 0.5) * Math.PI));
   if (bp > 0) {
     ox.save(); ox.translate(W * 0.78, H * 0.36); ox.scale(bp, bp); ox.rotate(0.08);
     rrect(ox, -170 * S, -80 * S, 340 * S, 150 * S, 40 * S); ox.fillStyle = '#fff'; ox.fill(); ox.lineWidth = 8 * S; ox.strokeStyle = '#111'; ox.stroke();
@@ -145,19 +147,19 @@ function drawEndcard(te, t) {
     ox.restore();
   }
   // botão SEGUIR -> SEGUINDO
-  const btIn = easeOut(seg(te, 0.8, 1.1)); const tapped = te > 2.9;
-  ox.save(); ox.translate(W / 2, H * 0.815); const press = te > 2.75 && te < 2.95 ? 0.92 : 1; ox.scale(btIn * press, btIn * press);
+  const F0 = EC.finger; const btIn = easeOut(seg(te, F0 - 1.4, F0 - 1.1)); const tapped = te > F0 + 0.7;
+  ox.save(); ox.translate(W / 2, H * 0.815); const press = te > F0 + 0.55 && te < F0 + 0.75 ? 0.92 : 1; ox.scale(btIn * press, btIn * press);
   ox.shadowColor = 'rgba(0,0,0,0.35)'; ox.shadowBlur = 18 * S; ox.shadowOffsetY = 8 * S;
   rrect(ox, -250 * S, -62 * S, 500 * S, 124 * S, 62 * S); ox.fillStyle = tapped ? '#1db954' : '#e0242f'; ox.fill(); ox.shadowColor = 'transparent';
   ox.lineWidth = 8 * S; ox.strokeStyle = '#fff'; ox.stroke();
   outlined(ox, tapped ? 'SEGUINDO ✓' : 'SEGUIR', 0, 4 * S, 64 * S, '#fff', '#111', 0.0, 'Fredoka', 700);
   ox.restore();
   // dedo tocando
-  if (te > 2.2 && te < 3.6) {
-    const fk = easeOut(seg(te, 2.2, 2.75)); const fx = W / 2 + 60 * S + (1 - fk) * 260 * S, fy = H * 0.815 + 40 * S + (1 - fk) * 320 * S;
+  if (te > F0 && te < F0 + 1.4) {
+    const fk = easeOut(seg(te, F0, F0 + 0.55)); const fx = W / 2 + 60 * S + (1 - fk) * 260 * S, fy = H * 0.815 + 40 * S + (1 - fk) * 320 * S;
     ox.save(); ox.translate(fx, fy); ox.rotate(-0.35); ox.fillStyle = '#f0c49b'; ox.strokeStyle = '#111'; ox.lineWidth = 7 * S;
     rrect(ox, -34 * S, 0, 68 * S, 260 * S, 34 * S); ox.fill(); ox.stroke(); ox.beginPath(); ox.ellipse(0, 26 * S, 20 * S, 14 * S, 0, 0, 7); ox.fillStyle = '#ffe3cc'; ox.fill(); ox.restore();
-    if (te > 2.85 && te < 3.3) { const rk = seg(te, 2.85, 3.3); ox.save(); ox.globalAlpha = 1 - rk; ox.strokeStyle = '#fff'; ox.lineWidth = 6 * S; ox.beginPath(); ox.arc(W / 2 + 60 * S, H * 0.815 + 40 * S, 40 * S + rk * 90 * S, 0, 7); ox.stroke(); ox.restore(); }
+    if (te > F0 + 0.65 && te < F0 + 1.1) { const rk = seg(te, F0 + 0.65, F0 + 1.1); ox.save(); ox.globalAlpha = 1 - rk; ox.strokeStyle = '#fff'; ox.lineWidth = 6 * S; ox.beginPath(); ox.arc(W / 2 + 60 * S, H * 0.815 + 40 * S, 40 * S + rk * 90 * S, 0, 7); ox.stroke(); ox.restore(); }
   }
   // faixa de baixo com o nome do canal
   ox.fillStyle = '#0b1a33'; ox.fillRect(0, H * 0.885, W, H * 0.07);
@@ -189,7 +191,7 @@ window.renderFrame = (t) => {
   if (s.board) world.setBoard(s.board[0], s.board[1] || '');
   world.grid.visible = !!s.replay;
   world.confetti(V0, -1);
-  if (s.confettiT !== undefined) world.confetti(new THREE.Vector3(11.5, 0, -44.5), s.confettiT);
+  if (s.confettiT !== undefined) world.confetti(s.confettiAt || new THREE.Vector3(11.5, 0, -44.5), s.confettiT);
   world.update(t, s.excite || 0);
   P.board.visible = !!s.chalk; if (s.chalk) P.setBoard(s.chalk.lines, s.chalk.prog);
   P.chess.visible = !!s.chess;

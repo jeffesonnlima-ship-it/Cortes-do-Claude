@@ -13,7 +13,8 @@ const W = +(args.w || 1080), H = +(args.h || 1920), FPS = +(args.fps || 30);
 const out = path.resolve(args.out || 'frames'); fs.mkdirSync(out, { recursive: true });
 const from = +(args.from || 0), to = +(args.to || 10);
 const DUR = +(args.dur || 10);
-const times = args.only ? args.only.split(',').map(Number) : Array.from({ length: Math.round((to - from) * FPS) }, (_, i) => from + i / FPS);
+const f0 = Math.round(from * FPS), f1 = Math.round(to * FPS); // quadros inteiros: divisões entre processos não perdem quadros
+const times = args.only ? args.only.split(',').map(Number) : Array.from({ length: f1 - f0 }, (_, i) => (f0 + i) / FPS);
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript' };
 const server = http.createServer((req, res) => {
@@ -26,7 +27,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const page = await browser.newPage({ viewport: { width: W, height: H } });
 page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('[page]', m.text()); });
 page.on('pageerror', e => console.log('[pageerror]', e.message));
-await page.goto(`http://localhost:${port}/web/${args.page || 'index.html'}?w=${W}&h=${H}`);
+await page.goto(`http://localhost:${port}/web/${args.page || 'index.html'}?w=${W}&h=${H}&film=${args.film || 'barbados'}`);
 await page.waitForFunction('window.READY === true', null, { timeout: 120000 });
 
 const t0 = Date.now();

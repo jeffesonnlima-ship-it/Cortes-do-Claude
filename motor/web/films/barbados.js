@@ -1,9 +1,9 @@
 // Roteiro do vídeo "Barbados x Granada 1994": cada plano devolve o estado da cena no tempo t (segundos do vídeo = tempo da narração).
 import * as THREE from 'three';
-import { clamp, lerp, seg, smooth, easeInOut, easeOut, easeIn, mixPose } from './util.js';
-import { BASE_POSE } from './character.js';
-import { G } from './world.js';
-import { ballAt, strikerAt, keeperAt, defenderAt, anchorFor, netPushAmp, remapMain, runPose, camMain, camReplay, camCeleb, BALL_R, B, K0, CELEB } from './lance.js';
+import { clamp, lerp, seg, smooth, easeInOut, easeOut, easeIn, mixPose } from '../util.js';
+import { BASE_POSE } from '../character.js';
+import { G } from '../world.js';
+import { ballAt, strikerAt, keeperAt, defenderAt, anchorFor, netPushAmp, remapMain, runPose, camMain, camReplay, camCeleb, BALL_R, B, K0, CELEB } from '../lance.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const FILM_DURATION = 48.0;
@@ -225,3 +225,10 @@ export function filmState(t, P) {
   // pequeno "punch" de zoom no começo de cada plano (dinâmica de corte)
   return st;
 }
+
+export const CONFIG = {
+  captions: '/projetos/barbados/captions.json', duration: 48.0,
+  confetti: ['#1f4fbf', '#ffc72c', '#ffffff', '#ffc72c', '#1f4fbf'],
+  world: {},
+  endcard: { q1: 'GÊNIO OU', q2: 'TRAPAÇA?', start: 42.45, balloon: 1.4, happy: 1.8, finger: 2.2 },
+};

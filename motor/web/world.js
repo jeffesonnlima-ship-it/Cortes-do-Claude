@@ -14,7 +14,7 @@ function canvasTex(w, h, draw, srgb = true) {
   const t = new THREE.CanvasTexture(cv); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t;
 }
 
-export function buildWorld(scene, renderer) {
+export function buildWorld(scene, renderer, opts = {}) {
   const W = {}; const R = rng(7);
   scene.background = new THREE.Color(0x050914);
   scene.fog = new THREE.Fog(0x0b1430, 90, 420);
@@ -131,7 +131,7 @@ export function buildWorld(scene, renderer) {
     g.fillStyle = '#23262e'; g.fillRect(0, 0, w, h);
     const cw = w / PEOPLE_X, ch = h / PEOPLE_Y;
     const skins = ['#f1c7a0', '#e0ac7e', '#c68a5c', '#8d5a3b', '#5e3b26', '#f6d3b5'];
-    const shirts = ['#1f4fbf', '#1f4fbf', '#ffc72c', '#2a5fd6', '#ffffff', '#d4202c', '#d4202c', '#0a7a3a', '#ffc72c', '#fcd116', '#e8e8e8'];
+    const shirts = opts.shirts || ['#1f4fbf', '#1f4fbf', '#ffc72c', '#2a5fd6', '#ffffff', '#d4202c', '#d4202c', '#0a7a3a', '#ffc72c', '#fcd116', '#e8e8e8'];
     const hairs = ['#1a1a1a', '#3b2416', '#6b4423', '#d9b36c', '#111', '#555'];
     for (let r = 0; r < PEOPLE_Y; r++) for (let cI = 0; cI < PEOPLE_X; cI++) {
       const x0 = cI * cw, y0 = r * ch; const cx = x0 + cw / 2 + (R() - 0.5) * cw * 0.15;
@@ -258,7 +258,7 @@ export function buildWorld(scene, renderer) {
 
   // ---------- bandeiras na torcida (pano com onda)
   const flags = [];
-  const flagCols = [['#1f4fbf', '#ffc72c'], ['#d4202c', '#0a7a3a'], ['#1f4fbf', '#ffc72c'], ['#d4202c', '#fcd116']];
+  const flagCols = opts.flags || [['#1f4fbf', '#ffc72c'], ['#d4202c', '#0a7a3a'], ['#1f4fbf', '#ffc72c'], ['#d4202c', '#fcd116']];
   for (let i = 0; i < 18; i++) {
     const [c1, c2] = flagCols[i % 4];
     const t = canvasTex(128, 80, (g, w, h) => { g.fillStyle = c1; g.fillRect(0, 0, w, h); g.fillStyle = c2; g.fillRect(0, h * 0.36, w, h * 0.28); });
