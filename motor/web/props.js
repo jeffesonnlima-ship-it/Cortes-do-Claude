@@ -88,6 +88,36 @@ export function buildProps(scene) {
   chess.position.set(0, 0, 5); chess.visible = false; scene.add(chess); P.chess = chess; P.chessSq = sq;
   P.chessCell = (i, j) => new THREE.Vector3(chess.position.x + (i - 3.5) * sq, 0.08, chess.position.z + (j - 3.5) * sq);
 
+  // ---------------- cones de treino
+  P.cones = [];
+  const coneMat = new THREE.MeshStandardMaterial({ color: 0xff7a1a, roughness: 0.5 });
+  for (let i = 0; i < 8; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.38, 20), coneMat); c.position.y = 0.19; c.visible = false; scene.add(c); P.cones.push(c); }
+  P.showCones = (pts) => P.cones.forEach((c, i) => { c.visible = !!pts && i < pts.length; if (c.visible) c.position.set(pts[i].x, 0.19, pts[i].z); });
+
+  // ---------------- malas (jogadores voltando de empréstimo)
+  P.bags = [];
+  const bagCols = [0x2b3a67, 0x7a1f2b, 0x3c5a3a];
+  for (let i = 0; i < 3; i++) {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.55, 0.22), new THREE.MeshStandardMaterial({ color: bagCols[i], roughness: 0.6 })); body.position.y = 0.33; g.add(body);
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.5, 0.03), new THREE.MeshStandardMaterial({ color: 0x888888, metalness: 0.6 })); handle.position.set(0, 0.85, -0.06); g.add(handle);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.03), handle.material); bar.position.set(0, 1.1, -0.06); g.add(bar);
+    for (const sx of [-0.15, 0.15]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 12), new THREE.MeshStandardMaterial({ color: 0x111111 })); w.rotation.z = Math.PI / 2; w.position.set(sx, 0.04, 0.08); g.add(w); }
+    g.visible = false; scene.add(g); P.bags.push(g);
+  }
+  P.showBags = (list) => P.bags.forEach((b, i) => { b.visible = !!list && i < list.length; if (b.visible) { b.position.copy(list[i].pos); b.rotation.y = list[i].ry || 0; } });
+
+  // ---------------- taça "orelhuda" prateada num pedestal
+  {
+    const g = new THREE.Group();
+    const silver = new THREE.MeshStandardMaterial({ color: 0xdfe5ee, metalness: 0.35, roughness: 0.25, emissive: 0x3a3f48 });
+    const cup = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.22, 0], [0.22, 0.05], [0.09, 0.12], [0.06, 0.35], [0.09, 0.42], [0.2, 0.5], [0.3, 0.68], [0.33, 0.85], [0.31, 0.87], [0.0, 0.87]].map(([x, y]) => new THREE.Vector2(x, y)), 48), silver);
+    g.add(cup);
+    for (const sx of [-1, 1]) { const h = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.03, 12, 32, Math.PI * 1.3), silver); h.position.set(sx * 0.36, 0.62, 0); h.rotation.z = sx > 0 ? -Math.PI * 0.55 : Math.PI * 1.55; h.scale.set(0.9, 1.5, 1); g.add(h); }
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.46, 1.0, 32), new THREE.MeshStandardMaterial({ color: 0x15171f, roughness: 0.4 })); ped.position.y = -0.5; g.add(ped);
+    g.scale.setScalar(1.15); g.position.set(-26, 1.15, -12); g.visible = false; scene.add(g); P.trophy = g;
+  }
+
   // ---------------- material da bola dourada ("gol de ouro")
   P.goldMat = new THREE.MeshStandardMaterial({ color: 0xffc53d, metalness: 0.85, roughness: 0.25, emissive: 0x6a4500, emissiveIntensity: 0.7 });
   return P;

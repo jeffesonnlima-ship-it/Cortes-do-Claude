@@ -79,11 +79,12 @@ export class Character {
       return { h: [hx, legY + 0.02], kn, ft, a2 };
     };
     const drawLeg = (g) => {
-      line(c, [g.h, g.kn, g.ft], LW, INK);
+      if (K.trousers) { line(c, [g.h, g.kn, g.ft], 0.09 + OL * 1.4, INK); line(c, [g.h, g.kn, g.ft], 0.09, K.trousers); }
+      else line(c, [g.h, g.kn, g.ft], LW, INK);
       const m = [g.kn[0] * 0.8 + g.ft[0] * 0.2, g.kn[1] * 0.8 + g.ft[1] * 0.2];
       const e = [g.kn[0] * 0.05 + g.ft[0] * 0.95, g.kn[1] * 0.05 + g.ft[1] * 0.95];
-      line(c, [m, e], 0.062 + OL * 1.4, INK); line(c, [m, e], 0.062, K.socks);
-      if (K.sockStripe) { const q = [m[0] * 0.55 + e[0] * 0.45, m[1] * 0.55 + e[1] * 0.45], r = [m[0] * 0.4 + e[0] * 0.6, m[1] * 0.4 + e[1] * 0.6]; line(c, [q, r], 0.062, K.sockStripe); }
+      if (!K.trousers) { line(c, [m, e], 0.062 + OL * 1.4, INK); line(c, [m, e], 0.062, K.socks); }
+      if (K.sockStripe && !K.trousers) { const q = [m[0] * 0.55 + e[0] * 0.45, m[1] * 0.55 + e[1] * 0.45], r = [m[0] * 0.4 + e[0] * 0.6, m[1] * 0.4 + e[1] * 0.6]; line(c, [q, r], 0.062, K.sockStripe); }
       c.save(); c.translate(g.ft[0] + Math.cos(g.a2) * 0.04, g.ft[1] + Math.sin(g.a2) * 0.04 - 0.005); c.rotate(g.a2);
       c.beginPath(); c.ellipse(0, 0, 0.085, 0.052, 0, 0, Math.PI * 2);
       c.fillStyle = K.boots || '#151515'; c.fill(); c.lineWidth = OL * 0.8; c.strokeStyle = INK; c.stroke();
@@ -113,6 +114,7 @@ export class Character {
     };
     const drawArm = (g) => {
       line(c, [g.sh, g.el, g.hd], LW, INK);
+      if (K.longSleeve) { line(c, [g.sh, g.el, g.hd], 0.075 + OL * 1.4, INK); line(c, [g.sh, g.el, g.hd], 0.075, K.sleeve || K.shirt); }
       const d = [g.el[0] - g.sh[0], g.el[1] - g.sh[1]]; const l = Math.hypot(d[0], d[1]) || 1;
       const sl = [g.sh[0] + d[0] / l * 0.07, g.sh[1] + d[1] / l * 0.07];
       line(c, [g.sh, sl], 0.105 + OL * 1.6, INK); line(c, [g.sh, sl], 0.105, K.sleeve || K.shirt);
@@ -126,6 +128,7 @@ export class Character {
     drawArm(aL);
     c.save(); pill(); c.clip();
     c.fillStyle = K.shirt; c.fillRect(-0.4, -0.1, 0.8, 0.9);
+    if (K.hoops) { c.fillStyle = K.hoops; for (let y = 0.02; y < 0.7; y += 0.13) c.fillRect(-0.4, y, 0.8, 0.065); }
     if (K.stripe) { c.fillStyle = K.stripe; for (let x = -0.33; x < 0.4; x += 0.15) c.fillRect(x, -0.1, 0.06, 0.9); if (K.stripe2) { c.fillStyle = K.stripe2; for (let x = -0.255; x < 0.4; x += 0.15) c.fillRect(x, -0.1, 0.02, 0.9); } }
     if (K.sash) { c.fillStyle = K.sash; c.beginPath(); c.moveTo(-0.32, 0.5); c.lineTo(-0.22, 0.6); c.lineTo(0.32, 0.12); c.lineTo(0.22, 0.02); c.fill(); }
     const gr = c.createLinearGradient(-BW, 0, BW, 0);
@@ -134,11 +137,19 @@ export class Character {
     c.fillStyle = K.shorts; c.fillRect(-0.4, -0.1, 0.8, 0.22);
     c.fillStyle = 'rgba(0,0,0,0.18)'; c.fillRect(-0.4, -0.1, 0.8, 0.05);
     c.strokeStyle = 'rgba(0,0,0,0.55)'; c.lineWidth = OL * 0.45; c.beginPath(); c.moveTo(-0.3, 0.12); c.quadraticCurveTo(0, 0.1, 0.3, 0.12); c.stroke();
+    if (K.tie) { // terno: camisa branca em V, gravata e lapelas
+      c.beginPath(); c.moveTo(-0.11, 0.62); c.lineTo(0.11, 0.62); c.lineTo(0, 0.34); c.closePath(); c.fillStyle = '#f7f7f7'; c.fill();
+      c.beginPath(); c.moveTo(-0.025, 0.58); c.lineTo(0.025, 0.58); c.lineTo(0.04, 0.42); c.lineTo(0, 0.37); c.lineTo(-0.04, 0.42); c.closePath(); c.fillStyle = K.tie; c.fill(); c.lineWidth = 0.008; c.strokeStyle = INK; c.stroke();
+      c.beginPath(); c.moveTo(-0.03, 0.6); c.lineTo(0.03, 0.6); c.lineTo(0.02, 0.565); c.lineTo(-0.02, 0.565); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = 'rgba(0,0,0,0.6)'; c.lineWidth = 0.012; c.beginPath(); c.moveTo(-0.13, 0.62); c.lineTo(-0.005, 0.3); c.moveTo(0.13, 0.62); c.lineTo(0.005, 0.3); c.stroke();
+      c.fillStyle = '#ddd'; for (const y of [0.24, 0.16]) { c.beginPath(); c.arc(0.015, y, 0.013, 0, 7); c.fill(); }
+    } else {
     // escudinho no peito
     c.save(); c.translate(0.12, 0.36); c.scale(f, 1);
     c.beginPath(); c.moveTo(-0.035, 0.035); c.lineTo(0.035, 0.035); c.lineTo(0.035, -0.005); c.quadraticCurveTo(0.03, -0.035, 0, -0.045); c.quadraticCurveTo(-0.03, -0.035, -0.035, -0.005); c.closePath();
     c.fillStyle = K.crest || '#ffffff'; c.fill(); c.lineWidth = 0.008; c.strokeStyle = INK; c.stroke();
     c.fillStyle = K.crest2 || K.shirt; c.fillRect(-0.012, -0.03, 0.024, 0.06); c.restore();
+    }
     c.restore();
     pill(); c.lineWidth = OL; c.strokeStyle = INK; c.stroke();
     drawArm(aR);
@@ -188,7 +199,11 @@ export class Character {
         c.beginPath(); c.ellipse(x, ey, 0.03, 0.048, 0, 0, 7); c.fill();
         c.fillStyle = 'rgba(255,255,255,0.7)'; c.beginPath(); c.arc(x - 0.008, ey + 0.018, 0.008, 0, 7); c.fill(); c.fillStyle = INK;
       }
-      if (p.brow) {
+      if (p.raise) { // sobrancelha levantada de um lado só
+        c.beginPath();
+        if (sd === 1) c.arc(x, ey + 0.085, 0.055, 0.2 * Math.PI, 0.8 * Math.PI); else { c.moveTo(x - 0.05, ey + 0.085); c.lineTo(x + 0.05, ey + 0.08); }
+        c.lineWidth = OL * 0.8; c.stroke();
+      } else if (p.brow) {
         c.beginPath(); c.moveTo(x - 0.05, ey + 0.095 + sd * p.brow * 0.028); c.lineTo(x + 0.05, ey + 0.095 - sd * p.brow * 0.028);
         c.lineWidth = OL * 0.75; c.stroke();
       }

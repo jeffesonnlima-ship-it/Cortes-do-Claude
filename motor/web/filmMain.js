@@ -7,7 +7,7 @@ import { buildProps } from './props.js';
 import { Character, BASE_POSE } from './character.js';
 const FILM = new URLSearchParams(location.search).get('film') || 'barbados';
 const { filmState, CAST, CONFIG } = await import(`./films/${FILM}.js`);
-const EC = CONFIG.endcard;
+const EC = CONFIG.endcard; const BR = CONFIG.brand || { name: 'FUTZUANDO', handle: '@futzuando' };
 import { ballAt, BALL_R } from './lance.js';
 import { clamp, seg, smooth, easeOut } from './util.js';
 
@@ -102,7 +102,7 @@ function drawCaption(t, yFrac = 0.575) {
 }
 function watermark() {
   ox.save(); ox.globalAlpha = 0.6; ox.font = `900 ${26 * S}px Nunito`; ox.textAlign = 'center'; ox.fillStyle = '#fff'; ox.shadowColor = 'rgba(0,0,0,0.6)'; ox.shadowBlur = 6 * S;
-  ox.fillText('@futzuando', W / 2, H * 0.205); ox.fillText('@futzuando', W / 2, H * 0.86); ox.restore();
+  ox.fillText(BR.handle, W / 2, H * 0.205); ox.fillText(BR.handle, W / 2, H * 0.86); ox.restore();
 }
 
 // mascote do canal (boneco próprio com a camisa da Futzuando)
@@ -164,8 +164,8 @@ function drawEndcard(te, t) {
   // faixa de baixo com o nome do canal
   ox.fillStyle = '#0b1a33'; ox.fillRect(0, H * 0.885, W, H * 0.07);
   ox.fillStyle = '#ffd23f'; ox.fillRect(0, H * 0.885, W, 6 * S);
-  outlined(ox, 'FUTZUANDO', W / 2 - 120 * S, H * 0.918, 64 * S, '#ffffff', '#111', 0.0, 'Fredoka', 700);
-  ox.font = `900 ${30 * S}px Nunito`; ox.fillStyle = '#ffd23f'; ox.textAlign = 'center'; ox.fillText('@futzuando', W / 2 + 250 * S, H * 0.92);
+  { ox.font = `700 ${64 * S}px Fredoka`; const k = Math.min(1, 560 * S / ox.measureText(BR.name).width); outlined(ox, BR.name, W / 2 - 120 * S, H * 0.918, 64 * S * k, '#ffffff', '#111', 0.0, 'Fredoka', 700); }
+  ox.font = `900 ${30 * S}px Nunito`; ox.fillStyle = '#ffd23f'; ox.textAlign = 'center'; ox.fillText(BR.handle, W / 2 + 250 * S, H * 0.92);
   ox.restore();
 }
 
@@ -194,7 +194,7 @@ window.renderFrame = (t) => {
   if (s.confettiT !== undefined) world.confetti(s.confettiAt || new THREE.Vector3(11.5, 0, -44.5), s.confettiT);
   world.update(t, s.excite || 0);
   P.board.visible = !!s.chalk; if (s.chalk) P.setBoard(s.chalk.lines, s.chalk.prog);
-  P.chess.visible = !!s.chess;
+  P.chess.visible = !!s.chess; P.showCones(s.cones); P.showBags(s.bags); P.trophy.visible = !!s.trophy; if (s.trophy) P.trophy.position.copy(s.trophy);
   P.hideTactics();
   if (s.tactics) {
     s.tactics.arrows.forEach((a, i) => P.setArrow(arrowMeshes[i], a.from[0], a.from[1], a.to[0], a.to[1], a.w, a.p));
