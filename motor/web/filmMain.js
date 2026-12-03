@@ -107,6 +107,7 @@ function watermark() {
 
 // mascote do canal (boneco próprio com a camisa da Futzuando)
 const mascot = new Character({ size: 1024, kit: { shirt: '#ffd23f', shorts: '#0a7a3a', socks: '#ffd23f', sockStripe: '#0a7a3a', cuff: '#0a7a3a', crest: '#0a7a3a', crest2: '#ffd23f', skin: '#c98c5f', hair: '#1a1a1a', hairStyle: 'curly' } });
+function fitSize(txt, size) { ox.font = `700 ${size}px Fredoka`; return size * Math.min(1, 800 * S / ox.measureText(txt).width); }
 function drawEndcard(te, t) {
   const k = easeOut(seg(te, 0, 0.3));
   ox.save(); ox.globalAlpha = k; ox.translate(W / 2, H / 2); ox.scale(1.12 - 0.12 * k, 1.12 - 0.12 * k); ox.translate(-W / 2, -H / 2);
@@ -126,8 +127,8 @@ function drawEndcard(te, t) {
   ox.shadowColor = 'rgba(0,0,0,0.4)'; ox.shadowBlur = 25 * S; ox.shadowOffsetY = 10 * S;
   rrect(ox, -440 * S, -125 * S, 880 * S, 250 * S, 34 * S); ox.fillStyle = '#132a54'; ox.fill(); ox.shadowColor = 'transparent';
   ox.lineWidth = 12 * S; ox.strokeStyle = '#ffd23f'; ox.stroke();
-  outlined(ox, EC.q1, 0, -42 * S, 92 * S, '#ffffff', '#0b1a33', 0.12, 'Fredoka', 700);
-  outlined(ox, EC.q2, 0, 58 * S, 104 * S, '#ffd23f', '#0b1a33', 0.12, 'Fredoka', 700);
+  outlined(ox, EC.q1, 0, -42 * S, fitSize(EC.q1, 92 * S), '#ffffff', '#0b1a33', 0.12, 'Fredoka', 700);
+  outlined(ox, EC.q2, 0, 58 * S, fitSize(EC.q2, 104 * S), '#ffd23f', '#0b1a33', 0.12, 'Fredoka', 700);
   ox.restore();
   // mascote acenando
   const wave = Math.sin(t * 9) * 0.35;
@@ -192,6 +193,7 @@ window.renderFrame = (t) => {
   world.grid.visible = !!s.replay;
   world.confetti(V0, -1);
   if (s.confettiT !== undefined) world.confetti(s.confettiAt || new THREE.Vector3(11.5, 0, -44.5), s.confettiT);
+  if (s.confettiColors && s.confettiColors.join() !== window._cc) { world.setConfettiColors(s.confettiColors); window._cc = s.confettiColors.join(); }
   world.update(t, s.excite || 0);
   P.board.visible = !!s.chalk; if (s.chalk) P.setBoard(s.chalk.lines, s.chalk.prog);
   P.chess.visible = !!s.chess; P.showCones(s.cones); P.showBags(s.bags); P.trophy.visible = !!s.trophy; if (s.trophy) P.trophy.position.copy(s.trophy);
