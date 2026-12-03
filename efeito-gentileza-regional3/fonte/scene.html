@@ -15,8 +15,6 @@ html,body{width:540px;height:960px;overflow:hidden;background:#000;font-family:'
 .glow{filter:drop-shadow(0 0 14px rgba(35,213,232,.7))}
 .dot{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:#BFF7FF;box-shadow:0 0 12px 3px rgba(35,213,232,.8)}
 .chip{position:absolute;display:flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;background:rgba(1,28,58,.78);border:1.5px solid rgba(95,224,176,.7);font-weight:800;font-size:18px;letter-spacing:1px;text-transform:uppercase;box-shadow:0 12px 30px rgba(0,0,0,.35);white-space:nowrap}
-.pola{position:absolute;width:210px;height:270px;background:#fff;padding:10px 10px 46px;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.55)}
-.pola img{width:100%;height:100%;object-fit:cover;border-radius:2px}
 .icon{position:absolute;width:96px;height:96px;margin:-48px;border-radius:50%;background:rgba(1,28,58,.85);border:2px solid rgba(95,224,176,.8);display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(35,213,232,.35)}
 .icon .lb{position:absolute;top:104px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:#CFF8EE}
 #grain{position:absolute;inset:0;opacity:.06;pointer-events:none;z-index:20;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
@@ -74,12 +72,12 @@ html,body{width:540px;height:960px;overflow:hidden;background:#000;font-family:'
   <div id="ch3" class="chip" style="left:150px;top:490px">✦ Experiências especiais</div>
 </div>
 
-<!-- J polaroids -->
+<!-- J network -->
 <div id="sJ" class="scene" style="z-index:6">
-  <div class="pola" id="po0" style="left:30px;top:150px"><img src="ph/p4.jpg"></div>
-  <div class="pola" id="po1" style="left:300px;top:190px"><img src="ph/p2.jpg"></div>
-  <div class="pola" id="po2" style="left:40px;top:440px"><img src="ph/p3.jpg"></div>
-  <div class="pola" id="po3" style="left:290px;top:470px"><img src="ph/p1.jpg" style="object-position:30% 50%"></div>
+  <div class="abs" style="left:70px;top:220px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(35,213,232,.28),transparent 65%)" id="jGlow"></div>
+  <svg id="jNet" class="abs" style="left:0;top:0" width="540" height="960"><g id="jLines" stroke="#5FE0B0" stroke-width="1.6" stroke-linecap="round"></g><g id="jNodes"></g><g id="jSmiles"></g></svg>
+  <svg id="jRing" class="abs" style="left:0;top:0" width="540" height="960"><g id="jPeople"></g>
+    <path id="jHeart" d="M270 470 C250 450 222 440 222 414 A24 24 0 0 1 270 404 A24 24 0 0 1 318 414 C318 440 290 450 270 470Z" fill="#9BF5D2" style="filter:drop-shadow(0 0 16px #23D5E8)"/></svg>
 </div>
 
 <!-- logo -->
@@ -126,6 +124,16 @@ for(let i=0;i<N;i++){const e=document.createElement('div');e.className='dot';$('
 // confetti & particles
 for(let i=0;i<90;i++){const e=document.createElement('div');e.className='abs';const w=6+(i%4)*2,h=10+(i%3)*4;e.style.cssText=`width:${w}px;height:${h}px;border-radius:${i%3?2:6}px;background:${['#23D5E8','#5FE0B0','#ffffff','#9BF5D2','#FFD27A'][i%5]}`;e.dataset.i=i;$('confetti').appendChild(e);}
 for(let i=0;i<45;i++){const e=document.createElement('div');e.className='abs';const s=2+((i*13)%4);e.style.cssText=`width:${s}px;height:${s}px;border-radius:50%;background:#CFFAF4;box-shadow:0 0 ${s*3}px #23D5E8`;e.dataset.x=(i*97)%540;e.dataset.sp=12+((i*31)%30);e.dataset.ph=(i*.37)%1;$('parts').appendChild(e);}
+// J network data
+const JN=[],JL=[],JS=[],JP=[];
+(function(){const svg='http://www.w3.org/2000/svg';
+  for(let i=0;i<26;i++){const ang=i*2.399,r=40+Math.sqrt(i/26)*190;const x=270+Math.cos(ang)*r*1.05,y=430+Math.sin(ang)*r*1.15;
+    const c=document.createElementNS(svg,'circle');c.setAttribute('r',6);c.setAttribute('fill','#CFFAF4');c.style.filter='drop-shadow(0 0 6px #23D5E8)';$('jNodes').appendChild(c);JN.push({x,y,c,k:((i*37)%26)/26});}
+  for(let i=0;i<26;i++){const d=JN.map((n,j)=>[Math.hypot(n.x-JN[i].x,n.y-JN[i].y),j]).sort((a,b)=>a[0]-b[0]);
+    for(const [dd,j] of d.slice(1,3)){if(j>i||!JL.find(l=>l.a===j&&l.b===i)){const e=document.createElementNS(svg,'line');$('jLines').appendChild(e);JL.push({a:i,b:j,e,k:((i*13+j*7)%26)/26});}}}
+  [1,4,7,10,13,16,19,22].forEach(n=>{const g=document.createElementNS(svg,'g');g.innerHTML='<circle r="15" fill="#011C3A" stroke="#9BF5D2" stroke-width="2.5"/><circle cx="-5" cy="-3" r="2" fill="#9BF5D2"/><circle cx="5" cy="-3" r="2" fill="#9BF5D2"/><path d="M-6 4 Q0 10 6 4" fill="none" stroke="#9BF5D2" stroke-width="2.5" stroke-linecap="round"/>';$('jSmiles').appendChild(g);JS.push({n,e:g});});
+  for(let i=0;i<12;i++){const g=document.createElementNS(svg,'g');g.innerHTML='<circle cx="0" cy="-30" r="13" fill="#CFFAF4"/><path d="M-20 20 C-20 -4 -10 -12 0 -12 C10 -12 20 -4 20 20Z" fill="#CFFAF4"/>';g.style.filter='drop-shadow(0 0 8px #23D5E8)';$('jPeople').appendChild(g);JP.push(g);}
+})();
 // texts [t0,t1,html,top,anim]
 const TX=[
  [0.4,T.gesto-0.3,'<div class="L" style="font-size:15px">toda grande transformação</div><div class="SF" style="font-size:44px;margin-top:12px">começa com algo</div><div class="SF it" style="font-size:72px;margin-top:4px">pequeno</div>',200,'rise'],
@@ -197,11 +205,20 @@ function render(t){
     $('pin').style.top=(330-eio(p(t,T.prep-0.2,T.prep+0.4))*320)+'px';
     ['alegria','descon','integ','exper'].forEach((k,i)=>{const q=bk(p(t,T[k]-0.15,T[k]+0.25));const e=$('ch'+i);e.style.display=q>0?'flex':'none';e.style.transform=`scale(${Math.max(0,q)}) rotate(${[-4,3,-2,2][i]}deg)`;});
     $('sH').style.transform=`scale(${lerp(1.08,1,eo(p(t,a,a+1.5)))})`;}
-  // polaroids
-  if(sceneVis('J',t)){const ks=[T.confra-0.4,T.fort-0.2,T.comp-0.2,T.celeb2-0.2];
-    ks.forEach((k,i)=>{const q=eo5(p(t,k,k+0.45));const e=$('po'+i);const rot=[-8,6,5,-6][i];
-      e.style.transform=`translateY(${(1-q)*-700}px) rotate(${lerp(rot*4,rot,q)}deg) scale(${1+0.02*Math.sin(t+i)})`;e.style.opacity=q>0?1:0;});
-    $('sJ').style.transform=`scale(${lerp(1,1.06,p(t,SC.J[0],SC.J[1]))})`;}
+  // J: network -> smiles -> people ring
+  if(sceneVis("J",t)){
+    const fo=T.fort, cm=T.comp, ce=T.celeb2;
+    const toRing=eio(p(t,ce-0.35,ce+0.5));
+    $('jNet').style.opacity=1-toRing;$('jRing').style.opacity=toRing;
+    JN.forEach((n,i)=>{const app=eo(p(t,SC.J[0]+n.k*1.2,SC.J[0]+n.k*1.2+0.4));n.c.setAttribute('cx',n.x+Math.sin(t*0.8+i)*4);n.c.setAttribute('cy',n.y+Math.cos(t*0.7+i)*4);n.c.style.opacity=app;});
+    JL.forEach((l,i)=>{const q=eo(p(t,fo-0.2+l.k*1.1,fo+0.2+l.k*1.1));const A=JN[l.a],B=JN[l.b];
+      const ax=+A.c.getAttribute('cx'),ay=+A.c.getAttribute('cy'),bx=+B.c.getAttribute('cx'),by=+B.c.getAttribute('cy');
+      l.e.setAttribute('x1',ax);l.e.setAttribute('y1',ay);l.e.setAttribute('x2',lerp(ax,bx,q));l.e.setAttribute('y2',lerp(ay,by,q));l.e.style.opacity=q*0.75;});
+    JS.forEach((sm,i)=>{const q=bk(p(t,cm+0.1+i*0.12,cm+0.45+i*0.12));const n=JN[sm.n];sm.e.setAttribute('transform',`translate(${n.c.getAttribute('cx')} ${n.c.getAttribute('cy')}) scale(${Math.max(0,q)})`);});
+    JP.forEach((g,i)=>{const q=bk(p(t,ce-0.1+i*0.05,ce+0.3+i*0.05));const a=i/JP.length*Math.PI*2-Math.PI/2+t*0.15;const R=150;
+      g.setAttribute('transform',`translate(${270+Math.cos(a)*R} ${440+Math.sin(a)*R}) scale(${Math.max(0,q)})`);});
+    const hq=bk(p(t,ce+0.3,ce+0.7));$('jHeart').setAttribute('transform',`translate(270 440) scale(${Math.max(0,hq)*(1+0.06*Math.sin(t*5))}) translate(-270 -440)`);
+    $('jGlow').style.opacity=0.6+0.4*Math.sin(t*2);}
   // texts
   TX.forEach((x,i)=>{const e=$('tx'+i);const [t0,t1,,,an]=x;const vis=t>=t0&&t<t1;e.style.display=vis?'block':'none';if(!vis)return;
     const q=p(t,t0,t0+(an==='slam'?0.22:0.55)),o=p(t,t1-0.3,t1);

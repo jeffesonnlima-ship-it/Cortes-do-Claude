@@ -13,6 +13,6 @@ Evento: domingo, 06/12/2026, em Acaraú
 | 26,7–30,2s | "E chegou a hora de celebrar tudo aquilo que construímos juntos!" | Explosão de confete e "celebrar" |
 | 30,2–35,5s | "No dia 6 de dezembro, a Regional 3 tem um encontro especial marcado!" | Calendário "Domingo 06 Dezembro" e "Regional 3" |
 | 35,5–43,5s | "Nosso destino é Acaraú! … alegria, descontração, integração e experiências especiais." | Praia ao pôr do sol com farol, coqueiros e mar; o pin cai em "Acaraú"; selos com os quatro destaques |
-| 43,5–52,9s | "…fortalecer laços, compartilhar sorrisos e celebrar as pessoas…" | Fotos das equipes caindo como polaroides; LAÇOS, SORRISOS, PESSOAS |
+| 43,5–52,9s | "…fortalecer laços, compartilhar sorrisos e celebrar as pessoas…" | Pontos de luz se ligam numa rede (LAÇOS), sorrisos brilham na rede (SORRISOS) e uma roda de pessoas de mãos dadas envolve um coração de luz (PESSOAS) |
 | 52,9–58,1s | "Efeito Gentileza – Regional 3! Dia 6, em Acaraú!" | Logo oficial, onda e o selo "06 · Domingo Dezembro · Acaraú" |
 | 58,1–64,6s | "A gentileza transforma. E juntos, fazemos a diferença!" | Ondas, "transforma", "e juntos, fazemos a diferença!"; encerramento com a logo, data, local e o selo Gentil Negócios |
