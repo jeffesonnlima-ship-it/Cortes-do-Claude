@@ -4,6 +4,10 @@ import { lerp, seg, smooth, easeInOut, easeOut, mixPose } from '../util.js';
 import { BASE_POSE } from '../character.js';
 import { G } from '../world.js';
 import { ballAt, strikerAt, keeperAt, defenderAt, anchorFor, netPushAmp, remapMain, runPose, camMain, camReplay, BALL_R } from '../lance.js';
+import { makeLance } from '../lance2.js';
+const GOALS = { g1: makeLance('longe'), g2: makeLance('rasteiro'), g3: makeLance('cabeca'), g4: makeLance('penalti') };
+const GIDS = { striker: 'san11', keeper: 'botGK', defender: 'bot4', crosser: 's2' };
+function goalAt(L, t, tNet) { const v = L.vLine + (t - tNet); return L.state(v, L.remap(v), GIDS); }
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const BOT = { shirt: '#f4f4f4', stripe: '#111111', shorts: '#111111', socks: '#111111', sockStripe: '#f4f4f4', cuff: '#111111', crest: '#111111', crest2: '#f4f4f4' };
@@ -93,13 +97,14 @@ export const SHOTS = [
       const pose = idle(t, 1, { eyes: 'dot', mouth: evil ? 'grin' : 'smile', brow: evil ? 1 : 0, raise: !evil, look: -0.3, armL: { a: 0.55, e: 2.0 }, armR: { a: 0.55, e: 2.0 } });
       const a = lerp(0.45, -0.05, u);
       return { actors: [actor('san11', r, pose, V(-1, 0, 0.3))], cam: { pos: V(3.6 + Math.sin(a) * 2.6, lerp(1.1, 1.3, u), -36.8 + Math.cos(a) * 2.6), look: V(3.6, 1.38, -36.8), fov: lerp(46, 39, u) }, focusPt: r.clone().setY(1.3), board: ['SANTOS 0 x 0 BOTAFOGO', "1'"] }; } },
-  // 9 — o gol (câmera lenta)
-  { t0: 23.5, t1: 25.0, f: (t) => { const v = 3.6 + (t - 23.5); const s = santosGoal(t, v, remapMain(v), 'main'); s.board = [t > 24.9 ? SANTOS(1) : 'SANTOS 0 x 0 BOTAFOGO', "8'"]; return s; } },
-  // 10 — placar: 1, 2, 3 gols em 26 minutos
-  { t0: 25.0, t1: 26.76, f: (t) => { const n = t < 25.45 ? 1 : (t < 25.95 ? 2 : 3); const ft = [25.0, 25.45, 25.95][n - 1];
-      return { actors: lineup(t), cam: boardCam(t, 25.0, 26.76, V(0, 29, -4), V(0, 31, -13)), focusPt: SB, board: [SANTOS(n), ["8'", "17'", "26'"][n - 1]], boardFlash: 1 - seg(t, ft, ft + 0.25), excite: 0.8 }; } },
-  // 11 — replay: o quarto gol no segundo tempo
-  { t0: 26.76, t1: 28.46, f: (t) => { const tau = 3.45 + (t - 26.76) * 0.75; const s = santosGoal(t, 6.0 + (t - 26.76), tau, 'replay'); s.flash = 1 - seg(t, 26.76, 26.96); s.board = [tau > 4.35 ? SANTOS(4) : SANTOS(3), '2º TEMPO']; return s; } },
+  // 9 — 1º gol: bomba de fora da área, câmera atrás do gol
+  { t0: 23.5, t1: 25.0, f: (t) => { const s = goalAt(GOALS.g1, t, 24.85); s.board = [t > 24.85 ? SANTOS(1) : 'SANTOS 0 x 0 BOTAFOGO', "8'"]; return s; } },
+  // 10 — 2º gol: chute cruzado rasteiro (câmera rente à grama)
+  { t0: 25.0, t1: 25.88, f: (t) => { const s = goalAt(GOALS.g2, t, 25.5); s.board = [t > 25.5 ? SANTOS(2) : SANTOS(1), "17'"]; return s; } },
+  // 10b — 3º gol: cruzamento e cabeçada (câmera da lateral)
+  { t0: 25.88, t1: 26.76, f: (t) => { const s = goalAt(GOALS.g3, t, 26.42); s.board = [t > 26.42 ? SANTOS(3) : SANTOS(2), "26'"]; return s; } },
+  // 11 — 4º gol, no segundo tempo: pênalti com o goleiro caindo para o outro lado
+  { t0: 26.76, t1: 28.46, f: (t) => { const s = goalAt(GOALS.g4, t, 27.96); s.board = [t > 27.96 ? SANTOS(4) : SANTOS(3), '2º TEMPO']; return s; } },
   // 12 — enquanto isso: o Grêmio vence o Mirassol
   { t0: 28.46, t1: 32.32, f: (t) => { const r = V(0, 0, -8); const u = easeOut(seg(t, 28.46, 32.32)); const cele = t > 29.9;
       const pose = cele ? happyJump(t, 0) : idle(t, 0, { eyes: 'dot', mouth: 'smile', look: 0.3 });

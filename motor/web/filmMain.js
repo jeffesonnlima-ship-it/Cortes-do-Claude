@@ -175,7 +175,7 @@ window.renderFrame = (t) => {
   camera.position.copy(s.cam.pos); camera.up.set(0, 1, 0); camera.lookAt(s.cam.look);
   camera.rotateZ(s.cam.roll || 0); camera.fov = s.cam.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   for (const ch of Object.values(pool)) ch.group.visible = false;
-  for (const a of s.actors) { const ch = pool[a.id]; ch.group.visible = true; ch.place(a.root, camera, a.pose, a.dir); }
+  for (const a of s.actors) { const ch = pool[a.id]; if (camera.position.distanceTo(a.root.clone().setY(a.root.y + 0.9)) < 1.4 * ((a.pose && a.pose.scale) || 1)) continue; ch.group.visible = true; ch.place(a.root, camera, a.pose, a.dir); }
   ball.visible = ballShadow.visible = !!s.ball.visible; goldGlow.visible = false;
   if (s.ball.visible) {
     ball.position.copy(s.ball.pos); ball.quaternion.copy(s.ball.spin);
@@ -186,9 +186,9 @@ window.renderFrame = (t) => {
   for (let i = 0; i < trail.length; i++) {
     const t2 = (s.tau || 0) - (i + 1) * 0.014;
     trail[i].visible = !!s.replay && s.ball.trailOK && t2 > 3.62 && s.ball.pos.distanceTo(camera.position) > 4.0;
-    if (trail[i].visible) { trail[i].position.copy(ballAt(t2, null).pos); trail[i].scale.setScalar(0.9 - i * 0.05); }
+    if (trail[i].visible) { trail[i].position.copy(s.ballFn ? s.ballFn(t2) : ballAt(t2, null).pos); trail[i].scale.setScalar(0.9 - i * 0.05); }
   }
-  world.netBulge(-2.95, 1.9, s.net || 0);
+  world.netBulge(s.netAt ? s.netAt.x : -2.95, s.netAt ? s.netAt.y : 1.9, s.net || 0);
   if (s.board) world.setBoard(s.board[0], s.board[1] || '');
   world.grid.visible = !!s.replay;
   world.confetti(V0, -1);
