@@ -143,8 +143,8 @@ function drawEndcard(te, t) {
     rrect(ox, -170 * S, -80 * S, 340 * S, 150 * S, 40 * S); ox.fillStyle = '#fff'; ox.fill(); ox.lineWidth = 8 * S; ox.strokeStyle = '#111'; ox.stroke();
     ox.beginPath(); ox.moveTo(-90 * S, 66 * S); ox.lineTo(-150 * S, 130 * S); ox.lineTo(-30 * S, 66 * S); ox.fillStyle = '#fff'; ox.fill(); ox.stroke();
     ox.fillStyle = '#fff'; ox.fillRect(-86 * S, 58 * S, 54 * S, 14 * S);
-    outlined(ox, 'COMENTA', 0, -24 * S, 56 * S, '#e0242f', '#fff', 0.0, 'Fredoka', 700);
-    outlined(ox, 'AÍ!', 0, 34 * S, 50 * S, '#111', '#fff', 0.0, 'Fredoka', 700);
+    outlined(ox, EC.b1 || 'COMENTA', 0, -24 * S, 56 * S, '#e0242f', '#fff', 0.0, 'Fredoka', 700);
+    outlined(ox, EC.b2 || 'AÍ!', 0, 34 * S, 50 * S, '#111', '#fff', 0.0, 'Fredoka', 700);
     ox.restore();
   }
   // botão SEGUIR -> SEGUINDO
@@ -196,7 +196,7 @@ window.renderFrame = (t) => {
   if (s.confettiColors && s.confettiColors.join() !== window._cc) { world.setConfettiColors(s.confettiColors); window._cc = s.confettiColors.join(); }
   world.update(t, s.excite || 0);
   P.board.visible = !!s.chalk; if (s.chalk) P.setBoard(s.chalk.lines, s.chalk.prog);
-  P.chess.visible = !!s.chess; P.showCones(s.cones); P.showBags(s.bags); P.trophy.visible = !!s.trophy; if (s.trophy) P.trophy.position.copy(s.trophy);
+  P.chess.visible = !!s.chess; P.showCones(s.cones); P.showBags(s.bags); P.trophy.visible = !!s.trophy; P.calc.visible = !!s.calc; if (s.calc) { P.calc.position.copy(s.calc.pos); P.setCalc(s.calc.text); } if (s.trophy) P.trophy.position.copy(s.trophy);
   P.hideTactics();
   if (s.tactics) {
     s.tactics.arrows.forEach((a, i) => P.setArrow(arrowMeshes[i], a.from[0], a.from[1], a.to[0], a.to[1], a.w, a.p));

@@ -118,6 +118,24 @@ export function buildProps(scene) {
     g.scale.setScalar(1.15); g.position.set(-26, 1.15, -12); g.visible = false; scene.add(g); P.trophy = g;
   }
 
+  // ---------------- calculadora gigante numa mesinha
+  {
+    const g = new THREE.Group();
+    const table = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.06, 0.75), new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.7 })); table.position.y = 0.78; g.add(table);
+    for (const [x, z] of [[-0.48, -0.3], [0.48, -0.3], [-0.48, 0.3], [0.48, 0.3]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.78, 0.06), table.material); l.position.set(x, 0.39, z); g.add(l); }
+    const kc = document.createElement('canvas'); kc.width = 512; kc.height = 768; const kg = kc.getContext('2d');
+    kg.fillStyle = '#2b2f38'; kg.fillRect(0, 0, 512, 768);
+    const keys = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', ',', '=', '+'];
+    keys.forEach((k, i) => { const x = 40 + (i % 4) * 112, y = 300 + Math.floor(i / 4) * 112; kg.fillStyle = i % 4 === 3 ? '#ff8c1a' : '#e8e8e8'; kg.beginPath(); kg.roundRect(x, y, 92, 92, 16); kg.fill(); kg.fillStyle = '#111'; kg.font = 'bold 56px Arial'; kg.textAlign = 'center'; kg.textBaseline = 'middle'; kg.fillText(k, x + 46, y + 48); });
+    const dc = document.createElement('canvas'); dc.width = 512; dc.height = 160; const dt = new THREE.CanvasTexture(dc); dt.colorSpace = THREE.SRGBColorSpace;
+    const kt = new THREE.CanvasTexture(kc); kt.colorSpace = THREE.SRGBColorSpace;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.06, 0.93), [0, 0, 0, 0, 0, 0].map((_, i) => new THREE.MeshStandardMaterial(i === 2 ? { map: kt, roughness: 0.5 } : { color: 0x2b2f38, roughness: 0.5 })));
+    body.position.set(0, 0.84, 0); body.rotation.x = 0.0; g.add(body);
+    const disp = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.16), new THREE.MeshBasicMaterial({ map: dt })); disp.rotation.x = -Math.PI / 2; disp.position.set(0, 0.875, -0.3); g.add(disp);
+    g.rotation.y = 0; g.visible = false; scene.add(g); P.calc = g;
+    P.setCalc = (txt) => { if (P._ct === txt) return; P._ct = txt; dc.getContext('2d').fillStyle = '#b8d8a8'; const c = dc.getContext('2d'); c.fillRect(0, 0, 512, 160); c.fillStyle = '#1b2a14'; c.font = 'bold 96px monospace'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(txt, 490, 84); dt.needsUpdate = true; };
+  }
+
   // ---------------- material da bola dourada ("gol de ouro")
   P.goldMat = new THREE.MeshStandardMaterial({ color: 0xffc53d, metalness: 0.85, roughness: 0.25, emissive: 0x6a4500, emissiveIntensity: 0.7 });
   return P;
