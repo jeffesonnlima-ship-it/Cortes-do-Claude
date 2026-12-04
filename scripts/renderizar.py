@@ -9,6 +9,8 @@
   - o áudio original é normalizado (-14 LUFS, o padrão dos Shorts/Reels) e os efeitos (efeitos.py) entram por baixo;
   - --tremor: um tranco curto de câmera em cada palavra de impacto (os "impactos" que o legendar.py grava);
   - --insertos: as figurinhas (emoji) e as cenas em tela cheia que ilustram a fala (insertos.py), com a legenda por cima;
+  - --cinema: correção de cor (contraste, pele, sombra fria e luz quente), nitidez e vinheta leve;
+  - --impacto T: o momento de impacto em T (flash, preto e branco e zoom lento por ~1,6 s), com a legenda por cima;
   - usa a placa NVIDIA (h264_nvenc) se tiver; senão libx264.
 """
 import argparse
@@ -146,7 +148,13 @@ class Insertos:
         return quadro
 
 
-def renderizar(fonte, plano, saida, legenda=None, sfx=None, cru=False, ate=None, tremor=False, insertos=None):
+CINEMA = ("eq=contrast=1.07:saturation=1.08:gamma=0.98,"
+          "colorbalance=rs=-0.03:bs=0.04:rh=0.03:bh=-0.03,"          # sombra levemente fria, luz quente (pele bonita)
+          "unsharp=5:5:0.55:5:5:0.0,vignette=angle=PI/5")
+
+
+def renderizar(fonte, plano, saida, legenda=None, sfx=None, cru=False, ate=None, tremor=False, insertos=None,
+               cinema=False, impacto=None, impacto_dur=1.6):
     import cv2
     ins = Insertos(insertos if not cru else None)
     W, H = plano["W"], plano["H"]
@@ -185,6 +193,15 @@ def renderizar(fonte, plano, saida, legenda=None, sfx=None, cru=False, ate=None,
                   f"amix=inputs={len(sons) + 1}:normalize=0:duration=first,alimiter=limit=0.95[a]")
     else:
         fc = [f"{voz},alimiter=limit=0.95[a]"]
+    antes = []
+    if cinema and not cru:
+        antes.append(CINEMA)
+    if impacto is not None and not cru:                    # o momento de impacto: flash curto e preto e branco
+        a_, b_ = impacto, impacto + impacto_dur
+        antes.append(f"eq=brightness=0.22:enable='between(t,{a_:.3f},{a_ + 0.07:.3f})'")
+        antes.append(f"hue=s=0:enable='between(t,{a_:.3f},{b_:.3f})'")
+    if antes:
+        vf = ",".join(antes) + ("," + vf if vf != "null" else "")
     fc.append(f"[0:v]{vf},format=yuv420p[v]")
     enc = ["ffmpeg", "-nostdin", "-v", "error", "-y", *entradas, "-filter_complex", ";".join(fc), "-map", "[v]",
            "-map", "[a]", "-t", f"{dur:.3f}", *enc_video(), "-r", str(FPS), "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
@@ -205,6 +222,9 @@ def renderizar(fonte, plano, saida, legenda=None, sfx=None, cru=False, ate=None,
         x0 = xs[ic]
         s = LARG / w
         tx, ty = -(x - x0) * s, -y * s
+        if impacto is not None and not cru and impacto <= t < impacto + impacto_dur:
+            zi = 1.0 + 0.10 * (t - impacto) / impacto_dur        # no impacto, um zoom lento por cima de tudo
+            s, tx, ty = s * zi, tx * zi - (zi - 1) * LARG / 2, ty * zi - (zi - 1) * ALT * 0.4
         dx, dy = tremor_em(impactos, t) if impactos else (0.0, 0.0)
         if dx or dy:                                       # no tranco, 3% de zoom no centro pra não aparecer borda
             zt = 1.03
@@ -239,10 +259,14 @@ def main():
     ap.add_argument("--cru", action="store_true", help="só cortado e enquadrado: sem zoom, sem legenda, sem efeito")
     ap.add_argument("--ate", type=float, default=None)
     ap.add_argument("--tremor", action="store_true", help="tremidinha de câmera nas palavras de impacto (da legenda)")
+    ap.add_argument("--cinema", action="store_true", help="cor de cinema: contraste, pele bonita, nitidez e vinheta leve")
+    ap.add_argument("--impacto", type=float, default=None,
+                    help="segundo do momento de impacto (P&B + flash + zoom lento); com --cortes do montar.py vem sozinho")
+    ap.add_argument("--impacto-dur", type=float, default=1.6)
     ap.add_argument("--insertos", default=None, help="insertos.json (insertos.py): figurinhas e cenas que ilustram a fala")
     a = ap.parse_args()
     plano = json.load(open(a.plano, encoding="utf-8"))
-    renderizar(a.fonte, plano, a.saida, a.legenda, a.sfx, a.cru, a.ate, a.tremor, a.insertos)
+    renderizar(a.fonte, plano, a.saida, a.legenda, a.sfx, a.cru, a.ate, a.tremor, a.insertos, a.cinema, a.impacto, a.impacto_dur)
 
 
 if __name__ == "__main__":

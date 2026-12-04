@@ -1,10 +1,12 @@
-"""VibeClipper: gera os 3 efeitos sonoros da skill por código (nenhum arquivo de terceiro, nada baixado da internet).
+"""VibeClipper: gera os efeitos sonoros da skill por código (nenhum arquivo de terceiro, nada baixado da internet).
 
   python sons/gerar_sons.py            # grava whoosh.wav, whoosh-2.wav e pop.wav nesta pasta
 
   - whoosh.wav   (o zoom entra): ruído filtrado com a frequência subindo, cresce, passa da esquerda pra direita e some;
   - whoosh-2.wav (o zoom sai): o mesmo, mais grave e com a frequência descendo;
-  - pop.wav      (palavra de destaque): uma senoide curta que cai de tom, com ataque rápido e queda rápida.
+  - pop.wav      (palavra de destaque): uma senoide curta que cai de tom, com ataque rápido e queda rápida;
+  - riser.wav    (antes do momento de impacto): ruído e tom subindo juntos, crescendo até um fim seco;
+  - grave.wav    (o momento de impacto): um sub grave que cai de tom, com o estalo do ataque.
 É determinístico (semente fixa): rodar de novo grava exatamente os mesmos arquivos. Só precisa do numpy.
 Os sons são seus: pode usar, mudar e distribuir à vontade.
 """
@@ -67,6 +69,35 @@ def pop(dur=0.32, f_ini=980.0, f_fim=430.0, semente=7):
     return np.stack([s, s], axis=1)
 
 
+def riser(dur=1.5, semente=31):
+    """Sobe a tensão antes do impacto: ruído filtrado e um tom que sobem juntos, crescendo até o fim (que é seco)."""
+    n = int(dur * SR)
+    t = np.linspace(0.0, 1.0, n)
+    rng = np.random.default_rng(semente)
+    fc = 200.0 * (5200.0 / 200.0) ** (t ** 1.6)
+    ruido = passa_banda(rng.standard_normal(n), fc, 2.2) * np.sqrt(1000.0 / fc)
+    f_tom = 110.0 * 2 ** (t * 2.0)                                       # duas oitavas subindo
+    fase = 2 * np.pi * np.cumsum(f_tom) / SR
+    tom = (np.sin(fase) + 0.4 * np.sin(2.01 * fase)) * 0.35
+    env = t ** 2.4
+    s = (ruido + tom) * env
+    return np.stack([s * (1 - 0.3 * t), s * (0.7 + 0.3 * t)], axis=1)
+
+
+def grave(dur=1.1, semente=41):
+    """O impacto: um grave fundo que cai de tom (sub), com o estalo do ataque."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f = 38.0 + 52.0 * np.exp(-t / 0.09)
+    fase = 2 * np.pi * np.cumsum(f) / SR
+    corpo = np.sin(fase) * np.exp(-t / 0.42) * (1 - np.exp(-t / 0.002))
+    corpo = np.tanh(corpo * 1.8)                                         # um pouco de saturação: soa no celular
+    rng = np.random.default_rng(semente)
+    ataque = passa_banda(rng.standard_normal(n), np.full(n, 1800.0), 0.9) * np.exp(-t / 0.012) * 0.5
+    s = corpo + ataque
+    return np.stack([s, s], axis=1)
+
+
 def fade(x, ms=4):
     k = min(int(SR * ms / 1000), len(x) // 2)
     r = np.linspace(0, 1, k)[:, None]
@@ -92,6 +123,8 @@ def main():
     gravar("whoosh.wav", whoosh(0.58, 320.0, 3600.0, pico=0.30, semente=11), -2.0)
     gravar("whoosh-2.wav", whoosh(0.72, 2400.0, 180.0, pico=0.28, semente=23, pan=(0.5, -0.5)), -2.0)
     gravar("pop.wav", pop(), -6.0)
+    gravar("riser.wav", riser(), -4.0)
+    gravar("grave.wav", grave(), -1.0)
 
 
 if __name__ == "__main__":

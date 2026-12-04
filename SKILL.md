@@ -126,3 +126,23 @@ novo com a duração.
   `#22C55E`, amarelo `#FFD400`, rosa `#FF4FA3`, roxo `#8B5CF6`, ou o hex que ela mandar.
 - **"zoom mais forte / mais fraco"**: `enquadrar.py ... --zoom 1.3` (ou `1.1`), depois legenda, efeitos e render de novo.
 - **"faz mais cortes / menos cortes"**: volte na etapa 2, mexa no `T/escolha.json` e refaça daí pra frente só os cortes novos.
+
+## Estilo dinâmico (montagem de editor)
+Quando a pessoa pedir corte "mais dinâmico", "com ritmo", "estilo editor", ou um limite curto (ex.: "no máximo 45 s"):
+1. **Roteiro de montagem (você):** `python scripts/montar.py --cortes T/cortes.json --n N --listar` mostra as palavras do
+   corte numeradas. Escreva `T/corte-N/roteiro.json`: `gancho` (a frase mais forte do corte, 2 a 4 s, vai pra frente:
+   cold open), `corpo` (os intervalos de palavras que contam a história, sem repetição, sem "pô / cara / meio que assim",
+   sem explicação que não faz falta), `impacto` (o índice da palavra da frase principal) e `max` (duração máxima). Termine
+   numa frase que emende com o gancho (loop).
+2. Monte e siga o fluxo normal em cima do corte montado (`E` = `T/corte-N/editado`):
+   ```
+   python scripts/montar.py --cortes T/cortes.json --n N --roteiro T/corte-N/roteiro.json --pasta E
+   python scripts/enquadrar.py E/fonte.mp4 --cortes E/cortes.json --n N --saida E/plano.json --soco
+   python scripts/legendar.py --cortes E/cortes.json --n N --plano E/plano.json --saida E/legenda.ass --estilo karaoke --marca "@perfil" --cor "#8B5CF6"
+   python scripts/efeitos.py --plano E/plano.json --legenda E/legenda.json --saida E/sfx.json --sem-whoosh --impacto <impacto>
+   python scripts/renderizar.py --fonte E/fonte.mp4 --plano E/plano.json --legenda E/legenda.ass --sfx E/sfx.json --saida O/corte-N.mp4 --tremor --cinema --impacto <impacto>
+   ```
+   O `<impacto>` é o campo `impacto` do `E/cortes.json`. O `montar.py` corta as pausas, junta gancho + corpo e marca as
+   emendas; o `enquadrar.py` alterna perto/longe em cada emenda pra esconder o corte.
+- Opções soltas: `legendar.py --titulo` (título nos 2 primeiros segundos), `insertos.py` + `renderizar.py --insertos`
+  (figurinhas de emoji ou cenas em tela cheia presas a uma palavra).

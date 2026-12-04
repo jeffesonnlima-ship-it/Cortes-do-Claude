@@ -150,7 +150,7 @@ def cor_do_video(arqs, n=24):
                    f"deles, cor média {bruto}, matiz {h * 360:.0f} graus), clareada pra legenda")
 
 
-def grupos_de(palavras, max_pal=3, max_chars=17, pausa=0.32):
+def grupos_de(palavras, max_pal=3, max_chars=17, pausa=0.32, quebras=()):
     gs, at = [], []
     for i, w in enumerate(palavras):
         at.append(w)
@@ -158,14 +158,16 @@ def grupos_de(palavras, max_pal=3, max_chars=17, pausa=0.32):
         txt = " ".join(x["p"] for x in at)
         fecha = (prox is None or len(at) >= max_pal or FIM_FRASE.search(w["p"]) or
                  (w["p"].endswith(",") and len(at) >= 2) or (prox["ini"] - w["fim"]) > pausa or
-                 (len(at) >= 2 and len(txt + " " + prox["p"]) > max_chars))
+                 (len(at) >= 2 and len(txt + " " + prox["p"]) > max_chars) or
+                 any(w["ini"] < q <= prox["ini"] for q in quebras))
         if fecha:
             gs.append(at)
             at = []
     # junta palavra sozinha curta com o vizinho quando não tem pausa no meio
     out = []
     for g in gs:
-        if out and len(g) == 1 and len(out[-1]) < max_pal and g[0]["ini"] - out[-1][-1]["fim"] < 0.15 and \
+        if out and len(g) == 1 and len(out[-1]) < max_pal and \
+                not any(out[-1][-1]["ini"] < q <= g[0]["ini"] for q in quebras) and g[0]["ini"] - out[-1][-1]["fim"] < 0.15 and \
                 not FIM_FRASE.search(out[-1][-1]["p"]) and len(" ".join(x["p"] for x in out[-1] + g)) <= max_chars + 3:
             out[-1] = out[-1] + g
         else:
@@ -213,10 +215,10 @@ def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68, esti
         w["_enf"] = m
     karaoke = estilo == "karaoke"
     if karaoke:
-        tam = 92
-        gs = grupos_de(pal, max_pal=4, max_chars=24, pausa=0.4)
+        tam = 96
+        gs = grupos_de(pal, max_pal=4, max_chars=16, pausa=0.4, quebras=[q for q in [corte.get("gancho_ate")] if q])     # até 4 palavras curtas, sempre em letra grande
     else:
-        gs = grupos_de(pal)
+        gs = grupos_de(pal, quebras=[q for q in [corte.get("gancho_ate")] if q])
     fnt = ImageFont.truetype(fonte_arq, tam)
     linhas = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {LARG}", f"PlayResY: {ALT}", "WrapStyle: 2",
               "ScaledBorderAndShadow: yes", "", "[V4+ Styles]",

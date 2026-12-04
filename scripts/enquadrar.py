@@ -12,6 +12,8 @@ O que faz:
   4. Lê a transcrição (o tempo de cada palavra) e marca um zoom suave no FIM de uma frase, a cada poucos segundos
      (1,0 -> ~1,2 e volta), sempre em volta do rosto e com o rosto inteiro dentro do quadro.
 
+  Corte montado (montar.py, com "emendas"): em cada emenda o enquadramento troca na hora entre perto e longe, pra
+  esconder o corte (jump cut), como os editores fazem.
   --soco: zoom de soco ("punch in"), rápido e mais frequente, pra um corte mais dinâmico.
 
 O renderizar.py usa o plano.json (função `moldura(plano, t)`).
@@ -272,7 +274,7 @@ def pontos_de_zoom(palavras, cenas, espaco=3.2, max_vazio=6.5, margem_ini=1.0, m
     return [round(t, 3) for t in esc]
 
 
-def planejar(arq, palavras, zoom=1.2, dur_zoom=0.45, espaco=3.2, max_vazio=6.5):
+def planejar(arq, palavras, zoom=1.2, dur_zoom=0.45, espaco=3.2, max_vazio=6.5, emendas=None):
     an = analisar(arq)
     W, H = an["W"], an["H"]
     cenas, lim = cenas_de(an["difs"], an["fps"])
@@ -305,10 +307,22 @@ def planejar(arq, palavras, zoom=1.2, dur_zoom=0.45, espaco=3.2, max_vazio=6.5):
                          "caminho": caminho, "rosto_cx": [[round(t, 3), round(v, 4)] for t, v in trilha],
                          "criterio": alvo["criterio"] + "; a pessoa se mexe: a moldura acompanha devagar"})
         ct.append(cena)
-    pts = pontos_de_zoom(palavras, cenas, espaco=espaco, max_vazio=max_vazio)
+    pts = [(t, dur_zoom) for t in pontos_de_zoom(palavras, cenas, espaco=espaco, max_vazio=max_vazio)]
+    if emendas:
+        # corte montado (montar.py): em cada emenda o enquadramento troca na hora (perto/longe), como editor faz pra
+        # esconder o corte; no máximo uma troca a cada 1,1 s, e nunca colada numa troca de câmera de verdade
+        trocas, ult = [], -9.0
+        for t in emendas:
+            if t - ult >= 1.1 and all(abs(t - c[0]) > 0.15 for c in cenas):
+                trocas.append(t)
+                ult = t
+        pts = [(t, d) for t, d in pts if all(abs(t - e) > 0.7 for e in emendas)] + [(t, 0.001) for t in trocas]
+        pts.sort()
     zooms, nivel, cena_ant = [], 1.0, None
-    for t in pts:
-        i = next(k for k, c in enumerate(ct) if c["ini"] <= t < c["fim"])
+    for t, dur_z in pts:
+        i = next((k for k, c in enumerate(ct) if c["ini"] <= t < c["fim"]), None)
+        if i is None:
+            continue
         if i != cena_ant:
             nivel, cena_ant = 1.0, i
         close = ct[i]["face"][2] * W > 0.45 * cw
@@ -316,7 +330,7 @@ def planejar(arq, palavras, zoom=1.2, dur_zoom=0.45, espaco=3.2, max_vazio=6.5):
         if z_alvo < 1.06:
             continue
         para = z_alvo if nivel == 1.0 else 1.0
-        zooms.append({"t": t, "de": round(nivel, 3), "para": round(para, 3), "dur": dur_zoom, "cena": i})
+        zooms.append({"t": t, "de": round(nivel, 3), "para": round(para, 3), "dur": dur_z, "cena": i})
         nivel = para
     return {"fonte": os.path.basename(arq), "W": W, "H": H, "fps": an["fps"], "dur": round(an["dur"], 3),
             "detector": an["detector"], "limiar_cena": round(lim, 2), "moldura_w": round(cw, 1),
@@ -380,10 +394,11 @@ def main():
                     help="zoom de soco: entra rápido (0,12 s), um pouco mais forte e com mais frequência (a cada ~2 s)")
     a = ap.parse_args()
     c = next(c for c in json.load(open(a.cortes, encoding="utf-8"))["cortes"] if c["n"] == a.n)
+    em = c.get("emendas")
     if a.soco:
-        pl = planejar(a.fonte, c["palavras"], a.zoom or 1.25, dur_zoom=0.12, espaco=2.0, max_vazio=3.8)
+        pl = planejar(a.fonte, c["palavras"], a.zoom or 1.25, dur_zoom=0.12, espaco=2.0, max_vazio=3.8, emendas=em)
     else:
-        pl = planejar(a.fonte, c["palavras"], a.zoom or 1.2)
+        pl = planejar(a.fonte, c["palavras"], a.zoom or 1.2, emendas=em)
     json.dump(pl, open(a.saida, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"[enquadrar] corte {a.n}: {len(pl['cenas'])} cenas, trocas em {pl['trocas_de_camera']}, "
           f"{len(pl['zooms'])} zooms em {[z['t'] for z in pl['zooms']]} ({pl['detector']})")

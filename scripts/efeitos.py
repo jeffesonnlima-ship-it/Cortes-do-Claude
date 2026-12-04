@@ -5,6 +5,7 @@
 
   - whoosh.wav em cada zoom que entra e whoosh-2.wav em cada zoom que sai (o pico do whoosh cai no meio do movimento);
   - pop.wav, baixinho, quando uma palavra de destaque aparece na legenda (no máximo um a cada 6 s, nunca colado num whoosh);
+  - --impacto T: riser.wav subindo até o momento de impacto e grave.wav nele (sem pop por perto);
   - --sem-whoosh: tira o whoosh dos zooms e deixa só o pop;
   - --sem: corte sem efeito sonoro (grava a lista vazia).
 O renderizar.py mistura esses sons por baixo do áudio original.
@@ -30,8 +31,11 @@ def pico(arq):
     return float(env.argmax() / 8000) if len(env) else 0.0
 
 
-def planejar(plano, legenda=None, ganho_whoosh=-5.0, ganho_pop=-10.0, whoosh=True):
+def planejar(plano, legenda=None, ganho_whoosh=-5.0, ganho_pop=-10.0, whoosh=True, impacto=None):
     sfx = []
+    if impacto is not None:                                # riser que termina no impacto + o grave no impacto
+        sfx.append({"t": round(max(0.0, impacto - 1.5), 3), "som": "riser.wav", "ganho_db": -11.0, "motivo": "antes do impacto"})
+        sfx.append({"t": round(impacto, 3), "som": "grave.wav", "ganho_db": -4.0, "motivo": "impacto"})
     p_in, p_out = pico(os.path.join(SONS, "whoosh.wav")), pico(os.path.join(SONS, "whoosh-2.wav"))
     for z in (plano["zooms"] if whoosh else []):
         entra = z["para"] > z["de"]
@@ -45,7 +49,8 @@ def planejar(plano, legenda=None, ganho_whoosh=-5.0, ganho_pop=-10.0, whoosh=Tru
             if not g["enfase"]:
                 continue
             t = g["ini"]
-            perto = any(abs((s["t"]) - t) < 0.7 for s in sfx if s["som"] != "pop.wav")
+            perto = any(abs((s["t"]) - t) < 0.7 for s in sfx if s["som"] != "pop.wav") or \
+                (impacto is not None and impacto - 2.0 < t < impacto + 1.8)
             if t - ult >= 6.0 and not perto and t > 0.3:
                 sfx.append({"t": round(max(0.0, t - p_pop), 3), "som": "pop.wav", "ganho_db": ganho_pop,
                             "motivo": "destaque: " + " ".join(g["enfase"])})
@@ -62,11 +67,12 @@ def main():
     ap.add_argument("--legenda", default=None)
     ap.add_argument("--saida", required=True)
     ap.add_argument("--sem", action="store_true", help="sem efeito sonoro")
+    ap.add_argument("--impacto", type=float, default=None, help="segundo do momento de impacto: riser antes e grave nele")
     ap.add_argument("--sem-whoosh", action="store_true", help="sem o whoosh nos zooms (fica só o pop nos destaques)")
     a = ap.parse_args()
     plano = json.load(open(a.plano, encoding="utf-8"))
     leg = json.load(open(a.legenda, encoding="utf-8")) if a.legenda and os.path.exists(a.legenda) else None
-    sfx = [] if a.sem else planejar(plano, leg, whoosh=not a.sem_whoosh)
+    sfx = [] if a.sem else planejar(plano, leg, whoosh=not a.sem_whoosh, impacto=a.impacto)
     json.dump({"pasta_sons": SONS, "sons": sfx}, open(a.saida, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"[efeitos] {len(sfx)} sons: " + ", ".join(f"{s['som']}@{s['t']:.1f}" for s in sfx) if sfx else "[efeitos] sem som")
 
