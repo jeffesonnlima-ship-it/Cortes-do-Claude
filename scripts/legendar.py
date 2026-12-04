@@ -12,6 +12,8 @@
     Por padrão olha os trechos de todos os cortes (trabalho/corte-*/fonte.mp4), espalhados pelo vídeo; --fonte troca isso
     por outro vídeo, pasta ou padrão (ex.: o vídeo inteiro, se você já tem ele no computador). A cor sai uma vez só e fica
     gravada no cortes.json: a mesma em todos os cortes.
+  - --estilo karaoke: 3 a 4 palavras na tela e a palavra que está sendo falada acende na cor (e cresce um pouco).
+  - --titulo: o título do corte grande, numa tarja da cor, nos primeiros 2 s. --marca "@seucanal": marca d'água em texto.
   - A fonte da legenda é copiada pra pasta do corte (fontes/), assim o render acha ela em qualquer disco.
 """
 import argparse
@@ -198,7 +200,7 @@ def tempo_ass(s):
     return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
 
 
-def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68):
+def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68, estilo="padrao", titulo=False, marca_dagua=None):
     from PIL import ImageFont
     import sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -209,7 +211,12 @@ def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68):
     marca = marcar_enfase(pal, corte.get("enfase", []))
     for w, m in zip(pal, marca):
         w["_enf"] = m
-    gs = grupos_de(pal)
+    karaoke = estilo == "karaoke"
+    if karaoke:
+        tam = 92
+        gs = grupos_de(pal, max_pal=4, max_chars=24, pausa=0.4)
+    else:
+        gs = grupos_de(pal)
     fnt = ImageFont.truetype(fonte_arq, tam)
     linhas = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {LARG}", f"PlayResY: {ALT}", "WrapStyle: 2",
               "ScaledBorderAndShadow: yes", "", "[V4+ Styles]",
@@ -217,6 +224,10 @@ def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68):
               "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
               "MarginR, MarginV, Encoding",
               f"Style: Corte,{fonte_nome},{tam},&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,1,0,1,7,3,5,"
+              "40,40,0,1",
+              f"Style: Titulo,{fonte_nome},84,&H00FFFFFF,&H00FFFFFF,{hex_ass(cor)},&H00000000,0,0,0,0,100,100,1,0,3,22,0,5,"
+              "60,60,0,1",
+              f"Style: Marca,{fonte_nome},46,&H70FFFFFF,&H70FFFFFF,&HA0000000,&HC0000000,0,0,0,0,100,100,2,0,1,3,0,5,"
               "40,40,0,1", "", "[Events]",
               "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
     eventos = []
@@ -240,14 +251,37 @@ def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68):
             queixo = ((fy + fh * 1.12) * plano["H"] - y0) / h0 * ALT
             y = max(y, queixo + fs * 0.75 + 24)
         y = min(y, ALT * 0.80)
-        partes = []
-        for w in g:
-            t = limpar(w["p"])
-            partes.append("{\\c" + cor_ass + "&}" + t + "{\\c&H00FFFFFF&}" if w["_enf"] else t)
-        anim = "{\\an5\\pos(%d,%d)\\fs%d\\fscx86\\fscy86\\t(0,90,\\fscx100\\fscy100)}" % (LARG // 2, int(y), fs)
-        linhas.append(f"Dialogue: 0,{tempo_ass(ini)},{tempo_ass(fim)},Corte,,0,0,0,,{anim}{' '.join(partes)}")
+        if karaoke:
+            for k, w in enumerate(g):
+                a_k = ini if k == 0 else w["ini"]
+                b_k = g[k + 1]["ini"] if k + 1 < len(g) else fim
+                if b_k - a_k < 0.04:
+                    continue
+                partes = [("{\\c" + cor_ass + "&\\fscx112\\fscy112}" + limpar(x["p"]) + "{\\c&H00FFFFFF&\\fscx100\\fscy100}")
+                          if j == k else limpar(x["p"]) for j, x in enumerate(g)]
+                pop = "\\fscx86\\fscy86\\t(0,90,\\fscx100\\fscy100)" if k == 0 else ""
+                anim = "{\\an5\\pos(%d,%d)\\fs%d%s}" % (LARG // 2, int(y), fs, pop)
+                linhas.append(f"Dialogue: 0,{tempo_ass(a_k)},{tempo_ass(b_k)},Corte,,0,0,0,,{anim}{' '.join(partes)}")
+        else:
+            partes = []
+            for w in g:
+                t = limpar(w["p"])
+                partes.append("{\\c" + cor_ass + "&}" + t + "{\\c&H00FFFFFF&}" if w["_enf"] else t)
+            anim = "{\\an5\\pos(%d,%d)\\fs%d\\fscx86\\fscy86\\t(0,90,\\fscx100\\fscy100)}" % (LARG // 2, int(y), fs)
+            linhas.append(f"Dialogue: 0,{tempo_ass(ini)},{tempo_ass(fim)},Corte,,0,0,0,,{anim}{' '.join(partes)}")
         eventos.append({"ini": round(ini, 3), "fim": round(fim, 3), "texto": texto, "y": int(y), "fs": fs,
-                        "enfase": [limpar(w["p"]) for w in g if w["_enf"]]})
+                        "enfase": [limpar(w["p"]) for w in g if w["_enf"]],
+                        "enfase_t": [round(w["ini"], 3) for w in g if w["_enf"]]})
+    if titulo and corte.get("titulo"):                     # o título grande nos primeiros 2,3 s, numa tarja da cor
+        t_txt = limpar(corte["titulo"])
+        palavras_t = t_txt.split()
+        meio = (len(palavras_t) + 1) // 2
+        t_txt = " ".join(palavras_t[:meio]) + ("\\N" + " ".join(palavras_t[meio:]) if len(palavras_t) > 3 else "")
+        linhas.append("Dialogue: 2,%s,%s,Titulo,,0,0,0,,{\\an5\\pos(%d,%d)\\fscx70\\fscy70\\t(0,120,\\fscx100\\fscy100)"
+                      "\\fad(0,250)}%s" % (tempo_ass(0), tempo_ass(min(2.3, fim_total)), LARG // 2, int(ALT * 0.27), t_txt))
+    if marca_dagua:                                        # a marca d'água: o @ semitransparente o corte inteiro
+        linhas.append("Dialogue: 1,%s,%s,Marca,,0,0,0,,{\\an5\\pos(%d,%d)}%s" % (
+            tempo_ass(0), tempo_ass(fim_total), LARG // 2, int(ALT * 0.145), marca_dagua.replace("{", "(").replace("}", ")")))
     return "\n".join(linhas) + "\n", eventos
 
 
@@ -264,6 +298,10 @@ def main():
     ap.add_argument("--saida", required=True)
     ap.add_argument("--cor", default=None, help="cor de destaque pedida, ex.: #1E6BFF")
     ap.add_argument("--fonte-arquivo", default=None, help="arquivo .ttf/.otf da fonte da legenda")
+    ap.add_argument("--estilo", choices=["padrao", "karaoke"], default="padrao",
+                    help="padrao: 2 a 3 palavras, ênfase colorida; karaoke: 3 a 4 palavras, a palavra falada acende na cor")
+    ap.add_argument("--titulo", action="store_true", help="título do corte grande nos primeiros 2 s")
+    ap.add_argument("--marca", default=None, help='marca d\'água em texto o corte inteiro, ex.: "@seucanal"')
     a = ap.parse_args()
     todos = json.load(open(a.cortes, encoding="utf-8"))
     corte = next(c for c in todos["cortes"] if c["n"] == a.n)
@@ -287,10 +325,14 @@ def main():
     copia = os.path.join(pasta_fontes, os.path.basename(farq))
     if os.path.abspath(farq) != os.path.abspath(copia):
         shutil.copyfile(farq, copia)
-    ass, ev = legenda(corte, plano, cor, copia, fnome)
+    ass, ev = legenda(corte, plano, cor, copia, fnome, estilo=a.estilo, titulo=a.titulo, marca_dagua=a.marca)
     open(a.saida, "w", encoding="utf-8").write(ass)
+    impactos = []                                          # onde a imagem pode tremer (renderizar.py --tremor)
+    for t in sorted(t for g in ev for t in g["enfase_t"]):
+        if not impactos or t - impactos[-1] >= 2.0:
+            impactos.append(t)
     meta = {"cor": cor, "origem_cor": origem, "fonte": os.path.basename(farq), "fonte_nome": fnome,
-            "pasta_fonte": pasta_fontes, "grupos": ev}
+            "pasta_fonte": pasta_fontes, "estilo": a.estilo, "grupos": ev, "impactos": impactos}
     json.dump(meta, open(os.path.splitext(a.saida)[0] + ".json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"[legendar] corte {a.n}: {len(ev)} legendas, cor {cor} ({origem}), fonte {fnome}")
 

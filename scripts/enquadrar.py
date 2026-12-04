@@ -12,6 +12,8 @@ O que faz:
   4. Lê a transcrição (o tempo de cada palavra) e marca um zoom suave no FIM de uma frase, a cada poucos segundos
      (1,0 -> ~1,2 e volta), sempre em volta do rosto e com o rosto inteiro dentro do quadro.
 
+  --soco: zoom de soco ("punch in"), rápido e mais frequente, pra um corte mais dinâmico.
+
 O renderizar.py usa o plano.json (função `moldura(plano, t)`).
 """
 import argparse
@@ -270,7 +272,7 @@ def pontos_de_zoom(palavras, cenas, espaco=3.2, max_vazio=6.5, margem_ini=1.0, m
     return [round(t, 3) for t in esc]
 
 
-def planejar(arq, palavras, zoom=1.2, dur_zoom=0.45):
+def planejar(arq, palavras, zoom=1.2, dur_zoom=0.45, espaco=3.2, max_vazio=6.5):
     an = analisar(arq)
     W, H = an["W"], an["H"]
     cenas, lim = cenas_de(an["difs"], an["fps"])
@@ -303,7 +305,7 @@ def planejar(arq, palavras, zoom=1.2, dur_zoom=0.45):
                          "caminho": caminho, "rosto_cx": [[round(t, 3), round(v, 4)] for t, v in trilha],
                          "criterio": alvo["criterio"] + "; a pessoa se mexe: a moldura acompanha devagar"})
         ct.append(cena)
-    pts = pontos_de_zoom(palavras, cenas)
+    pts = pontos_de_zoom(palavras, cenas, espaco=espaco, max_vazio=max_vazio)
     zooms, nivel, cena_ant = [], 1.0, None
     for t in pts:
         i = next(k for k, c in enumerate(ct) if c["ini"] <= t < c["fim"])
@@ -373,10 +375,15 @@ def main():
     ap.add_argument("--cortes", required=True)
     ap.add_argument("--n", type=int, required=True)
     ap.add_argument("--saida", required=True)
-    ap.add_argument("--zoom", type=float, default=1.2)
+    ap.add_argument("--zoom", type=float, default=None)
+    ap.add_argument("--soco", action="store_true",
+                    help="zoom de soco: entra rápido (0,12 s), um pouco mais forte e com mais frequência (a cada ~2 s)")
     a = ap.parse_args()
     c = next(c for c in json.load(open(a.cortes, encoding="utf-8"))["cortes"] if c["n"] == a.n)
-    pl = planejar(a.fonte, c["palavras"], a.zoom)
+    if a.soco:
+        pl = planejar(a.fonte, c["palavras"], a.zoom or 1.25, dur_zoom=0.12, espaco=2.0, max_vazio=3.8)
+    else:
+        pl = planejar(a.fonte, c["palavras"], a.zoom or 1.2)
     json.dump(pl, open(a.saida, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"[enquadrar] corte {a.n}: {len(pl['cenas'])} cenas, trocas em {pl['trocas_de_camera']}, "
           f"{len(pl['zooms'])} zooms em {[z['t'] for z in pl['zooms']]} ({pl['detector']})")

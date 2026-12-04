@@ -7,6 +7,7 @@
   - a moldura 9:16 de cada cena e os zooms em volta do rosto vêm do plano.json (enquadrar.py), quadro a quadro, sem tremer;
   - a legenda .ass (legendar.py) é queimada por cima;
   - o áudio original é normalizado (-14 LUFS, o padrão dos Shorts/Reels) e os efeitos (efeitos.py) entram por baixo;
+  - --tremor: um tranco curto de câmera em cada palavra de impacto (os "impactos" que o legendar.py grava);
   - usa a placa NVIDIA (h264_nvenc) se tiver; senão libx264.
 """
 import argparse
@@ -60,7 +61,17 @@ def x_por_cena(plano, xs):
     return exp
 
 
-def renderizar(fonte, plano, saida, legenda=None, sfx=None, cru=False, ate=None):
+def tremor_em(impactos, t, dur=0.28, amp=16.0):
+    """Deslocamento (dx, dy) em pixels da saída: um tranco curto que some rápido, logo depois de cada palavra de impacto."""
+    for t0 in impactos:
+        u = t - t0
+        if 0 <= u < dur:
+            k = (1 - u / dur) ** 2 * amp
+            return k * np.sin(u * 2 * np.pi * 22), k * 0.6 * np.cos(u * 2 * np.pi * 17)
+    return 0.0, 0.0
+
+
+def renderizar(fonte, plano, saida, legenda=None, sfx=None, cru=False, ate=None, tremor=False):
     import cv2
     W, H = plano["W"], plano["H"]
     bw, xs = faixa(plano)
@@ -77,6 +88,11 @@ def renderizar(fonte, plano, saida, legenda=None, sfx=None, cru=False, ate=None)
         vf = f"ass='{caminho_filtro(legenda, pasta)}'" + (f":fontsdir='{caminho_filtro(fontsdir, pasta)}'" if fontsdir else "")
     entradas = ["-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{LARG}x{ALT}", "-r", str(FPS), "-i", "-",
                 "-i", os.path.abspath(fonte)]
+    impactos = []
+    if tremor and legenda and not cru:
+        meta_l = os.path.splitext(legenda)[0] + ".json"
+        if os.path.exists(meta_l):
+            impactos = json.load(open(meta_l, encoding="utf-8")).get("impactos", [])
     sons = []
     if sfx and not cru:
         d = json.load(open(sfx, encoding="utf-8"))
@@ -112,7 +128,12 @@ def renderizar(fonte, plano, saida, legenda=None, sfx=None, cru=False, ate=None)
         ic = next((i for i, c in enumerate(plano["cenas"]) if c["ini"] <= t < c["fim"]), len(plano["cenas"]) - 1)
         x0 = xs[ic]
         s = LARG / w
-        m = np.float32([[s, 0, -(x - x0) * s], [0, s, -y * s]])
+        tx, ty = -(x - x0) * s, -y * s
+        dx, dy = tremor_em(impactos, t) if impactos else (0.0, 0.0)
+        if dx or dy:                                       # no tranco, 3% de zoom no centro pra não aparecer borda
+            zt = 1.03
+            s, tx, ty = s * zt, tx * zt - (zt - 1) * LARG / 2 + dx, ty * zt - (zt - 1) * ALT / 2 + dy
+        m = np.float32([[s, 0, tx], [0, s, ty]])
         out = cv2.warpAffine(q, m, (LARG, ALT), flags=cv2.INTER_LINEAR if s < 1 else cv2.INTER_CUBIC,
                              borderMode=cv2.BORDER_REPLICATE)
         pe.stdin.write(out.tobytes())
@@ -124,7 +145,7 @@ def renderizar(fonte, plano, saida, legenda=None, sfx=None, cru=False, ate=None)
     if pe.returncode != 0:
         raise SystemExit(f"[renderizar] o ffmpeg falhou ({saida})")
     print(f"[renderizar] {saida}: {k} quadros ({k / FPS:.1f} s) em {time.time() - t0:.0f} s"
-          f"{' (cru)' if cru else ''}, {len(sons)} efeitos")
+          f"{' (cru)' if cru else ''}, {len(sons)} efeitos" + (f", {len(impactos)} tremores" if impactos else ""))
 
 
 def main():
@@ -139,9 +160,10 @@ def main():
     ap.add_argument("--sfx", default=None)
     ap.add_argument("--cru", action="store_true", help="só cortado e enquadrado: sem zoom, sem legenda, sem efeito")
     ap.add_argument("--ate", type=float, default=None)
+    ap.add_argument("--tremor", action="store_true", help="tremidinha de câmera nas palavras de impacto (da legenda)")
     a = ap.parse_args()
     plano = json.load(open(a.plano, encoding="utf-8"))
-    renderizar(a.fonte, plano, a.saida, a.legenda, a.sfx, a.cru, a.ate)
+    renderizar(a.fonte, plano, a.saida, a.legenda, a.sfx, a.cru, a.ate, a.tremor)
 
 
 if __name__ == "__main__":
