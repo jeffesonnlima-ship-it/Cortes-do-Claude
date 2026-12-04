@@ -235,7 +235,7 @@ def tempo_ass(s):
 
 
 def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68, estilo="padrao", titulo=False, marca_dagua=None,
-            fonte_destaque=None):
+            fonte_destaque=None, contorno=0):
     from PIL import ImageFont
     import sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -338,7 +338,8 @@ def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68, esti
             sombra = "{%s\\blur9\\1a&H50&\\c&H000000&\\pos(%d,%d)}" % (base, LARG // 2, int(y) + 6)
             txt_sombra = re.sub(r"\\c&H[0-9A-F]{8}&|\\c&H[0-9A-F]{6}&", "", txt)
             linhas.append(f"Dialogue: 0,{tempo_ass(ini)},{tempo_ass(fim)},Leve,,0,0,0,,{sombra}{txt_sombra}")
-            anim = "{%s\\fad(60,0)\\fscx92\\fscy92\\t(0,110,\\fscx100\\fscy100)}" % base
+            borda = ("\\bord%s\\3c&H000000&" % contorno) if contorno else ""       # --contorno: borda preta fina
+            anim = "{%s%s\\fad(60,0)\\fscx92\\fscy92\\t(0,110,\\fscx100\\fscy100)}" % (base, borda)
             linhas.append(f"Dialogue: 1,{tempo_ass(ini)},{tempo_ass(fim)},Leve,,0,0,0,,{anim}{txt}")
         elif karaoke:
             for k, w in enumerate(g):
@@ -391,6 +392,8 @@ def main():
     ap.add_argument("--estilo", choices=["padrao", "karaoke", "duas-fontes"], default="padrao",
                     help="padrao: 2 a 3 palavras, ênfase colorida; karaoke: 3 a 4 palavras, a palavra falada acende na cor; "
                          "duas-fontes: frase limpa sem contorno e UMA palavra de destaque em serifada itálica, maior e na cor")
+    ap.add_argument("--contorno", type=float, default=0,
+                    help="duas-fontes: espessura do contorno preto da legenda em px (padrão 0 = sem contorno; 4 a 6 fica bom)")
     ap.add_argument("--titulo", action="store_true", help="título do corte grande nos primeiros 2 s")
     ap.add_argument("--marca", default=None, help='marca d\'água em texto o corte inteiro, ex.: "@seucanal"')
     a = ap.parse_args()
@@ -430,7 +433,7 @@ def main():
             shutil.copyfile(destaque[0], copia_d)
         destaque = (copia_d, destaque[1])
     ass, ev = legenda(corte, plano, cor, copia, fnome, estilo=a.estilo, titulo=a.titulo, marca_dagua=a.marca,
-                      fonte_destaque=destaque)
+                      fonte_destaque=destaque, contorno=a.contorno)
     open(a.saida, "w", encoding="utf-8").write(ass)
     impactos = []                                          # onde a imagem pode tremer (renderizar.py --tremor)
     for t in sorted(t for g in ev for t in g["enfase_t"]):
