@@ -202,6 +202,8 @@ tinha era sou está estava vou""".split())
 
 def destaque_do_grupo(g):
     """A ÚNICA palavra do grupo que ganha a outra fonte: a de ênfase (a mais longa), senão a palavra de conteúdo mais longa."""
+    if "_fixo" in g[0]:                                    # escolhida pelo Claude pra esta frase ("" = frase sem destaque)
+        return next((w for w in g if g[0]["_fixo"] and normal(w["p"]) == g[0]["_fixo"]), None)
     cand = ([w for w in g if w.get("_pref")] or [w for w in g if re.search(r"\d", w["p"])] or [w for w in g if w["_enf"]] or
             [w for w in g if normal(w["p"]) not in VAZIAS and len(normal(w["p"])) >= 4])
     return max(cand, key=lambda w: len(normal(w["p"]))) if cand else None
@@ -266,6 +268,10 @@ def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68, esti
                 print("[legendar] as 'frases' não batem com as palavras do corte: usando a divisão automática",
                       file=sys.stderr)
                 gs = None
+            ds = corte.get("destaques", [])
+            if gs and len(ds) == len(gs):                  # um destaque por frase, na ordem (posicional)
+                for g, d in zip(gs, ds):
+                    g[0]["_fixo"] = normal(d) if d else ""
         if gs is None:
             gs = arrumar_frases(grupos_de(pal, max_pal=3, max_chars=18, pausa=0.4, quebras=quebras))
         if fonte_destaque:
