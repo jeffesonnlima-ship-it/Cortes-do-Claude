@@ -8,6 +8,7 @@
   - a legenda .ass (legendar.py) é queimada por cima;
   - o áudio original é normalizado (-14 LUFS, o padrão dos Shorts/Reels) e os efeitos (efeitos.py) entram por baixo;
   - --tremor: um tranco curto de câmera em cada palavra de impacto (os "impactos" que o legendar.py grava);
+  - --insertos: as figurinhas (emoji) e as cenas em tela cheia que ilustram a fala (insertos.py), com a legenda por cima;
   - usa a placa NVIDIA (h264_nvenc) se tiver; senão libx264.
 """
 import argparse
@@ -71,8 +72,83 @@ def tremor_em(impactos, t, dur=0.28, amp=16.0):
     return 0.0, 0.0
 
 
-def renderizar(fonte, plano, saida, legenda=None, sfx=None, cru=False, ate=None, tremor=False):
+def _cobrir(img, w, h, z=1.0):
+    """Redimensiona cobrindo w x h (corta o excesso no centro), com zoom extra z."""
     import cv2
+    ih, iw = img.shape[:2]
+    s = max(w / iw, h / ih) * z
+    r = cv2.resize(img, (int(round(iw * s)) + 1, int(round(ih * s)) + 1), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
+    y0, x0 = (r.shape[0] - h) // 2, (r.shape[1] - w) // 2
+    return r[y0:y0 + h, x0:x0 + w]
+
+
+class Insertos:
+    """Desenha os inserts (insertos.py) por cima do quadro: cena em tela cheia (foto com zoom lento ou vídeo) ou figurinha."""
+
+    def __init__(self, arq):
+        import cv2
+        self.cv2 = cv2
+        self.itens = json.load(open(arq, encoding="utf-8"))["insertos"] if arq else []
+        for it in self.itens:
+            it["_video"] = it["arquivo"].lower().endswith((".mp4", ".mov", ".webm", ".m4v"))
+            if it["tipo"] == "emoji":
+                it["_img"] = cv2.imread(it["arquivo"], cv2.IMREAD_UNCHANGED)
+            elif not it["_video"]:
+                it["_img"] = cv2.imread(it["arquivo"], cv2.IMREAD_COLOR)
+            it["_cap"] = None
+
+    def _quadro_video(self, it, u):
+        if it["_cap"] is None:
+            it["_cap"] = self.cv2.VideoCapture(it["arquivo"])
+            it["_fps"] = it["_cap"].get(self.cv2.CAP_PROP_FPS) or 30
+            it["_ult"] = None
+        alvo = int(u * it["_fps"])
+        while it.get("_lidos", 0) <= alvo:
+            ok, q = it["_cap"].read()
+            if not ok:
+                break
+            it["_ult"], it["_lidos"] = q, it.get("_lidos", 0) + 1
+        return it["_ult"]
+
+    def aplicar(self, quadro, t):
+        for it in self.itens:
+            u = t - it["t"]
+            if not 0 <= u < it["dur"]:
+                continue
+            if it["tipo"] == "cena":
+                src = self._quadro_video(it, u) if it["_video"] else it["_img"]
+                if src is None:
+                    continue
+                z = 1.0 if it["_video"] else 1.0 + 0.08 * u / it["dur"]          # foto: zoom lento (Ken Burns)
+                cena = _cobrir(src, LARG, ALT, z)
+                a = min(1.0, u / 0.12, (it["dur"] - u) / 0.12)                   # entra e sai rápido, sem corte seco
+                quadro = cena if a >= 1 else self.cv2.addWeighted(cena, a, quadro, 1 - a, 0)
+            else:
+                img = it["_img"]
+                if img is None:
+                    continue
+                d = it["dur"]
+                esc = (0.4 + 0.8 * u / 0.14) if u < 0.14 else (1.2 - 0.2 * min(1, (u - 0.14) / 0.12)) if u < 0.26 else \
+                    (1.0 if u < d - 0.18 else max(0.0, (d - u) / 0.18))
+                lado = int(round(270 * esc))
+                if lado < 8:
+                    continue
+                e = self.cv2.resize(img, (lado, lado), interpolation=self.cv2.INTER_AREA)
+                cx, cy = int(LARG * 0.76), int(ALT * 0.55)               # no ombro, sem cobrir o rosto
+                x0, y0 = cx - lado // 2, cy - lado // 2
+                x1, y1 = max(0, x0), max(0, y0)
+                x2, y2 = min(LARG, x0 + lado), min(ALT, y0 + lado)
+                pe = e[y1 - y0:y2 - y0, x1 - x0:x2 - x0]
+                if pe.shape[2] == 4:
+                    al = (pe[:, :, 3:4].astype(np.float32) / 255)
+                    quadro = quadro.copy() if not quadro.flags.writeable else quadro
+                    quadro[y1:y2, x1:x2] = (pe[:, :, :3] * al + quadro[y1:y2, x1:x2] * (1 - al)).astype(np.uint8)
+        return quadro
+
+
+def renderizar(fonte, plano, saida, legenda=None, sfx=None, cru=False, ate=None, tremor=False, insertos=None):
+    import cv2
+    ins = Insertos(insertos if not cru else None)
     W, H = plano["W"], plano["H"]
     bw, xs = faixa(plano)
     dur = min(plano["dur"], ate) if ate else plano["dur"]
@@ -136,6 +212,8 @@ def renderizar(fonte, plano, saida, legenda=None, sfx=None, cru=False, ate=None,
         m = np.float32([[s, 0, tx], [0, s, ty]])
         out = cv2.warpAffine(q, m, (LARG, ALT), flags=cv2.INTER_LINEAR if s < 1 else cv2.INTER_CUBIC,
                              borderMode=cv2.BORDER_REPLICATE)
+        if ins.itens:
+            out = ins.aplicar(out, t)
         pe.stdin.write(out.tobytes())
         k += 1
     pe.stdin.close()
@@ -161,9 +239,10 @@ def main():
     ap.add_argument("--cru", action="store_true", help="só cortado e enquadrado: sem zoom, sem legenda, sem efeito")
     ap.add_argument("--ate", type=float, default=None)
     ap.add_argument("--tremor", action="store_true", help="tremidinha de câmera nas palavras de impacto (da legenda)")
+    ap.add_argument("--insertos", default=None, help="insertos.json (insertos.py): figurinhas e cenas que ilustram a fala")
     a = ap.parse_args()
     plano = json.load(open(a.plano, encoding="utf-8"))
-    renderizar(a.fonte, plano, a.saida, a.legenda, a.sfx, a.cru, a.ate, a.tremor)
+    renderizar(a.fonte, plano, a.saida, a.legenda, a.sfx, a.cru, a.ate, a.tremor, a.insertos)
 
 
 if __name__ == "__main__":
