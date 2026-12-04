@@ -7,7 +7,9 @@ O roteiro (quem escreve é o Claude, lendo o corte com as palavras numeradas) di
   {"gancho": [[59, 71]],                       a frase mais forte do corte, nos primeiros segundos (cold open)
    "corpo":  [[18, 27], [28, 31], [33, 38]],   a história, só com o que importa (intervalos de palavras, inclusive)
    "impacto": 173,                             (opcional) a palavra do momento de impacto: P&B + zoom lento + grave
-   "max": 45}                                  (opcional) duração máxima; avisa se passar
+   "max": 45,                                  (opcional) duração máxima; avisa se passar
+   "pausa": 0.55, "folga": 0.25,               (opcional) o ritmo: veja --pausa e --folga
+   "frases": [...], "destaques": [...]}        (opcional) as frases da legenda e as palavras de destaque (legendar.py)
 Os números são os índices das palavras do corte (`--listar` mostra o corte numerado).
 
 O que ele faz:
@@ -28,21 +30,21 @@ PAUSA = 0.22      # pausa maior que isso, dentro de uma fala, é cortada
 ANTES, DEPOIS = 0.05, 0.09
 
 
-def pedacos(palavras, intervalos, dur_fonte):
+def pedacos(palavras, intervalos, dur_fonte, pausa=PAUSA, folga=DEPOIS):
     """Lista de (ini, fim, [índices]) no tempo da fonte: cada intervalo quebrado nas pausas longas."""
     out = []
     for a, b in intervalos:
         bloco = [a]
         for i in range(a + 1, b + 1):
-            if palavras[i]["ini"] - palavras[i - 1]["fim"] > PAUSA:
+            if palavras[i]["ini"] - palavras[i - 1]["fim"] > pausa:
                 out.append(bloco)
                 bloco = []
             bloco.append(i)
         out.append(bloco)
     res = []
     for bl in out:
-        ini = max(0.0, palavras[bl[0]]["ini"] - ANTES)
-        fim = min(dur_fonte, palavras[bl[-1]]["fim"] + DEPOIS)
+        ini = max(0.0, palavras[bl[0]]["ini"] - max(ANTES, folga * 0.6))
+        fim = min(dur_fonte, palavras[bl[-1]]["fim"] + folga)
         if bl[0] > 0:                                          # a folga não pode pegar a palavra de antes
             ini = max(ini, min(palavras[bl[0] - 1]["fim"] + 0.01, palavras[bl[0]]["ini"]))
         if bl[-1] + 1 < len(palavras):
@@ -67,6 +69,10 @@ def main():
     ap.add_argument("--roteiro", default=None)
     ap.add_argument("--pasta", default=None, help="pasta do corte montado (fonte.mp4 + cortes.json)")
     ap.add_argument("--fonte", default=None, help="o fonte.mp4 do corte (padrão: <pasta do cortes.json>/corte-N/fonte.mp4)")
+    ap.add_argument("--pausa", type=float, default=PAUSA,
+                    help=f"corta só silêncio maior que isso, em s (padrão {PAUSA}: bem corrido; 0.5 a 0.6: com respiro)")
+    ap.add_argument("--folga", type=float, default=DEPOIS,
+                    help=f"respiro deixado depois de cada fala, em s (padrão {DEPOIS}; 0.2 a 0.3 soa natural)")
     ap.add_argument("--listar", action="store_true", help="só mostra as palavras do corte numeradas, com o tempo")
     a = ap.parse_args()
     todos = json.load(open(a.cortes, encoding="utf-8"))
@@ -81,7 +87,8 @@ def main():
     rot = json.load(open(a.roteiro, encoding="utf-8"))
     fonte = a.fonte or os.path.join(os.path.dirname(os.path.abspath(a.cortes)), f"corte-{a.n}", "fonte.mp4")
     dur_fonte = duracao(fonte)
-    ps = pedacos(pal, rot.get("gancho", []), dur_fonte) + pedacos(pal, rot["corpo"], dur_fonte)
+    pa, fo = rot.get("pausa", a.pausa), rot.get("folga", a.folga)
+    ps = pedacos(pal, rot.get("gancho", []), dur_fonte, pa, fo) + pedacos(pal, rot["corpo"], dur_fonte, pa, fo)
 
     # o vídeo montado: trim de cada pedaço + concat (o áudio com micro-fade em cada emenda)
     fc, rot_v = [], []
@@ -114,10 +121,11 @@ def main():
                 t_impacto = w["ini"]
         t += fim - ini
     dur = round(duracao(saida), 3)
-    n_gancho = len(pedacos(pal, rot.get("gancho", []), dur_fonte))
+    n_gancho = len(pedacos(pal, rot.get("gancho", []), dur_fonte, pa, fo))
     novo = {k: v for k, v in corte.items() if k not in ("palavras", "dur", "ini", "fim")}
     novo.update({"n": a.n, "dur": dur, "palavras": novas, "emendas": emendas,
                  "gancho_ate": emendas[n_gancho - 1] if n_gancho and emendas else 0.0, "impacto": t_impacto,
+                 **{k: rot[k] for k in ("frases", "destaques") if rot.get(k)},
                  "montado_de": {"ini_original": corte.get("ini"), "dur_original": corte["dur"], "roteiro": rot}})
     out = {k: v for k, v in todos.items() if k != "cortes"}
     out["cortes"] = [novo]

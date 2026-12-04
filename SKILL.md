@@ -144,5 +144,12 @@ Quando a pessoa pedir corte "mais dinâmico", "com ritmo", "estilo editor", ou u
    ```
    O `<impacto>` é o campo `impacto` do `E/cortes.json`. O `montar.py` corta as pausas, junta gancho + corpo e marca as
    emendas; o `enquadrar.py` alterna perto/longe em cada emenda pra esconder o corte.
+- **Ritmo:** no roteiro, `"pausa": 0.55, "folga": 0.25` deixa respiro (frase inteira, sem picotar); sem eles fica bem
+  corrido (0,22 / 0,09). Prefira o respiro: corrido demais cansa.
+- **Legenda `duas-fontes`** (padrão do estilo dinâmico): a frase em Montserrat ExtraBold branca, sem contorno (só sombra
+  suave), e UMA palavra de destaque por frase em Playfair Display itálico na cor escolhida. Escreva no roteiro
+  `"frases"` (a fala dividida em frases curtas, 2 a 5 palavras, como você leria em voz alta) e `"destaques"` (a palavra
+  forte de cada frase, na ordem). Sem elas o `legendar.py` divide e escolhe sozinho (número > palavra longa).
+  Outros estilos: `karaoke` (palavra a palavra) e `padrao`.
 - Opções soltas: `legendar.py --titulo` (título nos 2 primeiros segundos), `insertos.py` + `renderizar.py --insertos`
   (figurinhas de emoji ou cenas em tela cheia presas a uma palavra).

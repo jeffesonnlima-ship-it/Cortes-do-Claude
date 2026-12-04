@@ -12,6 +12,11 @@
     Por padrão olha os trechos de todos os cortes (trabalho/corte-*/fonte.mp4), espalhados pelo vídeo; --fonte troca isso
     por outro vídeo, pasta ou padrão (ex.: o vídeo inteiro, se você já tem ele no computador). A cor sai uma vez só e fica
     gravada no cortes.json: a mesma em todos os cortes.
+  - --estilo duas-fontes: a frase numa fonte limpa (Montserrat ExtraBold), branca, sem contorno (só sombra macia), e UMA
+    palavra de destaque por frase em outra fonte (Playfair Display ExtraBold Italic), maior e na cor. Quem escolhe o
+    destaque é o Claude ("destaques": [palavras] no corte do cortes.json); sem isso: número > ênfase > palavra mais longa.
+    O Claude também pode dividir as frases ("frases": ["eu com 16 anos", "tendo que ir no posto", ...], na ordem e com
+    exatamente as palavras do corte); sem isso, a divisão é automática.
   - --estilo karaoke: 3 a 4 palavras na tela e a palavra que está sendo falada acende na cor (e cresce um pouco).
   - --titulo: o título do corte grande, numa tarja da cor, nos primeiros 2 s. --marca "@seucanal": marca d'água em texto.
   - A fonte da legenda é copiada pra pasta do corte (fontes/), assim o render acha ela em qualquer disco.
@@ -150,6 +155,20 @@ def cor_do_video(arqs, n=24):
                    f"deles, cor média {bruto}, matiz {h * 360:.0f} graus), clareada pra legenda")
 
 
+def arrumar_frases(gs, max_pal=4, max_chars=20):
+    """Deixa cada grupo com cara de frase: nunca termina em palavra de ligação ("que", "no", "de", "uma"...) e nunca
+    separa um número da palavra seguinte ("16 anos"); a palavra que sobra passa pro começo do grupo seguinte."""
+    gs = [list(g) for g in gs]
+    for i in range(len(gs) - 1):
+        g, h = gs[i], gs[i + 1]
+        if FIM_FRASE.search(g[-1]["p"]) or (h and h[0]["ini"] - g[-1]["fim"] > 0.4):
+            continue
+        while len(g) > 1 and (normal(g[-1]["p"]) in VAZIAS or re.fullmatch(r"\d+", normal(g[-1]["p"]))) and \
+                len(h) < max_pal and len(" ".join(x["p"] for x in [g[-1]] + h)) <= max_chars:
+            h.insert(0, g.pop())
+    return [g for g in gs if g]
+
+
 def grupos_de(palavras, max_pal=3, max_chars=17, pausa=0.32, quebras=()):
     gs, at = [], []
     for i, w in enumerate(palavras):
@@ -173,6 +192,19 @@ def grupos_de(palavras, max_pal=3, max_chars=17, pausa=0.32, quebras=()):
         else:
             out.append(g)
     return out
+
+
+VAZIAS = set("""a o as os um uma uns umas de da do das dos em na no nas nos por pra pro para com sem que e é ou mas se
+eu tu ele ela nós vocês eles elas me te se lhe meu minha teu tua seu sua isso isto aquilo esse essa este esta aquele aquela
+aí ali lá cá então assim tipo né cara pô porque quando como onde já não sim muito mais menos bem tá vai foi ser ter tem
+tinha era sou está estava vou""".split())
+
+
+def destaque_do_grupo(g):
+    """A ÚNICA palavra do grupo que ganha a outra fonte: a de ênfase (a mais longa), senão a palavra de conteúdo mais longa."""
+    cand = ([w for w in g if w.get("_pref")] or [w for w in g if re.search(r"\d", w["p"])] or [w for w in g if w["_enf"]] or
+            [w for w in g if normal(w["p"]) not in VAZIAS and len(normal(w["p"])) >= 4])
+    return max(cand, key=lambda w: len(normal(w["p"]))) if cand else None
 
 
 def marcar_enfase(palavras, enfase):
@@ -202,7 +234,8 @@ def tempo_ass(s):
     return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
 
 
-def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68, estilo="padrao", titulo=False, marca_dagua=None):
+def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68, estilo="padrao", titulo=False, marca_dagua=None,
+            fonte_destaque=None):
     from PIL import ImageFont
     import sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -214,7 +247,33 @@ def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68, esti
     for w, m in zip(pal, marca):
         w["_enf"] = m
     karaoke = estilo == "karaoke"
-    if karaoke:
+    duas = estilo == "duas-fontes"
+    quebras = [q for q in [corte.get("gancho_ate")] if q]
+    if duas:
+        tam = 82
+        prefs = {normal(x) for x in corte.get("destaques", [])}       # o destaque de cada frase, escolhido pelo Claude
+        for w in pal:
+            w["_pref"] = normal(w["p"]) in prefs
+        gs = None
+        if corte.get("frases"):                            # as frases da legenda, divididas pelo Claude
+            gs, k = [], 0
+            for f in corte["frases"]:
+                n = len(f.split())
+                gs.append(pal[k:k + n])
+                k += n
+            if k != len(pal) or any(normal(a) != normal(w["p"]) for f, g in zip(corte["frases"], gs)
+                                    for a, w in zip(f.split(), g)):
+                print("[legendar] as 'frases' não batem com as palavras do corte: usando a divisão automática",
+                      file=sys.stderr)
+                gs = None
+        if gs is None:
+            gs = arrumar_frases(grupos_de(pal, max_pal=3, max_chars=18, pausa=0.4, quebras=quebras))
+        if fonte_destaque:
+            d_arq, d_nome = fonte_destaque
+            fnt_d = ImageFont.truetype(d_arq, int(tam * 1.38))
+        else:
+            d_nome, fnt_d = None, None
+    elif karaoke:
         tam = 96
         gs = grupos_de(pal, max_pal=4, max_chars=16, pausa=0.4, quebras=[q for q in [corte.get("gancho_ate")] if q])     # até 4 palavras curtas, sempre em letra grande
     else:
@@ -226,6 +285,8 @@ def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68, esti
               "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
               "MarginR, MarginV, Encoding",
               f"Style: Corte,{fonte_nome},{tam},&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,1,0,1,7,3,5,"
+              "40,40,0,1",
+              f"Style: Leve,{fonte_nome},{tam},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,"
               "40,40,0,1",
               f"Style: Titulo,{fonte_nome},84,&H00FFFFFF,&H00FFFFFF,{hex_ass(cor)},&H00000000,0,0,0,0,100,100,1,0,3,22,0,5,"
               "60,60,0,1",
@@ -242,7 +303,12 @@ def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68, esti
         if fim - ini < 0.12:
             fim = ini + 0.12
         texto = " ".join(limpar(w["p"]) for w in g)
-        larg = fnt.getlength(texto) + 14 * len(g)
+        dest = destaque_do_grupo(g) if duas else None
+        if duas:
+            larg = sum((fnt_d if (x is dest and fnt_d) else fnt).getlength(limpar(x["p"])) for x in g) + fnt.getlength(" ") * (len(g) - 1)
+            larg *= 1.04
+        else:
+            larg = fnt.getlength(texto) + 14 * len(g)
         fs = tam if larg <= 960 else int(tam * 960 / larg)
         # posição: terço de baixo, e sempre abaixo do queixo
         y = y_base * ALT
@@ -253,7 +319,28 @@ def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68, esti
             queixo = ((fy + fh * 1.12) * plano["H"] - y0) / h0 * ALT
             y = max(y, queixo + fs * 0.75 + 24)
         y = min(y, ALT * 0.80)
-        if karaoke:
+        if duas:
+            # a frase numa fonte só, branca, SEM contorno (só uma sombra macia por baixo, pra ler sobre qualquer fundo);
+            # uma única palavra em destaque na outra fonte (serifada itálica), maior e na cor
+            k_d = fs / tam
+            fs_d = int(round(tam * 1.38 * k_d))
+            partes = []
+            for x in g:
+                t = limpar(x["p"])
+                if x is dest:
+                    fn = ("\\fn" + d_nome + "\\i1") if d_nome else ""
+                    partes.append("\\h{" + fn + "\\fs%d\\c%s&\\fscx70\\fscy70\\t(0,140,\\fscx100\\fscy100)}" % (fs_d, cor_ass) + t +
+                                  "{\\fn" + fonte_nome + "\\i0\\fs%d\\c&H00FFFFFF&\\fscx100\\fscy100}\\h" % fs)
+                else:
+                    partes.append(t)
+            txt = " ".join(partes)
+            base = "\\an5\\pos(%d,%d)\\fs%d" % (LARG // 2, int(y), fs)
+            sombra = "{%s\\blur9\\1a&H50&\\c&H000000&\\pos(%d,%d)}" % (base, LARG // 2, int(y) + 6)
+            txt_sombra = re.sub(r"\\c&H[0-9A-F]{8}&|\\c&H[0-9A-F]{6}&", "", txt)
+            linhas.append(f"Dialogue: 0,{tempo_ass(ini)},{tempo_ass(fim)},Leve,,0,0,0,,{sombra}{txt_sombra}")
+            anim = "{%s\\fad(60,0)\\fscx92\\fscy92\\t(0,110,\\fscx100\\fscy100)}" % base
+            linhas.append(f"Dialogue: 1,{tempo_ass(ini)},{tempo_ass(fim)},Leve,,0,0,0,,{anim}{txt}")
+        elif karaoke:
             for k, w in enumerate(g):
                 a_k = ini if k == 0 else w["ini"]
                 b_k = g[k + 1]["ini"] if k + 1 < len(g) else fim
@@ -272,6 +359,7 @@ def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68, esti
             anim = "{\\an5\\pos(%d,%d)\\fs%d\\fscx86\\fscy86\\t(0,90,\\fscx100\\fscy100)}" % (LARG // 2, int(y), fs)
             linhas.append(f"Dialogue: 0,{tempo_ass(ini)},{tempo_ass(fim)},Corte,,0,0,0,,{anim}{' '.join(partes)}")
         eventos.append({"ini": round(ini, 3), "fim": round(fim, 3), "texto": texto, "y": int(y), "fs": fs,
+                        "destaque": limpar(dest["p"]) if dest else None,
                         "enfase": [limpar(w["p"]) for w in g if w["_enf"]],
                         "enfase_t": [round(w["ini"], 3) for w in g if w["_enf"]]})
     if titulo and corte.get("titulo"):                     # o título grande nos primeiros 2,3 s, numa tarja da cor
@@ -300,8 +388,9 @@ def main():
     ap.add_argument("--saida", required=True)
     ap.add_argument("--cor", default=None, help="cor de destaque pedida, ex.: #1E6BFF")
     ap.add_argument("--fonte-arquivo", default=None, help="arquivo .ttf/.otf da fonte da legenda")
-    ap.add_argument("--estilo", choices=["padrao", "karaoke"], default="padrao",
-                    help="padrao: 2 a 3 palavras, ênfase colorida; karaoke: 3 a 4 palavras, a palavra falada acende na cor")
+    ap.add_argument("--estilo", choices=["padrao", "karaoke", "duas-fontes"], default="padrao",
+                    help="padrao: 2 a 3 palavras, ênfase colorida; karaoke: 3 a 4 palavras, a palavra falada acende na cor; "
+                         "duas-fontes: frase limpa sem contorno e UMA palavra de destaque em serifada itálica, maior e na cor")
     ap.add_argument("--titulo", action="store_true", help="título do corte grande nos primeiros 2 s")
     ap.add_argument("--marca", default=None, help='marca d\'água em texto o corte inteiro, ex.: "@seucanal"')
     a = ap.parse_args()
@@ -321,13 +410,27 @@ def main():
         todos["cor_video"] = {"cor": cor, "origem": origem, "videos": [os.path.basename(os.path.dirname(v)) + "/" +
                                                                        os.path.basename(v) for v in videos]}
         json.dump(todos, open(a.cortes, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    farq, fnome = achar_fonte(a.fonte_arquivo)
+    destaque = None
+    if a.estilo == "duas-fontes":
+        farq, fnome = achar_fonte(a.fonte_arquivo or "Montserrat-ExtraBold.ttf")
+        try:
+            destaque = achar_fonte("PlayfairDisplay-ExtraBoldItalic.ttf")
+        except SystemExit:
+            print("[legendar] sem a Playfair Display: o destaque sai só na cor (rode o instalar.py)", file=sys.stderr)
+    else:
+        farq, fnome = achar_fonte(a.fonte_arquivo)
     pasta_fontes = os.path.join(os.path.dirname(os.path.abspath(a.saida)), "fontes")   # a fonte vai junto do corte
     os.makedirs(pasta_fontes, exist_ok=True)
     copia = os.path.join(pasta_fontes, os.path.basename(farq))
     if os.path.abspath(farq) != os.path.abspath(copia):
         shutil.copyfile(farq, copia)
-    ass, ev = legenda(corte, plano, cor, copia, fnome, estilo=a.estilo, titulo=a.titulo, marca_dagua=a.marca)
+    if destaque:
+        copia_d = os.path.join(pasta_fontes, os.path.basename(destaque[0]))
+        if os.path.abspath(destaque[0]) != os.path.abspath(copia_d):
+            shutil.copyfile(destaque[0], copia_d)
+        destaque = (copia_d, destaque[1])
+    ass, ev = legenda(corte, plano, cor, copia, fnome, estilo=a.estilo, titulo=a.titulo, marca_dagua=a.marca,
+                      fonte_destaque=destaque)
     open(a.saida, "w", encoding="utf-8").write(ass)
     impactos = []                                          # onde a imagem pode tremer (renderizar.py --tremor)
     for t in sorted(t for g in ev for t in g["enfase_t"]):

@@ -33,6 +33,10 @@ CUDA_WIN = [("nvidia.cublas", "nvidia-cublas-cu12"), ("nvidia.cudnn", "nvidia-cu
 YUNET = ("https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/"
          "face_detection_yunet_2023mar.onnx")
 MONTSERRAT = "https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-Black.ttf"
+_NPM = "https://cdn.jsdelivr.net/npm/@expo-google-fonts"
+EXTRAS = [(f"{_NPM}/montserrat@0.4.2/800ExtraBold/Montserrat_800ExtraBold.ttf", "Montserrat-ExtraBold.ttf"),
+          (f"{_NPM}/playfair-display@0.4.2/800ExtraBold_Italic/PlayfairDisplay_800ExtraBold_Italic.ttf",
+           "PlayfairDisplay-ExtraBoldItalic.ttf")]
 CACHE = os.path.join(os.path.expanduser("~"), ".cache", "vibeclipper")
 
 
@@ -184,6 +188,14 @@ def main():
         else:
             falta("fonte forte pra legenda: instale a Montserrat (grátis, fonts.google.com/specimen/Montserrat)")
             problemas.append("fonte")
+        if not a.conferir:                                   # as fontes do estilo duas-fontes (grátis, SIL OFL)
+            for url, nome_arq in EXTRAS:
+                destino = os.path.join(CACHE, "fontes", nome_arq)
+                try:
+                    if not os.path.exists(destino):
+                        baixar(url, destino, f"a fonte {nome_arq} (estilo duas-fontes, grátis, licença SIL OFL)")
+                except OSError as e:
+                    print(f"  não deu pra baixar {nome_arq} ({e}): o estilo duas-fontes usa a fonte padrão")
     except ImportError as e:
         falta(f"não consegui carregar o legendar.py ({e})")
         problemas.append("bibliotecas")
