@@ -91,19 +91,22 @@ def main():
     ps = pedacos(pal, rot.get("gancho", []), dur_fonte, pa, fo) + pedacos(pal, rot["corpo"], dur_fonte, pa, fo)
 
     # o vídeo montado: trim de cada pedaço + concat (o áudio com micro-fade em cada emenda)
-    fc, rot_v = [], []
+    # cada pedaço é uma entrada própria (-ss antes do -i): nada fica guardado na memória esperando a vez dele
+    fc, rot_v, entradas = [], [], []
     for k, (ini, fim, _) in enumerate(ps):
         d = fim - ini
         f = min(0.012, d / 4)
-        fc.append(f"[0:v]trim={ini:.3f}:{fim:.3f},setpts=PTS-STARTPTS[v{k}]")
-        fc.append(f"[0:a]atrim={ini:.3f}:{fim:.3f},asetpts=PTS-STARTPTS,afade=t=in:d={f:.3f},"
+        antes = min(ini, 2.0)                              # busca um pouco antes e corta exato com o trim
+        entradas += ["-ss", f"{ini - antes:.3f}", "-t", f"{d + antes + 0.5:.3f}", "-i", fonte]
+        fc.append(f"[{k}:v]trim={antes:.3f}:{antes + d:.3f},setpts=PTS-STARTPTS[v{k}]")
+        fc.append(f"[{k}:a]atrim={antes:.3f}:{antes + d:.3f},asetpts=PTS-STARTPTS,afade=t=in:d={f:.3f},"
                   f"afade=t=out:st={d - f:.3f}:d={f:.3f}[a{k}]")
         rot_v.append(f"[v{k}][a{k}]")
     fc.append("".join(rot_v) + f"concat=n={len(ps)}:v=1:a=1[v][a]")
     os.makedirs(a.pasta, exist_ok=True)
     saida = os.path.join(a.pasta, "fonte.mp4")
     from cortar import enc_video
-    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", fonte, "-filter_complex", ";".join(fc), "-map", "[v]",
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *entradas, "-filter_complex", ";".join(fc), "-map", "[v]",
                     "-map", "[a]", "-r", "30", *enc_video(alta=True), "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k",
                     "-ar", "48000", "-movflags", "+faststart", saida], check=True)
 

@@ -200,6 +200,9 @@ aí ali lá cá então assim tipo né cara pô porque quando como onde já não 
 tinha era sou está estava vou""".split())
 
 
+JUNTA = re.compile(r" (?=\.\d|%|\$)")      # o Whisper quebra valores em pedaços: junta na legenda
+
+
 def destaque_do_grupo(g):
     """A ÚNICA palavra do grupo que ganha a outra fonte: a de ênfase (a mais longa), senão a palavra de conteúdo mais longa."""
     if "_fixo" in g[0]:                                    # escolhida pelo Claude pra esta frase ("" = frase sem destaque)
@@ -308,7 +311,7 @@ def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68, esti
         fim = min(fim, fim_total)
         if fim - ini < 0.12:
             fim = ini + 0.12
-        texto = " ".join(limpar(w["p"]) for w in g)
+        texto = JUNTA.sub("", " ".join(limpar(w["p"]) for w in g))
         dest = destaque_do_grupo(g) if duas else None
         if duas:
             larg = sum((fnt_d if (x is dest and fnt_d) else fnt).getlength(limpar(x["p"])) for x in g) + fnt.getlength(" ") * (len(g) - 1)
@@ -339,7 +342,7 @@ def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68, esti
                                   "{\\fn" + fonte_nome + "\\i0\\fs%d\\c&H00FFFFFF&\\fscx100\\fscy100}\\h" % fs)
                 else:
                     partes.append(t)
-            txt = " ".join(partes)
+            txt = JUNTA.sub("", " ".join(partes))       # "R $1 .000" -> "R$1.000", "1 %" -> "1%"
             base = "\\an5\\pos(%d,%d)\\fs%d" % (LARG // 2, int(y), fs)
             sombra = "{%s\\blur9\\1a&H50&\\c&H000000&\\pos(%d,%d)}" % (base, LARG // 2, int(y) + 6)
             txt_sombra = re.sub(r"\\c&H[0-9A-F]{8}&|\\c&H[0-9A-F]{6}&", "", txt)
