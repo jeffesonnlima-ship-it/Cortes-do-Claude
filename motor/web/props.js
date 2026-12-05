@@ -136,6 +136,82 @@ export function buildProps(scene) {
     P.setCalc = (txt) => { if (P._ct === txt) return; P._ct = txt; dc.getContext('2d').fillStyle = '#b8d8a8'; const c = dc.getContext('2d'); c.fillRect(0, 0, 512, 160); c.fillStyle = '#1b2a14'; c.font = 'bold 96px monospace'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(txt, 490, 84); dt.needsUpdate = true; };
   }
 
+  // ================= CENÁRIOS NOVOS =================
+  const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { t, c }; };
+
+  // ---------- sala de coletiva (fica num "estúdio" fechado abaixo do campo)
+  P.PRESS = new THREE.Vector3(0, -40, 0);
+  {
+    const g = new THREE.Group(); g.position.copy(P.PRESS);
+    const dark = new THREE.MeshStandardMaterial({ color: 0x1a1d26, roughness: 0.9 });
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(14, 0.1, 12), new THREE.MeshStandardMaterial({ color: 0x2b3a52, roughness: 1 })); floor.position.y = -0.05; g.add(floor);
+    const ceil = new THREE.Mesh(new THREE.BoxGeometry(14, 0.1, 12), dark); ceil.position.y = 4.6; g.add(ceil);
+    for (const sx of [-7, 7]) { const w = new THREE.Mesh(new THREE.BoxGeometry(0.1, 4.6, 12), dark); w.position.set(sx, 2.3, 0); g.add(w); }
+    const back2 = new THREE.Mesh(new THREE.BoxGeometry(14, 4.6, 0.1), dark); back2.position.set(0, 2.3, 6); g.add(back2);
+    const bd = tex(2048, 1152, () => {}); P._pressTex = bd;
+    const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(9, 5.06), new THREE.MeshBasicMaterial({ map: bd.t })); backdrop.material.color.setScalar(0.95); backdrop.position.set(0, 2.4, -2.3); g.add(backdrop);
+    const wallB = new THREE.Mesh(new THREE.BoxGeometry(14, 4.6, 0.1), dark); wallB.position.set(0, 2.3, -2.4); g.add(wallB);
+    const cloth = tex(1024, 256, () => {}); P._pressCloth = cloth;
+    const top = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.07, 0.9), new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.6 })); top.position.set(0, 0.78, -0.75); g.add(top);
+    const skirt = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.76), new THREE.MeshBasicMaterial({ map: cloth.t })); skirt.position.set(0, 0.39, -0.299); g.add(skirt);
+    const micCols = [0xd71920, 0x1f4fbf, 0xffc72c, 0x1db954];
+    [-0.42, -0.14, 0.14, 0.42].forEach((x, i) => {
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.42, 8), new THREE.MeshStandardMaterial({ color: 0x222222, metalness: 0.5 })); stem.position.set(x, 0.98, -0.52); stem.rotation.x = -0.35; stem.rotation.z = -x * 0.5; g.add(stem);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.04, 16, 12), new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.4 })); head.position.set(x - x * 0.1, 1.17, -0.45); g.add(head);
+      const cube = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.085, 0.085), new THREE.MeshStandardMaterial({ color: micCols[i], roughness: 0.4 })); cube.position.set(x - x * 0.07, 1.08, -0.47); g.add(cube);
+    });
+    for (const x of [-1.2, 1.25]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.2, 16), new THREE.MeshStandardMaterial({ color: 0x9fd6ff, transparent: true, opacity: 0.7, roughness: 0.1 })); b.position.set(x, 0.92, -0.85); g.add(b); }
+    const lamp = new THREE.PointLight(0xfff1dd, 30, 12); lamp.position.set(0, 3.6, 2.5); g.add(lamp);
+    g.visible = false; scene.add(g); P.press = g;
+    P.setPress = (club, c1, c2, txt = 'COLETIVA') => {
+      const key = club + c1 + c2 + txt; if (P._pk === key) return; P._pk = key;
+      const x = bd.c.getContext('2d'); x.fillStyle = c1; x.fillRect(0, 0, 2048, 1152);
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      for (let r = 0; r < 7; r++) for (let k = 0; k < 6; k++) {
+        const cx = 170 + k * 340 + (r % 2) * 170, cy = 90 + r * 165; const alt = (r + k) % 2;
+        x.fillStyle = alt ? c2 : 'rgba(255,255,255,0.9)';
+        if (alt) { x.beginPath(); x.arc(cx, cy, 52, 0, 7); x.fill(); x.fillStyle = c1; x.font = '900 34px Nunito, Arial'; x.fillText(club.slice(0, 3), cx, cy + 2); }
+        else { x.font = '900 40px Nunito, Arial'; x.fillText('FUTZUEIRA.ON', cx, cy); }
+      }
+      bd.t.needsUpdate = true;
+      const y = cloth.c.getContext('2d'); y.fillStyle = c1; y.fillRect(0, 0, 1024, 256); y.fillStyle = c2; y.fillRect(0, 200, 1024, 56);
+      y.fillStyle = '#fff'; y.font = '900 92px Nunito, Arial'; y.textAlign = 'center'; y.textBaseline = 'middle'; y.fillText(txt, 512, 108); cloth.t.needsUpdate = true;
+    };
+  }
+
+  // ---------- alambrado (grade em losango) na frente da arquibancada
+  {
+    const ft = tex(512, 512, (g) => { g.clearRect(0, 0, 512, 512); g.strokeStyle = 'rgba(200,205,215,0.95)'; g.lineWidth = 5; for (let i = -512; i < 1024; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 512, 512); g.stroke(); g.beginPath(); g.moveTo(i, 512); g.lineTo(i + 512, 0); g.stroke(); } });
+    ft.t.wrapS = ft.t.wrapT = THREE.RepeatWrapping; ft.t.repeat.set(14, 2.2);
+    const fence = new THREE.Mesh(new THREE.PlaneGeometry(24, 3.4), new THREE.MeshBasicMaterial({ map: ft.t, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide }));
+    fence.material.color.setScalar(0.8);
+    const g = new THREE.Group(); g.add(fence);
+    const post = new THREE.MeshStandardMaterial({ color: 0x8a8f99, metalness: 0.6, roughness: 0.4 });
+    for (let z = -12; z <= 12; z += 3) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.5, 8), post); p.position.set(0, 0, z); p.rotation.x = 0; g.add(p); }
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 24, 8), post); rail.rotation.x = Math.PI / 2; rail.position.y = 1.7; g.add(rail);
+    fence.rotation.y = Math.PI / 2;
+    g.position.set(-41.6, 3.1, -8); g.visible = false; scene.add(g); P.fence = g;
+  }
+  // posição de um torcedor na arquibancada lateral (lado -x): fila (0..), deslocamento ao longo do campo
+  P.standSpot = (row, z) => new THREE.Vector3(-43.0 - row * 1.6, 1.4 + (1.0 + row * 1.6) * 0.75 - 0.05, z);
+
+  // ---------- banco de reservas (lado -x, virado para o campo)
+  P.BENCH = new THREE.Vector3(-35.4, 0, -8);
+  {
+    const g = new THREE.Group(); g.position.copy(P.BENCH);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.3, 7.0), new THREE.MeshStandardMaterial({ color: 0x23324d, roughness: 0.8 })); wall.position.set(-1.0, 1.15, 0); g.add(wall);
+    const glass = new THREE.MeshStandardMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.05, 7.0), glass); roof.position.set(0.0, 2.15, 0); roof.rotation.z = -0.18; g.add(roof);
+    for (const sz of [-3.5, 3.5]) { const side = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.2, 0.04), glass); side.position.set(0, 1.1, sz); g.add(side); }
+    const frameM = new THREE.MeshStandardMaterial({ color: 0xcccccc, metalness: 0.7, roughness: 0.3 });
+    for (const sz of [-3.5, 3.5]) { const f = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.06, 0.06), frameM); f.position.set(0, 2.15, sz); f.rotation.z = -0.18; g.add(f); }
+    const seatM = new THREE.MeshStandardMaterial({ color: 0x1f4fbf, roughness: 0.5 });
+    for (let i = 0; i < 9; i++) { const z = -3.0 + i * 0.75; const s = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.6), seatM); s.position.set(-0.55, 0.47, z); g.add(s); const b = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.6, 0.6), seatM); b.position.set(-0.82, 0.8, z); g.add(b); }
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 6.8), new THREE.MeshStandardMaterial({ color: 0x333a48 })); leg.position.set(-0.55, 0.22, 0); g.add(leg);
+    g.visible = false; scene.add(g); P.bench = g;
+    P.benchSeat = (i) => P.BENCH.clone().add(new THREE.Vector3(-0.5, 0.17, -3.0 + i * 0.75));
+  }
+
   // ---------------- material da bola dourada ("gol de ouro")
   P.goldMat = new THREE.MeshStandardMaterial({ color: 0xffc53d, metalness: 0.85, roughness: 0.25, emissive: 0x6a4500, emissiveIntensity: 0.7 });
   return P;

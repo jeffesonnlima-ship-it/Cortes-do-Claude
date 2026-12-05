@@ -12,7 +12,7 @@ while i < len(W):
     for mg in merges:
         n = len(mg) - 1
         if [x[2].strip(',.!?') for x in W[i:i + n]] == mg[:n]:
-            out.append([s, W[i + n - 1][1], mg[n] + (W[i + n - 1][2][-1] if W[i + n - 1][2][-1] in ',.!?' else '')]); i += n; done = True; break
+            out.append([s, W[i + n - 1][1], mg[n] + (W[i + n - 1][2][-1] if W[i + n - 1][2][-1] in ',.!?' and mg[n][-1] not in ',.!?' else '')]); i += n; done = True; break
     if done: continue
     m = re.fullmatch(r'-(\d+)([,.!?]?)', w)
     if m and out and out[-1][2].isdigit():  # "2" "-2," -> "2 a 2,"

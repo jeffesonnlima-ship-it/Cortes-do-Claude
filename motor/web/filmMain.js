@@ -196,7 +196,7 @@ window.renderFrame = (t) => {
   if (s.confettiColors && s.confettiColors.join() !== window._cc) { world.setConfettiColors(s.confettiColors); window._cc = s.confettiColors.join(); }
   world.update(t, s.excite || 0);
   P.board.visible = !!s.chalk; if (s.chalk) P.setBoard(s.chalk.lines, s.chalk.prog);
-  P.chess.visible = !!s.chess; P.showCones(s.cones); P.showBags(s.bags); P.trophy.visible = !!s.trophy; P.calc.visible = !!s.calc; if (s.calc) { P.calc.position.copy(s.calc.pos); P.setCalc(s.calc.text); } if (s.trophy) P.trophy.position.copy(s.trophy);
+  P.chess.visible = !!s.chess; P.showCones(s.cones); P.showBags(s.bags); P.trophy.visible = !!s.trophy; P.press.visible = !!s.press; if (s.press) P.setPress(...s.press); P.fence.visible = !!s.fence; P.bench.visible = !!s.bench; P.calc.visible = !!s.calc; if (s.calc) { P.calc.position.copy(s.calc.pos); P.setCalc(s.calc.text); } if (s.trophy) P.trophy.position.copy(s.trophy);
   P.hideTactics();
   if (s.tactics) {
     s.tactics.arrows.forEach((a, i) => P.setArrow(arrowMeshes[i], a.from[0], a.from[1], a.to[0], a.to[1], a.w, a.p));
