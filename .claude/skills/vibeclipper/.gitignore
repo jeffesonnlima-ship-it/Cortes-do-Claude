@@ -1,0 +1,5 @@
+.venv/
+trabalho/
+saida/
+.env
+__pycache__/
