@@ -43,3 +43,17 @@ def preparar():
             pass
     if achar_ffmpeg() is None:
         raise SystemExit("[VibeClipper] não achei o ffmpeg. Rode `python instalar.py` pra ver como instalar.")
+
+
+_NVENC = None
+
+
+def tem_nvenc():
+    """O h264_nvenc funciona de verdade? (o ffmpeg pode listar o encoder mesmo sem placa NVIDIA)"""
+    global _NVENC
+    if _NVENC is None:
+        import subprocess
+        r = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i", "color=s=256x256:d=0.1", "-c:v",
+                            "h264_nvenc", "-f", "null", "-"], capture_output=True)
+        _NVENC = r.returncode == 0
+    return _NVENC

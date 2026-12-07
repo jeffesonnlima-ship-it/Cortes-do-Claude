@@ -105,6 +105,18 @@ python scripts/escolher.py resumo T/cortes.json --saida O/cortes.md
 Responda com a tabela: `#`, título, duração, nota, legenda pra postar, arquivo (`O/corte-N.mp4`). Diga a cor da legenda e de onde
 ela veio, e que o resumo está em `O/cortes.md`.
 
+## Opções extras
+- **Marca d'água:** `renderizar.py ... --marca "clipa_on"` (texto branco semitransparente no alto, fora da legenda).
+- **Legenda toda na cor:** `legendar.py ... --cor "#FF3B30" --toda-cor` (sem `--toda-cor`, só as palavras de ênfase ganham a cor).
+- **Gancho antes do corte:** em cada corte do `T/escolha.json`, um campo `"gancho": {"linha_ini", "linha_fim", "pular_ini",
+  "cortar_fim"}` com a frase mais forte (2 a 9 s). Depois: `python scripts/montar.py ganchos T/escolha.json --saida
+  T/escolha-gancho.json`, `escolher.py validar T/escolha-gancho.json ... --saida T/ganchos.json --min 2 --max 9`,
+  `cortar.py --cortes T/ganchos.json ... --pasta T/ganchos`, enquadra/legenda/efeitos/render de cada gancho e junta com
+  `python scripts/montar.py juntar --gancho O/gancho-N.mp4 --corte O/sem-gancho-N.mp4 --saida O/corte-N.mp4`.
+  Pra um limite total (ex.: 45 s), valide os cortes com `--max` = limite menos o gancho.
+- **Vídeo que não é do YouTube** (arquivo local, Google Drive): extraia o áudio com o ffmpeg e use `cortar.py --video
+  arquivo.mp4` no lugar de `baixar.py --trechos`.
+
 ## Ajustes que a pessoa pode pedir depois
 Ela fala em português normal (às vezes começando com "Claudião", que é brincadeira). Refaça só o que mudou e entregue o arquivo
 novo com a duração.

@@ -34,7 +34,7 @@ def juntar(gancho, corte, saida):
           "[0:a]aresample=48000[ga];[1:a]aresample=48000[ca];[g][ga][c][ca]concat=n=2:v=1:a=1[v][a]")
     enc = ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-profile:v", "high"]
     r = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True).stdout
-    if "h264_nvenc" in r:
+    if "h264_nvenc" in r and __import__("comum").tem_nvenc():
         enc = ["-c:v", "h264_nvenc", "-preset", "p6", "-rc", "vbr", "-cq", "19", "-b:v", "12M"]
     os.makedirs(os.path.dirname(os.path.abspath(saida)), exist_ok=True)
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", gancho, "-i", corte, "-filter_complex", fc,

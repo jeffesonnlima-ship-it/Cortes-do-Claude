@@ -151,7 +151,13 @@ def main():
     if not os.path.exists(modelo) and not a.conferir:
         try:
             baixar(YUNET, modelo, "o modelo de detecção de rosto (YuNet, 230 KB)")
-        except OSError as e:
+        except OSError:
+            try:
+                baixar("https://huggingface.co/opencv/face_detection_yunet/resolve/main/face_detection_yunet_2023mar.onnx",
+                       modelo, "o YuNet pelo Hugging Face")
+            except OSError as e:
+                print(f"  não deu pra baixar o YuNet ({e})")
+        except Exception as e:
             print(f"  não deu pra baixar o YuNet ({e})")
     if os.path.exists(modelo):
         ok(f"detecção de rosto: YuNet ({modelo})")

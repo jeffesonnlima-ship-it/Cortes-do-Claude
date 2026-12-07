@@ -198,7 +198,7 @@ def tempo_ass(s):
     return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
 
 
-def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68):
+def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68, toda=False):
     from PIL import ImageFont
     import sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -221,6 +221,9 @@ def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68):
               "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
     eventos = []
     cor_ass = hex_ass(cor)
+    if toda:                                       # a legenda inteira na cor (não só as palavras de ênfase)
+        linhas = [l.replace("&H00FFFFFF,&H00FFFFFF", f"{cor_ass},{cor_ass}") if l.startswith("Style: Corte") else l
+                  for l in linhas]
     for i, g in enumerate(gs):
         ini = g[0]["ini"]
         prox = gs[i + 1][0]["ini"] if i + 1 < len(gs) else None
@@ -243,7 +246,7 @@ def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68):
         partes = []
         for w in g:
             t = limpar(w["p"])
-            partes.append("{\\c" + cor_ass + "&}" + t + "{\\c&H00FFFFFF&}" if w["_enf"] else t)
+            partes.append(t if toda or not w["_enf"] else "{\\c" + cor_ass + "&}" + t + "{\\c&H00FFFFFF&}")
         anim = "{\\an5\\pos(%d,%d)\\fs%d\\fscx86\\fscy86\\t(0,90,\\fscx100\\fscy100)}" % (LARG // 2, int(y), fs)
         linhas.append(f"Dialogue: 0,{tempo_ass(ini)},{tempo_ass(fim)},Corte,,0,0,0,,{anim}{' '.join(partes)}")
         eventos.append({"ini": round(ini, 3), "fim": round(fim, 3), "texto": texto, "y": int(y), "fs": fs,
@@ -263,6 +266,7 @@ def main():
                     help="de onde tirar a cor, se precisar: vídeo(s), padrão ou pasta (padrão: os trechos de todos os cortes)")
     ap.add_argument("--saida", required=True)
     ap.add_argument("--cor", default=None, help="cor de destaque pedida, ex.: #1E6BFF")
+    ap.add_argument("--toda-cor", action="store_true", help="a legenda inteira na cor (não só as palavras de ênfase)")
     ap.add_argument("--fonte-arquivo", default=None, help="arquivo .ttf/.otf da fonte da legenda")
     a = ap.parse_args()
     todos = json.load(open(a.cortes, encoding="utf-8"))
@@ -287,7 +291,7 @@ def main():
     copia = os.path.join(pasta_fontes, os.path.basename(farq))
     if os.path.abspath(farq) != os.path.abspath(copia):
         shutil.copyfile(farq, copia)
-    ass, ev = legenda(corte, plano, cor, copia, fnome)
+    ass, ev = legenda(corte, plano, cor, copia, fnome, toda=a.toda_cor)
     open(a.saida, "w", encoding="utf-8").write(ass)
     meta = {"cor": cor, "origem_cor": origem, "fonte": os.path.basename(farq), "fonte_nome": fnome,
             "pasta_fonte": pasta_fontes, "grupos": ev}
