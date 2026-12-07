@@ -153,6 +153,8 @@ export class Character {
     c.restore();
     pill(); c.lineWidth = OL; c.strokeStyle = INK; c.stroke();
     drawArm(aR);
+    if (p.card) { c.save(); c.translate(aR.hd[0], aR.hd[1] + 0.06); c.rotate(-0.15); rrect(c, -0.08, -0.02, 0.16, 0.24, 0.015); c.fillStyle = p.card; c.fill(); c.lineWidth = OL * 0.6; c.strokeStyle = INK; c.stroke(); c.restore(); }
+    if (p.heart) { const hs = 0.09 * p.heart; c.save(); c.translate(0.09, 0.4); c.scale(hs, hs); c.beginPath(); c.moveTo(0, -0.9); c.bezierCurveTo(-1.6, 0.1, -0.8, 1.2, 0, 0.45); c.bezierCurveTo(0.8, 1.2, 1.6, 0.1, 0, -0.9); c.fillStyle = '#e0242f'; c.fill(); c.lineWidth = OL * 0.6 / hs; c.strokeStyle = INK; c.stroke(); c.fillStyle = 'rgba(255,255,255,0.5)'; c.beginPath(); c.arc(-0.45, 0.45, 0.18, 0, 7); c.fill(); c.restore(); }
 
     // ---- cabeça grande, apoiada direto no corpo
     c.save(); c.translate(0, 0.55); c.rotate(-(p.headTilt || 0)); c.translate(0, -0.55);

@@ -212,6 +212,22 @@ export function buildProps(scene) {
     P.benchSeat = (i) => P.BENCH.clone().add(new THREE.Vector3(-0.5, 0.17, -3.0 + i * 0.75));
   }
 
+  // ---------- taça sem pedestal (para levar na mala / levantar) e estante de troféus
+  const cupGeo = new THREE.LatheGeometry([[0, 0], [0.22, 0], [0.22, 0.05], [0.09, 0.12], [0.06, 0.35], [0.09, 0.42], [0.2, 0.5], [0.3, 0.68], [0.33, 0.85], [0.31, 0.87], [0.0, 0.87]].map(([x, y]) => new THREE.Vector2(x, y)), 40);
+  const makeCup = (mat) => { const g = new THREE.Group(); g.add(new THREE.Mesh(cupGeo, mat)); for (const sx of [-1, 1]) { const h = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.03, 12, 32, Math.PI * 1.3), mat); h.position.set(sx * 0.36, 0.62, 0); h.rotation.z = sx > 0 ? -Math.PI * 0.55 : Math.PI * 1.55; h.scale.set(0.9, 1.5, 1); g.add(h); } return g; };
+  P.goldCupMat = new THREE.MeshStandardMaterial({ color: 0xffc94a, metalness: 0.45, roughness: 0.25, emissive: 0x4a3200 });
+  P.cup = makeCup(P.goldCupMat); P.cup.visible = false; scene.add(P.cup);
+  {
+    const g = new THREE.Group(); const wood = new THREE.MeshStandardMaterial({ color: 0x5a3a20, roughness: 0.6 });
+    const back = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.4, 0.06), new THREE.MeshStandardMaterial({ color: 0x0b6b3a, roughness: 0.8 })); back.position.set(0, 1.2, -0.25); g.add(back);
+    for (const y of [0.05, 0.85, 1.65, 2.4]) { const sh = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.06, 0.5), wood); sh.position.set(0, y, 0); g.add(sh); }
+    for (const x of [-1.3, 1.3]) { const sd = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.42, 0.5), wood); sd.position.set(x, 1.2, 0); g.add(sd); }
+    const spots = [[-0.85, 0.08], [0, 0.08], [0.85, 0.08], [-0.6, 0.88], [0.25, 0.88]];
+    for (const [x, y] of spots) { const c = makeCup(P.goldCupMat); c.scale.setScalar(0.72); c.position.set(x, y, 0); g.add(c); }
+    const extra = makeCup(P.goldCupMat); extra.scale.setScalar(0.72); extra.position.set(0.95, 0.88, 0.1); extra.rotation.z = -0.35; g.add(extra); P.shelfExtra = extra;
+    g.position.copy(P.PRESS).add(new THREE.Vector3(4.6, 0, -1.6)); g.visible = false; scene.add(g); P.shelf = g;
+  }
+
   // ---------------- material da bola dourada ("gol de ouro")
   P.goldMat = new THREE.MeshStandardMaterial({ color: 0xffc53d, metalness: 0.85, roughness: 0.25, emissive: 0x6a4500, emissiveIntensity: 0.7 });
   return P;
