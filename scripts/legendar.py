@@ -200,7 +200,7 @@ aí ali lá cá então assim tipo né cara pô porque quando como onde já não 
 tinha era sou está estava vou""".split())
 
 
-JUNTA = re.compile(r" (?=\.\d|%|\$)")      # o Whisper quebra valores em pedaços: junta na legenda
+JUNTA = re.compile(r" (?=\.\d|%|\$|-\w)")      # o Whisper quebra valores em pedaços: junta na legenda
 
 
 def destaque_do_grupo(g):
