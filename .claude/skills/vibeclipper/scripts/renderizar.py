@@ -60,7 +60,20 @@ def x_por_cena(plano, xs):
     return exp
 
 
-def renderizar(fonte, plano, saida, legenda=None, sfx=None, cru=False, ate=None):
+def filtro_marca(texto, y_rel=0.10):
+    """Marca d'água em texto: branca, semitransparente, com sombra, centralizada no alto (fora da área da legenda)."""
+    from legendar import achar_fonte
+    try:
+        arq, _ = achar_fonte()
+    except SystemExit:
+        arq = None
+    t = texto.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
+    f = f"fontfile='{arq.replace(chr(92), '/').replace(':', chr(92) + ':')}':" if arq else ""
+    return (f"drawtext={f}text='{t}':fontsize=54:fontcolor=white@0.55:shadowcolor=black@0.45:shadowx=3:shadowy=3:"
+            f"x=(w-text_w)/2:y=h*{y_rel}")
+
+
+def renderizar(fonte, plano, saida, legenda=None, sfx=None, cru=False, ate=None, marca=None):
     import cv2
     W, H = plano["W"], plano["H"]
     bw, xs = faixa(plano)
@@ -75,6 +88,8 @@ def renderizar(fonte, plano, saida, legenda=None, sfx=None, cru=False, ate=None)
         meta = os.path.splitext(legenda)[0] + ".json"
         fontsdir = json.load(open(meta, encoding="utf-8"))["pasta_fonte"] if os.path.exists(meta) else None
         vf = f"ass='{caminho_filtro(legenda, pasta)}'" + (f":fontsdir='{caminho_filtro(fontsdir, pasta)}'" if fontsdir else "")
+    if marca:
+        vf = (vf + "," if vf != "null" else "") + filtro_marca(marca)
     entradas = ["-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{LARG}x{ALT}", "-r", str(FPS), "-i", "-",
                 "-i", os.path.abspath(fonte)]
     sons = []
@@ -139,9 +154,10 @@ def main():
     ap.add_argument("--sfx", default=None)
     ap.add_argument("--cru", action="store_true", help="só cortado e enquadrado: sem zoom, sem legenda, sem efeito")
     ap.add_argument("--ate", type=float, default=None)
+    ap.add_argument("--marca", default=None, help="texto da marca d'água (ex.: clipa_on)")
     a = ap.parse_args()
     plano = json.load(open(a.plano, encoding="utf-8"))
-    renderizar(a.fonte, plano, a.saida, a.legenda, a.sfx, a.cru, a.ate)
+    renderizar(a.fonte, plano, a.saida, a.legenda, a.sfx, a.cru, a.ate, a.marca)
 
 
 if __name__ == "__main__":
