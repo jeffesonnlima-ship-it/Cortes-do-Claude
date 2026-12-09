@@ -61,7 +61,7 @@ def x_por_cena(plano, xs):
 
 
 def filtro_marca(texto, y_rel=0.10):
-    """Marca d'água em texto: branca, semitransparente, com sombra, centralizada no alto (fora da área da legenda)."""
+    """Marca d'água em texto: branca, com contorno escuro, com sombra, centralizada no alto (fora da área da legenda)."""
     from legendar import achar_fonte
     try:
         arq, _ = achar_fonte()
@@ -69,7 +69,7 @@ def filtro_marca(texto, y_rel=0.10):
         arq = None
     t = texto.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
     f = f"fontfile='{arq.replace(chr(92), '/').replace(':', chr(92) + ':')}':" if arq else ""
-    return (f"drawtext={f}text='{t}':fontsize=54:fontcolor=white@0.55:shadowcolor=black@0.45:shadowx=3:shadowy=3:"
+    return (f"drawtext={f}text='{t}':fontsize=54:fontcolor=white@0.85:borderw=3:bordercolor=black@0.55:shadowcolor=black@0.35:shadowx=2:shadowy=2:"
             f"x=(w-text_w)/2:y=h*{y_rel}")
 
 
