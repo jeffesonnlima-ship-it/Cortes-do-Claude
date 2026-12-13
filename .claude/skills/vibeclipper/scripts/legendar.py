@@ -254,6 +254,81 @@ def legenda(corte, plano, cor, fonte_arq, fonte_nome, tam=100, y_base=0.68, toda
     return "\n".join(linhas) + "\n", eventos
 
 
+def calibrar(fonte_arq, fonte_nome, italico, tam=100):
+    """Quanto o libass desenha em relação à largura que o PIL mede (varia de fonte pra fonte). Renderiza uma palavra
+    de teste com o ffmpeg e compara."""
+    import subprocess
+    import tempfile
+    import numpy as np
+    from PIL import Image, ImageFont
+    with tempfile.TemporaryDirectory() as d:
+        ass = os.path.join(d, "t.ass")
+        open(ass, "w", encoding="utf-8").write(
+            "[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\n\n[V4+ Styles]\n"
+            "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
+            "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
+            "MarginR, MarginV, Encoding\n"
+            f"Style: C,{fonte_nome},{tam},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,{-1 if italico else 0},0,0,100,100,"
+            "0,0,1,0,0,7,0,0,0,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+            "Dialogue: 0,0:00:00.00,0:00:01.00,C,,0,0,0,,{\\pos(20,500)}MAMMOTH TESTE\n")
+        png = os.path.join(d, "t.png")
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "color=black:s=1080x1920:d=0.1",
+                        "-vf", f"ass=t.ass:fontsdir='{os.path.dirname(fonte_arq)}'", "-frames:v", "1", "t.png"],
+                       cwd=d, check=True)
+        im = np.asarray(Image.open(png).convert("L"))
+        xs = np.where(im.max(0) > 128)[0]
+        f = ImageFont.truetype(fonte_arq, tam)
+        l, _, r, _ = f.getbbox("MAMMOTH TESTE")
+        return (xs.max() - xs.min() + 1) / (r - l)
+
+
+def legenda_sobe(corte, cor, fonte_arq, fonte_nome, tam=96, y_rel=0.5, italico=True, contorno=4.0, sombra_alfa=0x40,
+                 sombra=4, sobe=46, dur_anim=0.16):
+    """Legenda no centro, 2 a 3 palavras por vez; cada palavra aparece de baixo pra cima na hora em que é dita."""
+    from PIL import ImageFont
+    pal = [w for w in corte["palavras"] if w["ini"] < corte["dur"]]
+    fim_total = corte["dur"]
+    k = calibrar(fonte_arq, fonte_nome, italico)
+    fnt = ImageFont.truetype(fonte_arq, 100)
+    cor_ass = hex_ass(cor)
+    linhas = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {LARG}", f"PlayResY: {ALT}", "WrapStyle: 2",
+              "ScaledBorderAndShadow: yes", "", "[V4+ Styles]",
+              "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
+              "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
+              "MarginR, MarginV, Encoding",
+              f"Style: Corte,{fonte_nome},{tam},{cor_ass},{cor_ass},&H00000000,&H{sombra_alfa:02X}000000,0,"
+              f"{-1 if italico else 0},0,0,100,100,0,0,1,{contorno},{sombra},1,0,0,0,1", "", "[Events]",
+              "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
+    eventos = []
+    gs = grupos_de(pal)
+    y = int(y_rel * ALT)
+    esp = fnt.getlength(" ") * k
+    for i, g in enumerate(gs):
+        prox = gs[i + 1][0]["ini"] if i + 1 < len(gs) else None
+        fim = prox if (prox is not None and prox - g[-1]["fim"] < 0.45) else g[-1]["fim"] + 0.18
+        fim = min(fim, fim_total)
+        textos = [limpar(w["p"]) for w in g]
+        larg = [fnt.getlength(t) * k for t in textos]
+        total = sum(larg) + esp * (len(g) - 1)
+        esc = min(1.0, 980 / (total * tam / 100))                   # encolhe se a linha não couber
+        fs = int(tam * esc)
+        larg = [x * fs / 100 for x in larg]
+        e = esp * fs / 100
+        x = (LARG - (sum(larg) + e * (len(g) - 1))) / 2
+        for w, t, lw in zip(g, textos, larg):
+            ini = max(w["ini"], g[0]["ini"])
+            if fim - ini < 0.12:
+                ini = max(g[0]["ini"], fim - 0.12)
+            cx = int(round(x + lw / 2))
+            anim = ("{\\an5\\fs%d\\move(%d,%d,%d,%d,0,%d)\\fad(%d,0)}"
+                    % (fs, cx, y + sobe, cx, y, int(dur_anim * 1000), int(dur_anim * 700)))
+            linhas.append(f"Dialogue: 0,{tempo_ass(ini)},{tempo_ass(fim)},Corte,,0,0,0,,{anim}{t}")
+            x += lw + e
+        eventos.append({"ini": round(g[0]["ini"], 3), "fim": round(fim, 3), "texto": " ".join(textos), "y": y,
+                        "fs": fs, "enfase": []})
+    return "\n".join(linhas) + "\n", eventos
+
+
 def main():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import comum
@@ -267,6 +342,11 @@ def main():
     ap.add_argument("--saida", required=True)
     ap.add_argument("--cor", default=None, help="cor de destaque pedida, ex.: #1E6BFF")
     ap.add_argument("--toda-cor", action="store_true", help="a legenda inteira na cor (não só as palavras de ênfase)")
+    ap.add_argument("--animacao", choices=["pop", "sobe"], default="pop",
+                    help="pop: a linha inteira entra crescendo (padrão); sobe: cada palavra sobe de baixo pra cima")
+    ap.add_argument("--italico", action="store_true", help="fonte em itálico (com --animacao sobe)")
+    ap.add_argument("--y", type=float, default=0.5, help="altura da legenda com --animacao sobe (0.5 = centro)")
+    ap.add_argument("--contorno", type=float, default=4.0, help="espessura do contorno com --animacao sobe")
     ap.add_argument("--fonte-arquivo", default=None, help="arquivo .ttf/.otf da fonte da legenda")
     a = ap.parse_args()
     todos = json.load(open(a.cortes, encoding="utf-8"))
@@ -291,7 +371,10 @@ def main():
     copia = os.path.join(pasta_fontes, os.path.basename(farq))
     if os.path.abspath(farq) != os.path.abspath(copia):
         shutil.copyfile(farq, copia)
-    ass, ev = legenda(corte, plano, cor, copia, fnome, toda=a.toda_cor)
+    if a.animacao == "sobe":
+        ass, ev = legenda_sobe(corte, cor, copia, fnome, y_rel=a.y, italico=a.italico, contorno=a.contorno)
+    else:
+        ass, ev = legenda(corte, plano, cor, copia, fnome, toda=a.toda_cor)
     open(a.saida, "w", encoding="utf-8").write(ass)
     meta = {"cor": cor, "origem_cor": origem, "fonte": os.path.basename(farq), "fonte_nome": fnome,
             "pasta_fonte": pasta_fontes, "grupos": ev}
