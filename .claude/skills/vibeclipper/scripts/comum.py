@@ -57,3 +57,15 @@ def tem_nvenc():
                             "h264_nvenc", "-f", "null", "-"], capture_output=True)
         _NVENC = r.returncode == 0
     return _NVENC
+
+
+def limpar_metadados(arq):
+    """Tira do vídeo pronto os metadados e as marcas do ffmpeg/libx264 (título, datas, encoder, configurações gravadas no
+    vídeo e no áudio). Copia o vídeo e recodifica só o áudio, sem perder qualidade de imagem."""
+    import subprocess
+    tmp = arq + ".limpo.mp4"
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", arq, "-map", "0:v:0", "-map", "0:a:0?", "-c:v", "copy",
+                    "-bsf:v", "filter_units=remove_types=6", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+                    "-map_metadata", "-1", "-map_chapters", "-1", "-fflags", "+bitexact", "-flags:v", "+bitexact",
+                    "-flags:a", "+bitexact", "-movflags", "+faststart", tmp], check=True)
+    os.replace(tmp, arq)

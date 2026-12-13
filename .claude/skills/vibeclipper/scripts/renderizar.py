@@ -138,6 +138,8 @@ def renderizar(fonte, plano, saida, legenda=None, sfx=None, cru=False, ate=None,
     pd.wait()
     if pe.returncode != 0:
         raise SystemExit(f"[renderizar] o ffmpeg falhou ({saida})")
+    import comum
+    comum.limpar_metadados(saida)
     print(f"[renderizar] {saida}: {k} quadros ({k / FPS:.1f} s) em {time.time() - t0:.0f} s"
           f"{' (cru)' if cru else ''}, {len(sons)} efeitos")
 

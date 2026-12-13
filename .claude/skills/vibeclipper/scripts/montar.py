@@ -40,6 +40,8 @@ def juntar(gancho, corte, saida):
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", gancho, "-i", corte, "-filter_complex", fc,
                     "-map", "[v]", "-map", "[a]", *enc, "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
                     "-movflags", "+faststart", saida], check=True)
+    import comum
+    comum.limpar_metadados(saida)
     d = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", saida],
                        capture_output=True, text=True).stdout.strip()
     print(f"[montar] {saida}: {float(d):.1f} s")
