@@ -342,12 +342,42 @@ def x0_em(cena, t):
     return float(np.interp(t, c[:, 0], c[:, 1]))
 
 
+def aplicar_evitar(plano, ret):
+    """Tira da moldura uma área fixa do vídeo original (ex.: selo/QR de patrocinador no canto). ret = [x0, y0, x1, y1] em
+    pixels da fonte, num canto de cima. Em cada cena que pega a área: se der pra empurrar a moldura pro lado sem tirar o
+    rosto do quadro, empurra; senão aproxima (zoom) só o bastante pra parte de cima, onde está a área, sair do quadro."""
+    W, H, cw = plano["W"], plano["H"], plano["moldura_w"]
+    ex0, ey0, ex1, ey1 = ret
+    plano["evitar"] = ret
+    for c in plano["cenas"]:
+        if "caminho" in c:
+            xa, xb = c["x_min"], c["x_max"] + cw
+        else:
+            xa, xb = c["x0"], c["x0"] + cw
+        if xb <= ex0 or xa >= ex1:
+            continue
+        fx, fy, fw, fh = c["face"]
+        f0, f1 = fx * W, (fx + fw) * W
+        if "caminho" not in c:
+            if ex0 <= 0 and f0 - ex1 >= 0.12 * cw and ex1 + cw <= W:            # área à esquerda: empurra pra direita
+                c.update({"x0": float(ex1), "x_min": float(ex1), "x_max": float(ex1)})
+                continue
+            if ex1 >= W and ex0 - f1 >= 0.12 * cw and ex0 - cw >= 0:          # área à direita: empurra pra esquerda
+                c.update({"x0": float(ex0 - cw), "x_min": float(ex0 - cw), "x_max": float(ex0 - cw)})
+                continue
+        if ey0 <= 0 and ey1 < (fy) * H:                                        # área em cima, acima do rosto: aproxima
+            c["zmin"] = round(H / (H - ey1) * 1.02, 3)
+            c["y_min"] = float(ey1)
+    return plano
+
+
 def moldura(plano, t, sem_zoom=False):
     """Retângulo (x, y, w, h) em pixels da fonte pra o tempo t: moldura 9:16 da cena + zoom em volta do rosto."""
     W, H, cw = plano["W"], plano["H"], plano["moldura_w"]
     cena, z = zoom_em(plano, t)
     if sem_zoom:
         z = 1.0
+    z = max(z, cena.get("zmin", 1.0))
     x0 = x0_em(cena, t)
     fx, fy, fw, fh = cena["face"]
     fcx = fx + fw / 2
@@ -358,6 +388,8 @@ def moldura(plano, t, sem_zoom=False):
     py = min(max((fy + fh / 2) * H, 0), H)
     x = px + (x0 - px) / z
     y = py + (0 - py) / z
+    if "y_min" in cena:                                                         # área a evitar em cima
+        y = min(max(y, cena["y_min"]), H - H / z)
     return x, y, cw / z, H / z, z
 
 
@@ -371,9 +403,12 @@ def main():
     ap.add_argument("--n", type=int, required=True)
     ap.add_argument("--saida", required=True)
     ap.add_argument("--zoom", type=float, default=1.2)
+    ap.add_argument("--evitar", default=None, help="área do original pra deixar fora do quadro: x0,y0,x1,y1 (ex.: QR no canto)")
     a = ap.parse_args()
     c = next(c for c in json.load(open(a.cortes, encoding="utf-8"))["cortes"] if c["n"] == a.n)
     pl = planejar(a.fonte, c["palavras"], a.zoom)
+    if a.evitar:
+        aplicar_evitar(pl, [float(v) for v in a.evitar.split(",")])
     json.dump(pl, open(a.saida, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"[enquadrar] corte {a.n}: {len(pl['cenas'])} cenas, trocas em {pl['trocas_de_camera']}, "
           f"{len(pl['zooms'])} zooms em {[z['t'] for z in pl['zooms']]} ({pl['detector']})")

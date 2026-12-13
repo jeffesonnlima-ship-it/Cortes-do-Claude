@@ -112,6 +112,8 @@ ela veio, e que o resumo está em `O/cortes.md`.
   <Montserrat-BlackItalic.ttf>` (cada palavra aparece de baixo pra cima na hora em que é dita, no centro; sombra mais opaca).
 - **Vídeo já vertical com banner em cima:** recorte só a parte de baixo com o ffmpeg (`crop=L:A:0:Y`, ampliando com
   `scale=...:flags=lanczos`) pra gerar o `fonte.mp4` e siga do `enquadrar.py` em diante.
+- **Selo/QR de patrocinador no canto do original:** `enquadrar.py ... --evitar x0,y0,x1,y1` (pixels do original). A moldura
+  desvia pro lado quando dá; senão aproxima só o bastante pra área sair do quadro.
 - **Gancho antes do corte:** em cada corte do `T/escolha.json`, um campo `"gancho": {"linha_ini", "linha_fim", "pular_ini",
   "cortar_fim"}` com a frase mais forte (2 a 9 s). Depois: `python scripts/montar.py ganchos T/escolha.json --saida
   T/escolha-gancho.json`, `escolher.py validar T/escolha-gancho.json ... --saida T/ganchos.json --min 2 --max 9`,
