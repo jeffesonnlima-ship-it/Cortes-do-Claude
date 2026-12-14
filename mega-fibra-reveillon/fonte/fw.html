@@ -1,0 +1,74 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family:'Inter',sans-serif}
+canvas{position:absolute;left:0;top:0}
+#ui{position:absolute;inset:0;color:#fff;text-align:center}
+.num{position:absolute;left:0;right:0;top:520px;font-family:'Inter Display','Inter';font-weight:900;font-size:520px;line-height:1;letter-spacing:-20px;
+  text-shadow:0 0 40px rgba(120,190,255,.9),0 0 120px rgba(40,120,255,.7)}
+#feliz{position:absolute;left:0;right:0;top:470px}
+#brand{position:absolute;left:0;right:0;bottom:120px;font-weight:800;font-size:34px;letter-spacing:10px;color:#DDEBFF;opacity:.85}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="ui"><div id="num" class="num"></div>
+<div id="feliz"><div style="font-weight:300;font-size:60px;letter-spacing:22px;text-shadow:0 0 30px #5AA9FF">FELIZ</div>
+<div style="font-family:'Inter Display','Inter';font-weight:900;font-size:300px;line-height:1;letter-spacing:-8px;background:linear-gradient(180deg,#FFFFFF,#BFE0FF 45%,#5AA9FF);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 40px rgba(90,169,255,.8))">2027</div></div>
+<div id="brand">MEGA FIBRA TELECOM</div></div>
+<script>
+const W=1080,H=1920,c=document.getElementById('c'),x=c.getContext('2d');
+const fw=document.createElement('canvas');fw.width=W;fw.height=H;const f=fw.getContext('2d');
+const sky=document.createElement('canvas');sky.width=W;sky.height=H;const s=sky.getContext('2d');
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(7);
+// static sky + city
+(function(){const g=s.createLinearGradient(0,0,0,H);g.addColorStop(0,'#01030D');g.addColorStop(.55,'#04103A');g.addColorStop(.8,'#0A2A78');g.addColorStop(1,'#061440');s.fillStyle=g;s.fillRect(0,0,W,H);
+  for(let i=0;i<260;i++){s.fillStyle=`rgba(255,255,255,${R()*0.5})`;s.fillRect(R()*W,R()*H*0.6,1.5,1.5);}
+  let xx=-20;const base=1650;while(xx<W){const w=50+R()*90,h=120+R()*380;s.fillStyle='#02061A';s.fillRect(xx,base-h,w,h+300);
+    for(let yy=base-h+14;yy<base;yy+=22)for(let ww=xx+8;ww<xx+w-10;ww+=16)if(R()<0.38){s.fillStyle=`rgba(255,${200+R()*40|0},${120+R()*80|0},${0.35+R()*0.5})`;s.fillRect(ww,yy,7,10);}
+    if(R()<0.2){s.fillStyle='#02061A';s.fillRect(xx+w/2-3,base-h-60,6,60);}
+    xx+=w+4;}
+  s.fillStyle='#010414';s.fillRect(0,1700,W,220);
+  const gl=s.createLinearGradient(0,1620,0,1720);gl.addColorStop(0,'rgba(60,120,255,.0)');gl.addColorStop(1,'rgba(60,120,255,.12)');s.fillStyle=gl;s.fillRect(0,1620,W,100);})();
+const PAL=[['#9FD3FF','#4FA3FF'],['#FFFFFF','#BFE0FF'],['#7FF0FF','#18B8E8'],['#FFE59A','#FFB743'],['#C9B6FF','#7A5CFF']];
+let rockets=[],parts=[],T=0;const DT=1/30;
+// schedule: [time, x, burstY, palette, size, kind]
+const SCH=[];(function(){const r=rng(3);for(let i=0;i<70;i++){const t=r()*6.2;SCH.push([t,120+r()*840,280+r()*700,(r()*5)|0,0.7+r()*0.6,r()<0.12?'ring':(r()<0.4?'willow':'peony')]);}
+  for(let i=0;i<14;i++)SCH.push([5.0+i*0.05,100+i*62,300+((i*97)%400),(i%5),1.3,'peony']);SCH.sort((a,b)=>a[0]-b[0]);})();
+let si=0;
+window.EV=[];function burst(r){window.EV.push(['b',T,r.x,r.size]);const n=Math.round(110*r.size),pal=PAL[r.pal];for(let i=0;i<n;i++){let a=R()*Math.PI*2,sp;
+  if(r.kind==='ring'){sp=7*r.size;}else{const u=R();sp=(2+Math.sqrt(u)*8)*r.size;}
+  const zf=r.kind==='ring'?1:Math.cos(R()*Math.PI/2);
+  parts.push({x:r.x,y:r.y,px:r.x,py:r.y,vx:Math.cos(a)*sp*zf,vy:Math.sin(a)*sp*zf*(r.kind==='ring'?0.45:1),life:1,dec:(r.kind==='willow'?0.006:0.013)+R()*0.008,
+    col:R()<0.7?pal[0]:pal[1],drag:r.kind==='willow'?0.975:0.955,g:r.kind==='willow'?0.06:0.09,spark:R()<0.3});}
+  parts.push({flash:1,x:r.x,y:r.y,life:1,dec:0.5,size:r.size});}
+function step(){T+=DT;
+  while(si<SCH.length&&SCH[si][0]<=T){const k=SCH[si++];window.EV&&window.EV.push(['l',T,k[1],k[4]]);rockets.push({x:k[1],y:1680,tx:k[1]+(R()-.5)*60,ty:k[2],pal:k[3],size:k[4],kind:k[5],t:0,dur:0.7+R()*0.4});}
+  rockets=rockets.filter(r=>{r.t+=DT;const q=r.t/r.dur;r.px=r.x;r.py=r.y;r.x=r.x+(r.tx-r.x)*0.12;r.y=1680+(r.ty-1680)*(1-Math.pow(1-Math.min(q,1),2));
+    if(q>=1){burst(r);return false;}return true;});
+  parts.forEach(p=>{if(p.flash){p.life-=p.dec;return;}p.px=p.x;p.py=p.y;p.vx*=p.drag;p.vy=p.vy*p.drag+p.g;p.x+=p.vx;p.y+=p.vy;p.life-=p.dec;});
+  parts=parts.filter(p=>p.life>0);
+  // draw fw layer with trails
+  f.globalCompositeOperation='destination-out';f.fillStyle='rgba(0,0,0,0.22)';f.fillRect(0,0,W,H);
+  f.globalCompositeOperation='lighter';
+  rockets.forEach(r=>{f.strokeStyle='rgba(255,220,170,.9)';f.lineWidth=3;f.beginPath();f.moveTo(r.px,r.py+18);f.lineTo(r.x,r.y);f.stroke();});
+  parts.forEach(p=>{if(p.flash){const g=f.createRadialGradient(p.x,p.y,0,p.x,p.y,110*p.size);g.addColorStop(0,`rgba(255,255,255,${0.28*p.life})`);g.addColorStop(1,'rgba(80,150,255,0)');f.fillStyle=g;f.fillRect(p.x-140,p.y-140,280,280);return;}
+    const a=Math.max(0,p.life);const tw=p.spark?(0.4+0.6*Math.abs(Math.sin(T*40+p.x))):1;
+    f.globalAlpha=a*tw;f.strokeStyle=p.col;f.lineWidth=3.2;f.beginPath();f.moveTo(p.px,p.py);f.lineTo(p.x,p.y);f.stroke();f.fillStyle='#fff';f.globalAlpha=a*tw*0.9;f.fillRect(p.x-1.5,p.y-1.5,3,3);f.globalAlpha=1;});
+}
+let lastT=0;
+function render(t){while(T<t-1e-6)step();
+  x.globalCompositeOperation='source-over';x.drawImage(sky,0,0);
+  // sky glow from bursts
+  x.globalCompositeOperation='lighter';x.filter='blur(30px)';x.globalAlpha=0.45;x.drawImage(fw,0,0);x.filter='blur(5px)';x.globalAlpha=0.55;x.drawImage(fw,0,0);x.filter='none';x.globalAlpha=1;x.drawImage(fw,0,0);
+  // city re-drawn on top of fireworks lower part (fireworks behind buildings)
+  x.globalCompositeOperation='source-over';x.drawImage(sky,0,1200,W,720,0,1200,W,720);
+  // reflection glow on city
+  x.globalCompositeOperation='lighter';x.globalAlpha=0.25;x.filter='blur(40px)';x.drawImage(fw,0,400,W,800,0,1250,W,500);x.filter='none';x.globalAlpha=1;x.globalCompositeOperation='source-over';
+  // UI
+  const n=document.getElementById('num');const idx=Math.floor(t);const k=t-idx;
+  if(t<5){n.style.display='block';n.textContent=5-idx;n.style.transform=`scale(${1.35-0.35*Math.min(1,k*4)})`;n.style.opacity=Math.min(1,k*6)*(1-Math.max(0,(k-0.8)/0.2));n.style.filter=`blur(${Math.max(0,(1-k*5))*14}px)`;}else n.style.display='none';
+  const fz=document.getElementById('feliz');const q=Math.min(1,Math.max(0,(t-5.05)/0.35));fz.style.opacity=q;fz.style.transform=`scale(${1.5-0.5*(1-Math.pow(1-q,4))})`;
+}
+window.render=render;
+</script></body></html>
