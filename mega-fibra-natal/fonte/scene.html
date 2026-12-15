@@ -12,8 +12,11 @@ html,body{width:540px;height:960px;overflow:hidden;background:#000;font-family:'
 .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,4,8,.55) 0%,rgba(10,4,8,0) 32%,rgba(10,4,8,.1) 55%,rgba(10,4,8,.85) 100%)}
 .SR{font-family:'Caladea','Bitstream Charter',serif;font-style:italic;font-weight:700}
 .L{font-weight:300;letter-spacing:6px;text-transform:uppercase}
-.goldt{background:linear-gradient(180deg,#FFF3CF,#E6C27A 55%,#B88A3A);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .06em}
-.txt{position:absolute;left:24px;right:24px;text-align:center;display:none;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+.goldt{color:#0A4C78;padding:0 .04em}
+.plate{display:inline-block;background:rgba(255,255,255,.94);border-radius:22px;padding:14px 26px 16px;box-shadow:0 14px 40px rgba(0,0,0,.4),0 0 0 2px rgba(0,44,69,.15);color:#002C45;text-shadow:none}
+.plate .L{color:#3F6E8E!important;font-weight:600}
+.plate .lineb{background:linear-gradient(90deg,transparent,#002C45,transparent)!important}
+.txt{position:absolute;left:20px;right:20px;text-align:center;display:none}
 .pc{position:absolute;left:60px;width:420px;height:230px;border-radius:26px;background:#fff;display:none;overflow:hidden;
   box-shadow:0 0 0 3px rgba(230,194,122,.9),0 0 0 9px rgba(230,194,122,.18),0 30px 80px rgba(0,0,0,.55),0 0 80px rgba(230,194,122,.25)}
 .pc img{position:absolute;left:14px;top:14px;width:392px;height:202px;object-fit:contain}
@@ -32,18 +35,17 @@ html,body{width:540px;height:960px;overflow:hidden;background:#000;font-family:'
 <body><div id="root">
 <div id="bok" class="abs" style="inset:0"></div>
 <div id="bgs"></div>
-<div id="spHead" class="abs" style="left:0;right:0;top:150px;text-align:center;display:none;z-index:5">
-  <div class="L" style="font-size:14px;color:#F3E2BD">natal solidário</div>
-  <div class="SR goldt" style="font-size:44px;margin-top:6px">Nossos Patrocinadores</div>
-  <div style="width:140px;height:2px;margin:14px auto 0;background:linear-gradient(90deg,transparent,#E6C27A,transparent)"></div>
-</div>
+<div id="spHead" class="abs" style="left:0;right:0;top:140px;text-align:center;display:none;z-index:5"><div class="plate">
+  <div class="L" style="font-size:14px">natal solidário</div>
+  <div class="SR goldt" style="font-size:42px;margin-top:4px">Nossos Patrocinadores</div>
+</div></div>
 <div id="card" class="pc" style="z-index:6"><img id="cardImg" src="logos/l01.jpg"><div id="sweep"></div></div>
 <div id="card2" class="pc" style="z-index:6"><img id="cardImg2" src="logos/l02.jpg"><div id="sweep2"></div></div>
-<div id="num" style="z-index:6"><span class="L" style="font-size:13px;color:#E9D7B0" id="numTxt">01 · 02</span><span class="L" style="font-size:12px;color:#E9D7B0;margin-left:6px">/ 22</span></div>
+<div id="num" style="z-index:6"><div class="plate" style="padding:6px 16px;border-radius:999px"><span class="L" style="font-size:13px" id="numTxt">01 · 02</span><span class="L" style="font-size:12px;margin-left:6px">/ 22</span></div></div>
 <div id="grid" class="abs" style="inset:0;display:none;z-index:6"></div>
-<div id="gridHead" class="abs" style="left:0;right:0;top:110px;text-align:center;display:none;z-index:7"><div class="L" style="font-size:14px;color:#F3E2BD">muito obrigado aos</div><div class="SR goldt" style="font-size:46px;margin-top:6px">nossos patrocinadores</div></div>
+<div id="gridHead" class="abs" style="left:0;right:0;top:110px;text-align:center;display:none;z-index:7"><div class="plate" style="padding:10px 24px 12px"><div class="L" style="font-size:13px">muito obrigado aos</div><div class="SR goldt" style="font-size:38px;margin-top:2px">nossos patrocinadores</div></div></div>
 <div id="mf" style="z-index:8"><img src="logo_orig.png" style="width:390px"></div>
-<div id="mfT" class="abs" style="left:0;right:0;top:520px;text-align:center;display:none;z-index:8"><div class="SR goldt" style="font-size:70px">Feliz Natal!</div><div class="L" style="font-size:15px;margin-top:12px;color:#F3E2BD">e um próspero 2027</div></div>
+<div id="mfT" class="abs" style="left:0;right:0;top:520px;text-align:center;display:none;z-index:8"><div class="plate" style="padding:10px 34px 14px"><div class="SR goldt" style="font-size:66px">Feliz Natal!</div></div></div>
 <div id="snow" class="abs" style="inset:0;z-index:20;pointer-events:none"></div>
 <div id="texts" class="abs" style="inset:0;z-index:21"></div>
 <div id="flash"></div><div class="vign"></div><div id="grain"></div>
@@ -70,7 +72,7 @@ const TX=[[0.4,T.amor-0.4,'<div class="L" style="font-size:15px;color:#F3E2BD">o
  [T.esper-0.2,GRID0-0.1,'<div class="L" style="font-size:14px;color:#F3E2BD">levamos</div><div class="SR" style="font-size:50px;line-height:1.1;margin-top:6px"><span id="e1" class="goldt">esperança</span><br><span id="e2" class="goldt">alegria</span><br><span id="e3" class="goldt">e sorrisos</span></div>',560],
  [T.voces-0.2,MF0-0.1,'<div class="SR" style="font-size:32px;line-height:1.2">vocês também fazem parte<br>dessa <span class="goldt">história</span></div>',822],
  [T.conect-0.2,T.feliz-0.4,'<div class="SR" style="font-size:30px;line-height:1.35"><span id="m1">conectando <span class="goldt">pessoas</span></span><br><span id="m2">aproximando <span class="goldt">corações</span></span><br><span id="m3">fazendo a <span class="goldt">diferença</span></span></div>',540]];
-TX.forEach((x,i)=>{const d=document.createElement('div');d.className='txt';d.id='tx'+i;d.style.top=x[3]+'px';d.innerHTML=x[2];$('texts').appendChild(d);});
+TX.forEach((x,i)=>{const d=document.createElement('div');d.className='txt';d.id='tx'+i;d.style.top=x[3]+'px';d.innerHTML='<div class="plate">'+x[2]+'</div>';$('texts').appendChild(d);});
 // grid tiles
 for(let i=0;i<NS;i++){const d=document.createElement('div');d.className='tile';const c=i%4,r=Math.floor(i/4);const last=r===5;
   const x=last?(19+64+c*128):(19+c*128);d.style.left=x+'px';d.style.top=(250+r*92)+'px';d.innerHTML=`<img src="logos/l${String(i+1).padStart(2,'0')}.jpg">`;$('grid').appendChild(d);}
