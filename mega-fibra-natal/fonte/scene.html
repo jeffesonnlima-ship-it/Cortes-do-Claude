@@ -1,0 +1,115 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--gold:#E6C27A;--gold2:#FFE6A8;--wine:#5A0E1C;--navy:#071A33}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#000;font-family:'Inter',sans-serif;color:#fff}
+#root{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#7A1426 0%,#3E0A16 45%,#12060C 85%)}
+.abs{position:absolute}
+.bg{position:absolute;inset:0;display:none;overflow:hidden}
+.bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,4,8,.55) 0%,rgba(10,4,8,0) 32%,rgba(10,4,8,.1) 55%,rgba(10,4,8,.85) 100%)}
+.SR{font-family:'Caladea','Bitstream Charter',serif;font-style:italic;font-weight:700}
+.L{font-weight:300;letter-spacing:6px;text-transform:uppercase}
+.goldt{background:linear-gradient(180deg,#FFF3CF,#E6C27A 55%,#B88A3A);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .06em}
+.txt{position:absolute;left:24px;right:24px;text-align:center;display:none;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+#card{position:absolute;left:50px;top:330px;width:440px;height:310px;border-radius:26px;background:#fff;display:none;overflow:hidden;
+  box-shadow:0 0 0 3px rgba(230,194,122,.9),0 0 0 9px rgba(230,194,122,.18),0 30px 80px rgba(0,0,0,.55),0 0 80px rgba(230,194,122,.25)}
+#card img{position:absolute;left:18px;top:18px;width:404px;height:274px;object-fit:contain}
+#sweep{position:absolute;top:-40px;bottom:-40px;width:90px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);mix-blend-mode:overlay}
+#num{position:absolute;left:0;right:0;top:670px;text-align:center;display:none}
+.tile{position:absolute;width:118px;height:80px;border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 0 0 1.5px rgba(230,194,122,.8),0 8px 20px rgba(0,0,0,.4)}
+.tile img{position:absolute;left:6px;top:6px;width:106px;height:68px;object-fit:contain}
+#mf{position:absolute;left:45px;top:330px;width:450px;height:150px;border-radius:30px;background:#fff;display:none;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(230,194,122,.9),0 30px 80px rgba(0,0,0,.5),0 0 80px rgba(230,194,122,.3)}
+.snow{position:absolute;border-radius:50%;background:#fff}
+.bok{position:absolute;border-radius:50%;filter:blur(6px)}
+#flash{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,240,210,.9),rgba(230,194,122,.3) 45%,transparent 75%);opacity:0;z-index:30}
+.vign{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.6) 100%);z-index:29;pointer-events:none}
+#grain{position:absolute;inset:0;opacity:.05;z-index:31;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+</style></head>
+<body><div id="root">
+<div id="bok" class="abs" style="inset:0"></div>
+<div id="bgs"></div>
+<div id="spHead" class="abs" style="left:0;right:0;top:150px;text-align:center;display:none;z-index:5">
+  <div class="L" style="font-size:14px;color:#F3E2BD">com o apoio de</div>
+  <div class="SR goldt" style="font-size:44px;margin-top:6px">Nossos Patrocinadores</div>
+  <div style="width:140px;height:2px;margin:14px auto 0;background:linear-gradient(90deg,transparent,#E6C27A,transparent)"></div>
+</div>
+<div id="card" style="z-index:6"><img id="cardImg" src="logos/l01.jpg"><div id="sweep"></div></div>
+<div id="num" style="z-index:6"><span class="SR goldt" style="font-size:30px" id="numTxt">01</span><span class="L" style="font-size:12px;color:#E9D7B0;margin-left:8px">/ 22</span></div>
+<div id="grid" class="abs" style="inset:0;display:none;z-index:6"></div>
+<div id="gridHead" class="abs" style="left:0;right:0;top:110px;text-align:center;display:none;z-index:7"><div class="L" style="font-size:14px;color:#F3E2BD">muito obrigado aos</div><div class="SR goldt" style="font-size:46px;margin-top:6px">nossos patrocinadores</div></div>
+<div id="mf" style="z-index:8"><img src="logo_orig.png" style="width:390px"></div>
+<div id="mfT" class="abs" style="left:0;right:0;top:520px;text-align:center;display:none;z-index:8"><div class="SR goldt" style="font-size:70px">Feliz Natal!</div><div class="L" style="font-size:15px;margin-top:12px;color:#F3E2BD">e um próspero 2027</div></div>
+<div id="snow" class="abs" style="inset:0;z-index:20;pointer-events:none"></div>
+<div id="texts" class="abs" style="inset:0;z-index:21"></div>
+<div id="flash"></div><div class="vign"></div><div id="grain"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), p=(t,a,b)=>cl((t-a)/(b-a));
+const eio=v=>v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2, eo=v=>1-Math.pow(1-v,3), eo5=v=>1-Math.pow(1-v,5), ei=v=>v*v*v;
+const bk=v=>{const c1=1.5,c3=c1+1;return 1+c3*Math.pow(v-1,3)+c1*Math.pow(v-1,2);};
+const lerp=(a,b,v)=>a+(b-a)*v;
+const SP0=11.1, SPD=1.45, NS=22, SP1=SP0+NS*SPD;       // sponsors 11.1 -> 43.0
+const EMO0=43.0, GRID0=55.0, MF0=61.5, END=67.5;
+// backgrounds [t0,t1,dir,frames,kb]
+const BG=[[0,5.9,'seg/deco',176,[1.12,1.0]],[5.9,10.9,'seg/fam1',148,[1.0,1.1]],[EMO0,46.8,'seg/emo1',135,[1.05,1.14]],[46.8,51.2,'seg/emo2',150,[1.14,1.04]],[51.2,GRID0+0.3,'seg/emo3',148,[1.0,1.1]]];
+BG.forEach((b,i)=>{const d=document.createElement('div');d.className='bg';d.id='bg'+i;d.innerHTML=`<img src="${b[2]}/f0001.jpg"><div class="shade"></div>`;$('bgs').appendChild(d);});
+// texts [t0,t1,html,top]
+const TX=[[0.8,5.6,'<div class="L" style="font-size:15px;color:#F3E2BD">o natal é tempo de</div><div class="SR goldt" style="font-size:66px;margin-top:8px">compartilhar</div>',600],
+ [6.3,10.6,'<div class="SR" style="font-size:40px;line-height:1.15">e juntos, levamos<br><span class="goldt">alegria</span> a muitas famílias</div>',620],
+ [EMO0+0.5,46.6,'<div class="L" style="font-size:15px;color:#F3E2BD">cada sorriso é um</div><div class="SR goldt" style="font-size:64px;margin-top:8px">presente</div>',640],
+ [47.2,51.0,'<div class="L" style="font-size:15px;color:#F3E2BD">cada família,</div><div class="SR goldt" style="font-size:56px;margin-top:8px">uma história</div>',640],
+ [51.6,GRID0-0.2,'<div class="L" style="font-size:14px;color:#F3E2BD">esse é o verdadeiro</div><div class="SR goldt" style="font-size:48px;margin-top:8px">espírito do Natal</div>',640]];
+TX.forEach((x,i)=>{const d=document.createElement('div');d.className='txt';d.id='tx'+i;d.style.top=x[3]+'px';d.innerHTML=x[2];$('texts').appendChild(d);});
+// grid tiles
+for(let i=0;i<NS;i++){const d=document.createElement('div');d.className='tile';const c=i%4,r=Math.floor(i/4);const last=r===5;
+  const x=last?(19+64+c*128):(19+c*128);d.style.left=x+'px';d.style.top=(250+r*92)+'px';d.innerHTML=`<img src="logos/l${String(i+1).padStart(2,'0')}.jpg">`;$('grid').appendChild(d);}
+// snow & bokeh
+for(let i=0;i<70;i++){const e=document.createElement('div');e.className='snow';const s=1.5+((i*37)%30)/10;e.style.width=e.style.height=s+'px';e.dataset.x=(i*97)%540;e.dataset.sp=18+((i*31)%40);e.dataset.ph=(i*.37)%1;e.style.opacity=0.35+((i*13)%10)/20;$('snow').appendChild(e);}
+for(let i=0;i<16;i++){const e=document.createElement('div');e.className='bok';const s=30+((i*53)%90);e.style.cssText+=`width:${s}px;height:${s}px;left:${(i*131)%520}px;top:${(i*211)%900}px;background:${i%3?'rgba(230,194,122,.22)':'rgba(255,90,110,.18)'}`;e.dataset.i=i;$('bok').appendChild(e);}
+const VARS=['up','zoom','left','flip','right','down'];
+
+function render(t){
+  BG.forEach((b,i)=>{const e=$('bg'+i);const vis=t>=b[0]-0.3&&t<b[1]+0.05;e.style.display=vis?'block':'none';if(!vis)return;
+    const fi=p(t,b[0]-0.3,b[0]+0.2),q=p(t,b[0],b[1]);const im=e.firstElementChild;const n=Math.min(b[3],Math.max(1,Math.floor((t-b[0])*30)+1));
+    im.src=`${b[2]}/f${String(n).padStart(4,'0')}.jpg`;im.style.transform=`scale(${lerp(b[4][0],b[4][1],eio(q))})`;
+    const fo=i===1?p(t,b[1]-0.5,b[1]+0.05):(i===4?p(t,b[1]-0.6,b[1]):0);e.style.opacity=eo(fi)*(1-fo);im.style.filter=`blur(${(1-fi)*8+fo*8}px)`;});
+  // sponsors
+  const spv=t>SP0-0.8&&t<SP1+0.2;$('spHead').style.display=spv?'block':'none';
+  if(spv){const q=p(t,SP0-0.8,SP0-0.2),o=p(t,SP1-0.2,SP1+0.2);$('spHead').style.opacity=q*(1-o);$('spHead').style.transform=`translateY(${(1-eo(q))*-30}px)`;}
+  const card=$('card');const idx=Math.floor((t-SP0)/SPD);
+  if(t>=SP0&&idx<NS){card.style.display='block';$('num').style.display='block';
+    const lt=t-SP0-idx*SPD;const im=$('cardImg');const src=`logos/l${String(idx+1).padStart(2,'0')}.jpg`;if(!im.src.endsWith(src))im.src=src;
+    const qi=eo5(p(lt,0,0.42)),qo=ei(p(lt,SPD-0.3,SPD));const v=VARS[idx%VARS.length];let tr='';
+    if(v==='up')tr=`perspective(900px) translateY(${(1-qi)*220-qo*160}px) rotateX(${(1-qi)*-45}deg)`;
+    if(v==='zoom')tr=`scale(${lerp(0.6,1,qi)*lerp(1,1.15,qo)})`;
+    if(v==='left')tr=`translateX(${(1-qi)*-520+qo*520}px) rotate(${(1-qi)*-8}deg)`;
+    if(v==='flip')tr=`perspective(900px) rotateY(${(1-qi)*90-qo*90}deg)`;
+    if(v==='right')tr=`translateX(${(1-qi)*520-qo*520}px) rotate(${(1-qi)*8}deg)`;
+    if(v==='down')tr=`perspective(900px) translateY(${(1-qi)*-220+qo*160}px) rotateX(${(1-qi)*45}deg)`;
+    card.style.transform=tr+` scale(${1+0.025*Math.sin(Math.PI*p(lt,0.4,SPD-0.3))})`;card.style.opacity=Math.min(1,qi*1.6)*(1-qo);card.style.filter=`blur(${(1-qi)*6+qo*6}px)`;
+    $('sweep').style.left=lerp(-140,520,eio(p(lt,0.45,1.15)))+'px';
+    $('numTxt').textContent=String(idx+1).padStart(2,'0');$('num').style.opacity=Math.min(qi,1-qo);}
+  else{card.style.display='none';$('num').style.display='none';}
+  // grid
+  const gv=t>GRID0-0.3&&t<MF0+0.2;$('grid').style.display=gv?'block':'none';$('gridHead').style.display=gv?'block':'none';
+  if(gv){const o=p(t,MF0-0.4,MF0+0.2);$('gridHead').style.opacity=p(t,GRID0,GRID0+0.5)*(1-o);
+    [...$('grid').children].forEach((e,i)=>{const q=bk(p(t,GRID0+0.2+i*0.07,GRID0+0.6+i*0.07));e.style.transform=`scale(${Math.max(0,q)*(1-o*0.3)}) rotate(${(1-cl(q))*((i%2)?6:-6)}deg)`;e.style.opacity=cl(q*2)*(1-o);});
+    $('grid').style.transform=`scale(${lerp(1.0,1.04,p(t,GRID0,MF0))})`;}
+  // Mega Fibra
+  const mv=t>MF0-0.1;$('mf').style.display=mv?'flex':'none';$('mfT').style.display=mv?'block':'none';
+  if(mv){const q=bk(p(t,MF0,MF0+0.6));$('mf').style.transform=`scale(${Math.max(0,q)})`;const q2=p(t,MF0+0.7,MF0+1.3);$('mfT').style.opacity=q2;$('mfT').style.transform=`translateY(${(1-eo(q2))*30}px)`;}
+  // texts
+  TX.forEach((x,i)=>{const e=$('tx'+i);const vis=t>=x[0]&&t<x[1];e.style.display=vis?'block':'none';if(!vis)return;const q=p(t,x[0],x[0]+0.7),o=p(t,x[1]-0.4,x[1]);
+    e.style.opacity=q*(1-o);e.style.transform=`translateY(${(1-eo(q))*24}px)`;e.style.filter=`blur(${(1-q)*6+o*6}px)`;});
+  // snow & bokeh
+  $('snow').querySelectorAll('.snow').forEach(e=>{const y=((t*(+e.dataset.sp)+(+e.dataset.ph)*1000)%1000)-20;e.style.left=(+e.dataset.x+Math.sin(t*0.8+(+e.dataset.ph)*9)*16)+'px';e.style.top=y+'px';});
+  $('bok').querySelectorAll('.bok').forEach(e=>{const i=+e.dataset.i;e.style.transform=`translate(${Math.sin(t*0.3+i)*20}px,${Math.cos(t*0.25+i)*24}px)`;e.style.opacity=0.6+0.4*Math.sin(t*0.8+i);});
+  let f=0;for(const ft of [SP0-0.6,GRID0,MF0]){if(t>ft-0.1&&t<ft+0.5)f=Math.max(f,t<ft?p(t,ft-0.1,ft)*0.6:(1-eo(p(t,ft,ft+0.5)))*0.6);}
+  $('flash').style.opacity=f;
+  $('root').style.opacity=Math.min(p(t,0,0.6),1-p(t,END-0.8,END));
+}
+window.render=render;
+</script></body></html>
