@@ -1,7 +1,7 @@
 # Mega Fibra Telecom — Natal Solidário (61s, vertical 9:16)
 
 Narração: ElevenLabs (Jessica), enviada pelo usuário · Música de Natal original (celesta, piano, guizos, cordas), sem músicas de terceiros
-Patrocinadores: 22 logos da pasta "Patrocinadores" do Google Drive + Ferragista Vitória , Flor Bela, Vereador Thiago Cicinho, Ivani Graciano e Dubai Connect (logo da Gomes atualizada)
+Patrocinadores: 22 logos da pasta "Patrocinadores" do Google Drive + Ferragista Vitória , Flor Bela, Vereador Thiago Cicinho, Ivani Graciano e Associação Henrique Silva (logo da Gomes atualizada)
 
 | Tempo | Narração | Na tela |
 |---|---|---|
