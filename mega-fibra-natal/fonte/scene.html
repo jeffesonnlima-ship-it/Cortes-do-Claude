@@ -24,7 +24,7 @@ html,body{width:540px;height:960px;overflow:hidden;background:#000;font-family:'
 #sweep,#sweep2{position:absolute;top:-40px;bottom:-40px;width:90px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);mix-blend-mode:overlay}
 #num{position:absolute;left:0;right:0;top:812px;text-align:center;display:none}
 .tile{position:absolute;width:118px;height:80px;border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 0 0 1.5px rgba(230,194,122,.8),0 8px 20px rgba(0,0,0,.4)}
-.tile img{position:absolute;left:6px;top:6px;width:106px;height:68px;object-fit:contain}
+.tile img{position:absolute;left:5px;top:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:contain}
 #mf{position:absolute;left:45px;top:330px;width:450px;height:150px;border-radius:30px;background:#fff;display:none;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(230,194,122,.9),0 30px 80px rgba(0,0,0,.5),0 0 80px rgba(230,194,122,.3)}
 .snow{position:absolute;border-radius:50%;background:#fff}
 .bok{position:absolute;border-radius:50%;filter:blur(6px)}
@@ -41,7 +41,7 @@ html,body{width:540px;height:960px;overflow:hidden;background:#000;font-family:'
 </div></div>
 <div id="card" class="pc" style="z-index:6"><img id="cardImg" src="logos/l01.jpg"><div id="sweep"></div></div>
 <div id="card2" class="pc" style="z-index:6"><img id="cardImg2" src="logos/l02.jpg"><div id="sweep2"></div></div>
-<div id="num" style="z-index:6"><div class="plate" style="padding:6px 16px;border-radius:999px"><span class="L" style="font-size:13px" id="numTxt">01 · 02</span><span class="L" style="font-size:12px;margin-left:6px">/ 24</span></div></div>
+<div id="num" style="z-index:6"><div class="plate" style="padding:6px 16px;border-radius:999px"><span class="L" style="font-size:13px" id="numTxt">01 · 02</span><span class="L" style="font-size:12px;margin-left:6px">/ 27</span></div></div>
 <div id="grid" class="abs" style="inset:0;display:none;z-index:6"></div>
 <div id="gridHead" class="abs" style="left:0;right:0;top:110px;text-align:center;display:none;z-index:7"><div class="plate" style="padding:10px 24px 12px"><div class="L" style="font-size:13px">muito obrigado aos</div><div class="SR goldt" style="font-size:38px;margin-top:2px">nossos patrocinadores</div></div></div>
 <div id="mf" style="z-index:8"><img src="logo_orig.png" style="width:390px"></div>
@@ -60,7 +60,7 @@ function W(pref,after=0){const w=WD.find(w=>w[0]>=after&&w[2].toLowerCase().repl
 const T={presentes:W('presentes'),amor:W('amor'),uniao:W('união'),solid:W('solidariedade'),fazer:W('fazer'),momentos:W('momentos'),contamos:W('contamos'),hoje:W('hoje'),grat:W('gratidão'),
  solidario:W('solidário'),porque:W('porque',35),esper:W('esperança'),alegria:W('alegria'),sorrisos:W('sorrisos'),todos:W('todos',42),obrigado:W('obrigado'),voces:W('vocês'),
  mega:W('megafibra'),conect:W('conectando'),aprox:W('aproximando'),dif:W('diferença',54),feliz:W('feliz')};
-const NS=24, SP0=T.contamos-0.1, NP=12, SP1=T.porque+0.1, SPD=(SP1-SP0)/NP;
+const NS=27, SP0=T.contamos-0.1, NP=Math.ceil(NS/2), SP1=T.porque+0.1, SPD=(SP1-SP0)/NP;
 const EMO0=SP1, GRID0=T.todos-0.2, MF0=T.mega-0.3, END=61.0;
 const BG=[[0,5.5,'seg/deco',176,[1.12,1.0]],[5.5,10.4,'seg/fam1',148,[1.0,1.1]],[10.4,SP0+0.2,'seg/emo2',150,[1.04,1.14]],[EMO0,EMO0+3.4,'seg/emo1',135,[1.05,1.14]],[EMO0+3.4,GRID0+0.3,'seg/emo3',148,[1.0,1.1]]];
 BG.forEach((b,i)=>{const d=document.createElement('div');d.className='bg';d.id='bg'+i;d.innerHTML=`<img src="${b[2]}/f0001.jpg"><div class="shade"></div>`;$('bgs').appendChild(d);});
@@ -74,8 +74,8 @@ const TX=[[0.4,T.amor-0.4,'<div class="L" style="font-size:15px;color:#F3E2BD">o
  [T.conect-0.2,T.feliz-0.4,'<div class="SR" style="font-size:30px;line-height:1.35"><span id="m1">conectando <span class="goldt">pessoas</span></span><br><span id="m2">aproximando <span class="goldt">corações</span></span><br><span id="m3">fazendo a <span class="goldt">diferença</span></span></div>',540]];
 TX.forEach((x,i)=>{const d=document.createElement('div');d.className='txt';d.id='tx'+i;d.style.top=x[3]+'px';d.innerHTML='<div class="plate">'+x[2]+'</div>';$('texts').appendChild(d);});
 // grid tiles
-for(let i=0;i<NS;i++){const d=document.createElement('div');d.className='tile';const c=i%4,r=Math.floor(i/4);const inRow=Math.min(4,NS-r*4);
-  const x=19+(4-inRow)*64+c*128;d.style.left=x+'px';d.style.top=(250+r*92)+'px';d.innerHTML=`<img src="logos/l${String(i+1).padStart(2,'0')}.jpg">`;$('grid').appendChild(d);}
+for(let i=0;i<NS;i++){const d=document.createElement('div');d.className='tile';const GC=NS>24?5:4,TW=GC===5?94:118,TH=GC===5?66:80,GX=(540-(GC*TW+(GC-1)*8))/2;const c=i%GC,r=Math.floor(i/GC);const inRow=Math.min(GC,NS-r*GC);
+  const x=GX+(GC-inRow)*(TW+8)/2+c*(TW+8);d.style.left=x+'px';d.style.top=(250+r*(TH+12))+'px';d.style.width=TW+'px';d.style.height=TH+'px';d.innerHTML=`<img src="logos/l${String(i+1).padStart(2,'0')}.jpg">`;$('grid').appendChild(d);}
 // snow & bokeh
 for(let i=0;i<70;i++){const e=document.createElement('div');e.className='snow';const s=1.5+((i*37)%30)/10;e.style.width=e.style.height=s+'px';e.dataset.x=(i*97)%540;e.dataset.sp=18+((i*31)%40);e.dataset.ph=(i*.37)%1;e.style.opacity=0.35+((i*13)%10)/20;$('snow').appendChild(e);}
 for(let i=0;i<16;i++){const e=document.createElement('div');e.className='bok';const s=30+((i*53)%90);e.style.cssText+=`width:${s}px;height:${s}px;left:${(i*131)%520}px;top:${(i*211)%900}px;background:${i%3?'rgba(230,194,122,.22)':'rgba(255,90,110,.18)'}`;e.dataset.i=i;$('bok').appendChild(e);}

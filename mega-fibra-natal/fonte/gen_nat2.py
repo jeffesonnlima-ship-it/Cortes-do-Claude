@@ -98,7 +98,7 @@ def celesta(f,dur=1.4):
 def sleigh():
     t=tt(0.12); n=rng.standard_normal(len(t)); hp=n-lp(n,6000)
     return (hp*0.6+0.15*np.sin(2*np.pi*5200*t)+0.1*np.sin(2*np.pi*6900*t))*np.exp(-t*30)
-SP0=T("contamos")-0.1; SP1=T("porque",35)+0.1; NP=12; SPD=(SP1-SP0)/NP
+SP0=T("contamos")-0.1; SP1=T("porque",35)+0.1; NP=14; SPD=(SP1-SP0)/NP
 EMO0=SP1; GRID0=T('todos',42)-0.2; MF0=T('megafibra')-0.3; FEL=T('feliz'); END=61.0
 bpm=92; b=60/bpm; bar=4*b
 G=[55,59,62]; C=[48,52,55]; Em=[52,55,59]; D_=[50,54,57]; Am=[45,48,52]
@@ -134,7 +134,7 @@ for i in range(NP):
     ts=SP0+i*SPD; w_,pn=whoosh(0.35,800,6000,(-0.6 if i%2 else 0.6),(0.6 if i%2 else -0.6)); put(X,w_,ts-0.12,0.15,pn)
     put(X,bell([1568,2093] if i%2 else [1760,2349.3],0.05,1.0,4),ts+0.25,0.1)
 put(X,bell([1174.7,1568,1975.5,2349.3],0.07,2.0,2.0),SP0-0.5,0.25)
-for i in range(24): put(X,pop(1200+(i%5)*120,600,0.06),GRID0+0.2+i*0.07,0.1,((i*7)%10)/5-1)
+for i in range(27): put(X,pop(1200+(i%5)*120,600,0.06),GRID0+0.2+i*0.07,0.1,((i*7)%10)/5-1)
 put(X,bell([1568,1975.5,2349.3,3136],0.06,2.4,1.6),MF0,0.35); put(X,impact(1.0,0.4),MF0,0.2)
 put(X,bell([2093,2637,3136,4186],0.08,2.0,2.0),FEL-0.1,0.3)
 w=wave.open(d+'/vo.wav'); a=np.frombuffer(w.readframes(w.getnframes()),dtype='<i2').astype(float)/32768
