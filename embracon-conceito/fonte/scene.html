@@ -1,0 +1,195 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<script src="words.js"></script>
+<style>
+:root{--red:#CE181E;--red2:#A50F14;--ink:#27272A;--light:#F4F4F5}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#fff;font-family:'Inter',sans-serif}
+#root{position:absolute;inset:0;overflow:hidden;background:#fff}
+.abs{position:absolute}
+.D{font-family:'Inter Display','Inter';font-weight:800;letter-spacing:-1.5px;line-height:.98}
+.L{font-weight:600;letter-spacing:5px;text-transform:uppercase;font-size:14px}
+.txt{position:absolute;left:24px;right:24px;text-align:center;display:none}
+.red{color:var(--red)}
+.sc{position:absolute;inset:0;display:none}
+#grid{position:absolute;inset:0;background-image:linear-gradient(rgba(206,24,30,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(206,24,30,.08) 1px,transparent 1px);background-size:30px 30px}
+#redBg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#DC2026,#CE181E 45%,#A50F14 100%);display:none}
+.stripe{position:absolute;height:130px;border-radius:65px;width:1400px;left:-700px}
+.card{position:absolute;left:70px;top:280px;width:400px;height:250px;border-radius:24px;background:linear-gradient(135deg,#E1262C,#A50F14);box-shadow:0 30px 60px rgba(120,10,15,.35);overflow:hidden;color:#fff}
+.strike{position:absolute;left:-10px;top:52%;height:10px;border-radius:5px;background:#CE181E;transform:rotate(-6deg);width:0}
+.btn{display:inline-flex;align-items:center;gap:12px;padding:18px 30px;border-radius:999px;background:#fff;color:#CE181E;font-weight:900;font-size:22px;box-shadow:0 18px 40px rgba(80,0,0,.35)}
+#disc{position:absolute;left:0;right:0;bottom:36px;text-align:center;font-size:10px;letter-spacing:3px;color:rgba(255,255,255,.75);text-transform:uppercase;display:none;z-index:30}
+</style></head>
+<body><div id="root">
+<div id="grid"></div>
+<div id="redBg"></div>
+
+<!-- A: carro + casa / sem juros -->
+<div id="sA" class="sc">
+  <svg class="abs" style="left:0;top:0" width="540" height="960" viewBox="0 0 540 960">
+    <g id="aCar"><g transform="scale(.62)"><use href="#carShape"/></g></g>
+    <g id="aHouse"><g transform="scale(.62)"><use href="#houseShape"/></g></g>
+  </svg>
+  <div id="aJ" class="abs" style="left:0;right:0;top:600px;text-align:center">
+    <div class="L" style="color:#27272A">sem precisar pagar</div>
+    <div class="D" style="font-size:72px;color:#27272A;margin-top:10px;position:relative;display:inline-block">juros<div id="aStrike" class="strike"></div></div>
+    <div class="D" style="font-size:34px;color:#27272A;margin-top:6px">de financiamento</div>
+  </div>
+</div>
+
+<!-- B: logo + sair do papel -->
+<div id="sB" class="sc">
+  <div id="paper" class="abs" style="left:95px;top:330px;width:350px;height:380px;background:#fff;border-radius:10px;box-shadow:0 30px 60px rgba(80,0,0,.35);
+    background-image:linear-gradient(rgba(206,24,30,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(206,24,30,.1) 1px,transparent 1px);background-size:22px 22px">
+    <svg class="abs" style="left:0;top:0" width="350" height="380" viewBox="-175 -200 350 380"><path id="bOut" d="M-120 20 L0 -95 L120 20 M-100 8 L-100 130 L100 130 L100 8 M-30 130 L-30 70 L30 70 L30 130" fill="none" stroke="#CE181E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/></svg>
+  </div>
+  <svg id="popHouse" class="abs" style="left:0;top:0" width="540" height="960" viewBox="0 0 540 960"><g id="phG"><use href="#houseShape"/></g></svg>
+</div>
+
+<!-- C: carta / planejamento / bolso -->
+<div id="sC" class="sc">
+  <div id="cardWrap" class="abs" style="left:0;top:0;width:540px;height:960px;perspective:1000px">
+    <div id="cc" class="card">
+      <div class="abs" style="left:22px;top:20px;font-weight:800;font-size:13px;letter-spacing:3px">CONSÓRCIO EMBRACON</div>
+      <div class="abs" style="right:22px;top:16px;width:46px;height:34px;border-radius:7px;background:linear-gradient(135deg,#FFE7A6,#D9A93B)"></div>
+      <svg id="ccIcon" class="abs" style="left:18px;top:66px" width="130" height="120" viewBox="-160 -110 320 300"></svg>
+      <div class="abs" style="left:160px;top:96px"><div class="L" style="font-size:11px;letter-spacing:3px;opacity:.85">carta de crédito</div><div id="ccKind" class="D" style="font-size:44px;margin-top:4px">Carro</div></div>
+      <div class="abs" style="left:22px;bottom:18px;font-size:13px;letter-spacing:3px;opacity:.85">•••• •••• •••• 2027</div>
+      <div class="abs" style="right:-40px;bottom:-60px;width:200px;height:200px;border-radius:50%;border:26px solid rgba(255,255,255,.12)"></div>
+      <div id="ccShine" class="abs" style="top:-40px;bottom:-40px;width:80px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg)"></div>
+    </div>
+  </div>
+  <div id="tl" class="abs" style="left:60px;right:60px;top:610px">
+    <div style="position:relative;height:6px;border-radius:3px;background:rgba(206,24,30,.18)"><div id="tlFill" style="height:6px;border-radius:3px;background:#CE181E;width:0"></div>
+      <div class="dt abs" style="left:0"></div><div class="dt abs" style="left:33.3%"></div><div class="dt abs" style="left:66.6%"></div><div class="dt abs" style="left:100%"></div></div>
+    <div style="display:flex;justify-content:space-between;margin-top:22px;font-size:11px;font-weight:800;letter-spacing:1px;color:#27272A"><span>PLANEJE</span><span>PARTICIPE</span><span>CONTEMPLE</span><span>CONQUISTE</span></div>
+  </div>
+  <div id="wallet" class="abs" style="left:190px;top:560px;width:160px;height:130px">
+    <svg width="160" height="130" viewBox="0 0 160 130"><rect x="8" y="34" width="144" height="92" rx="16" fill="#CE181E"/><rect x="96" y="62" width="60" height="36" rx="10" fill="#A50F14"/><circle cx="116" cy="80" r="7" fill="#fff"/><path d="M20 34 L110 8 L124 34" fill="#E1262C"/></svg>
+    <div id="coins"></div>
+  </div>
+</div>
+
+<!-- D: não deixe para depois -->
+<div id="sD" class="sc">
+  <div id="cal" class="abs" style="left:150px;top:230px;width:240px;height:260px;border-radius:24px;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.18),0 0 0 2px rgba(206,24,30,.15);overflow:hidden">
+    <div style="height:70px;background:#CE181E;color:#fff;display:flex;align-items:center;justify-content:center" class="L"><span style="font-size:16px;font-weight:800;color:#fff;letter-spacing:4px">HOJE</span></div>
+    <div id="calN" class="D red" style="text-align:center;font-size:130px;margin-top:20px">16</div>
+  </div>
+</div>
+
+<!-- E: caminho inteligente -->
+<div id="sE" class="sc">
+  <svg class="abs" style="left:0;top:0" width="540" height="960" viewBox="0 0 540 960">
+    <path id="road" d="M150 920 C 150 820, 400 820, 380 720 S 190 640, 270 590" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-dasharray="1 0"/>
+    <path id="roadDash" d="M150 920 C 150 820, 400 820, 380 720 S 190 640, 270 590" fill="none" stroke="#CE181E" stroke-width="3" stroke-linecap="round" stroke-dasharray="14 12"/>
+    <g id="eGoal" transform="translate(270 530)"><circle r="62" fill="#fff"/><g transform="scale(.34) translate(0 -40)"><use href="#houseShapeRed"/></g></g>
+  </svg>
+</div>
+
+<!-- logo (white) -->
+<img id="logoW" src="logo_white.svg" class="abs" style="left:90px;top:330px;width:360px;display:none;z-index:15">
+
+<!-- F: CTA -->
+<div id="sF" class="sc" style="z-index:16">
+  <div id="fBtn" class="abs" style="left:0;right:0;top:610px;text-align:center"><div class="btn"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z" fill="#CE181E"/></svg>Fale com um consultor</div></div>
+  <div id="fRip" class="abs" style="left:270px;top:645px;width:16px;height:16px;margin:-8px;border-radius:50%;border:3px solid #fff"></div>
+  <div id="fTag" class="abs L" style="left:0;right:0;top:720px;text-align:center;color:#FFD5D6;font-size:13px">embracon.com.br</div>
+</div>
+
+<!-- stripes transition -->
+<div id="sw" class="abs" style="left:0;top:0;width:540px;height:960px;display:none;z-index:25"><div class="stripe" style="background:#CE181E"></div><div class="stripe" style="background:#E1262C"></div><div class="stripe" style="background:#B5131A"></div><div class="stripe" style="background:#fff"></div></div>
+<div id="disc">Projeto conceitual · não oficial</div>
+<div id="texts" class="abs" style="inset:0;z-index:18"></div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <g id="houseShape"><path d="M-130 40 L0 -80 L130 40 L130 170 L-130 170 Z" fill="#CE181E"/><path d="M-150 52 L0 -90 L150 52" fill="none" stroke="#A50F14" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M-40 170 L-40 90 L40 90 L40 170Z" fill="#fff"/><rect x="-100" y="60" width="44" height="38" rx="4" fill="#fff"/><rect x="56" y="60" width="44" height="38" rx="4" fill="#fff"/></g>
+  <g id="houseShapeRed"><path d="M-130 40 L0 -80 L130 40 L130 170 L-130 170 Z" fill="#CE181E"/><path d="M-40 170 L-40 90 L40 90 L40 170Z" fill="#fff"/></g>
+  <g id="carShape"><path d="M-150 30 C-150 0 -130 -10 -100 -14 L-60 -60 C-50 -72 -35 -78 -20 -78 L50 -78 C70 -78 85 -70 95 -56 L125 -14 C145 -10 155 2 155 30 L155 45 L-150 45 Z" fill="#CE181E"/>
+    <path d="M-48 -18 L-20 -60 L20 -60 L20 -18 Z M34 -18 L34 -60 L60 -60 C70 -60 78 -55 84 -46 L104 -18 Z" fill="#fff"/><circle cx="-85" cy="48" r="30" fill="#27272A"/><circle cx="-85" cy="48" r="12" fill="#F4F4F5"/><circle cx="95" cy="48" r="30" fill="#27272A"/><circle cx="95" cy="48" r="12" fill="#F4F4F5"/></g>
+</defs></svg>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), p=(t,a,b)=>cl((t-a)/(b-a));
+const eio=v=>v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2, eo=v=>1-Math.pow(1-v,3), eo5=v=>1-Math.pow(1-v,5), ei=v=>v*v*v;
+const bk=v=>{const c1=1.6,c3=c1+1;return 1+c3*Math.pow(v-1,3)+c1*Math.pow(v-1,2);};
+const lerp=(a,b,v)=>a+(b-a)*v;
+function W(pref,after=0){const w=WD.find(w=>w[0]>=after&&w[2].toLowerCase().replace(/[^a-z0-9à-ú]/g,'').startsWith(pref));if(!w)throw new Error(pref);return w[0];}
+const T={imag:W('imaginou'),carro:W('carro'),casa:W('casa'),sem:W('sem'),juros:W('juros'),fin:W('financiamento'),embr:W('embracon'),sonhos:W('sonhos'),papel:W('papel'),
+ planos:W('planos'),consorcio:W('consórcio'),carro2:W('carro',11),moto:W('moto'),imovel:W('imóvel'),plan:W('planejamento'),parc:W('parcelas'),bolso:W('bolso'),
+ nao:W('não',17),depois:W('depois'),embr2:W('embracon',19),caminho:W('caminho'),intel:W('inteligente'),conq:W('conquistar',22),seu:W('seu',23),entra:W('entra'),contato:W('contato'),comece:W('comece'),hoje:W('hoje'),END:29.0};
+const SW=[T.embr-0.05,T.embr2-0.05];
+const SC={A:[0,SW[0]],B:[SW[0],T.planos-0.3],C:[T.planos-0.3,T.nao-0.25],D:[T.nao-0.25,SW[1]],E:[SW[1],T.entra-0.2],F:[T.entra-0.2,T.END+1]};
+const RED=t=>(t>=SW[0]&&t<SC.B[1])||t>=SW[1];
+const TX=[[0.3,T.sem-0.3,'<div class="L" style="color:#27272A">já imaginou conquistar</div><div class="D" style="font-size:44px;margin-top:10px;color:#27272A">seu <span class="red">carro</span> ou<br>sua <span class="red">casa</span>?</div>',150],
+ [T.sonhos-0.2,T.planos-0.4,'<div class="L" style="color:#FFD5D6">seus sonhos podem</div><div class="D" style="font-size:52px;margin-top:8px;color:#fff">sair do papel</div>',760],
+ [T.planos-0.2,T.plan-0.3,'<div class="L" style="color:#27272A">planos de consórcio para</div><div class="D" style="font-size:40px;margin-top:8px;color:#27272A">conquistar o seu <span class="red" id="kindTxt">carro</span></div>',140],
+ [T.plan-0.2,T.parc-0.25,'<div class="L" style="color:#27272A">com</div><div class="D red" style="font-size:52px;margin-top:6px">planejamento</div>',140],
+ [T.parc-0.2,T.nao-0.3,'<div class="D" style="font-size:42px;color:#27272A">parcelas que cabem<br>no seu <span class="red">bolso</span></div>',140],
+ [T.nao-0.15,SW[1]-0.25,'<div class="L" style="color:#27272A">não deixe seus sonhos para</div><div class="D" style="font-size:72px;margin-top:10px;color:#27272A;position:relative;display:inline-block">depois<div id="dStrike" class="strike"></div></div>',560],
+ [T.caminho-0.2,T.entra-0.3,'<div class="L" style="color:#FFD5D6">o caminho</div><div class="D" style="font-size:56px;margin-top:6px;color:#fff">inteligente</div><div class="L" style="color:#FFD5D6;margin-top:12px;font-size:12px">para conquistar o que é seu</div>',240],
+ [T.comece-0.2,T.END+1,'<div class="D" style="font-size:44px;color:#fff">Comece hoje mesmo.</div>',520]];
+TX.forEach((x,i)=>{const d=document.createElement('div');d.className='txt';d.id='tx'+i;d.style.top=x[3]+'px';d.innerHTML=x[2];$('texts').appendChild(d);});
+const ICON={Carro:'<g transform="translate(0 20)"><path d="M-150 30 C-150 0 -130 -10 -100 -14 L-60 -60 C-50 -72 -35 -78 -20 -78 L50 -78 C70 -78 85 -70 95 -56 L125 -14 C145 -10 155 2 155 30 L155 45 L-150 45 Z" fill="#fff"/><circle cx="-85" cy="48" r="28" fill="#A50F14" stroke="#fff" stroke-width="8"/><circle cx="95" cy="48" r="28" fill="#A50F14" stroke="#fff" stroke-width="8"/></g>',
+ Moto:'<g transform="translate(0 30)"><circle cx="-95" cy="40" r="50" fill="none" stroke="#fff" stroke-width="16"/><circle cx="100" cy="40" r="50" fill="none" stroke="#fff" stroke-width="16"/><path d="M-95 40 L-30 -20 L50 -20 L100 40 M-30 -20 L-55 -50 L-20 -50 M50 -20 L70 -60 L105 -60" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M-20 -30 L40 -30 L30 -55 L-10 -55Z" fill="#fff"/></g>',
+ 'Imóvel':'<g transform="translate(0 -10)"><path d="M-130 40 L0 -80 L130 40 L130 170 L-130 170 Z" fill="#fff"/><path d="M-40 170 L-40 90 L40 90 L40 170Z" fill="#CE181E"/></g>'};
+for(let i=0;i<6;i++){const c=document.createElement('div');c.className='abs';c.style.cssText='width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#FFE7A6,#D9A93B);box-shadow:inset 0 0 0 3px rgba(150,100,20,.4);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#8A5A10';c.textContent='$';$('coins').appendChild(c);}
+document.querySelectorAll('.dt').forEach(d=>{d.style.cssText+='top:-9px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#CE181E;box-shadow:0 0 0 6px rgba(206,24,30,.18)';});
+const road=$('road'),rL=road.getTotalLength();road.style.strokeDasharray=rL;const rd=$('roadDash');
+const bOut=$('bOut');
+function scene(id,t){const [a,b]=SC[id];const v=t>=a-0.02&&t<b;$('s'+id).style.display=v?'block':'none';return v;}
+
+function render(t){
+  $('redBg').style.display=RED(t)?'block':'none';$('grid').style.opacity=RED(t)?0:Math.min(1,p(t,0,0.6))*0.9;
+  // A
+  if(scene('A',t)){const c=eo5(p(t,T.carro-0.25,T.carro+0.25)),h=eo5(p(t,T.casa-0.25,T.casa+0.25));
+    $('aCar').setAttribute('transform',`translate(${lerp(700,150,c)} 420)`);$('aCar').style.opacity=c>0?1:0;
+    $('aHouse').setAttribute('transform',`translate(395 ${lerp(900,380,h)})`);$('aHouse').style.opacity=h>0?1:0;
+    const j=p(t,T.sem-0.15,T.sem+0.25);$('aJ').style.opacity=j;$('aJ').style.transform=`translateY(${(1-eo5(j))*40}px)`;
+    $('aStrike').style.width=(eio(p(t,T.juros+0.05,T.juros+0.4))*120)+'%';}
+  // B
+  if(scene('B',t)){const pq=eo5(p(t,T.sonhos-0.3,T.sonhos+0.3));$('paper').style.transform=`perspective(900px) rotateX(${lerp(60,12,pq)}deg) translateY(${(1-pq)*500}px)`;$('paper').style.opacity=pq;
+    bOut.style.strokeDashoffset=0;bOut.style.opacity=1-p(t,T.papel-0.05,T.papel+0.2);
+    const up=p(t,T.papel-0.1,T.papel+0.45);$('phG').setAttribute('transform',`translate(270 ${lerp(540,470,eo5(up))}) scale(${Math.max(0,bk(up))*0.95})`);$('phG').style.filter=`drop-shadow(0 ${20*up}px ${20*up}px rgba(0,0,0,.35))`;}
+  // logo
+  const l1=t>SW[0]+0.1&&t<T.sonhos-0.05, l2=t>SW[1]+0.1;const lw=$('logoW');lw.style.display=(l1||l2)?'block':'none';
+  if(l1){const q=eo5(p(t,SW[0]+0.1,SW[0]+0.6)),o=p(t,T.sonhos-0.35,T.sonhos-0.05);lw.style.top=lerp(330,330,0)+'px';lw.style.width='360px';lw.style.left='90px';lw.style.transform=`scale(${lerp(1.3,1,q)}) translateY(${-o*240}px) scale(${1-o*0.45})`;lw.style.opacity=q*(1-o*0.0);lw.style.filter=`blur(${(1-q)*8}px)`;}
+  if(!l1&&t>=T.sonhos-0.05&&t<T.planos-0.3){lw.style.display='block';lw.style.transform='translateY(-240px) scale(.55)';lw.style.opacity=1-p(t,T.planos-0.6,T.planos-0.3);lw.style.filter='none';}
+  if(l2){const q=eo5(p(t,SW[1]+0.1,SW[1]+0.6));const up=eio(p(t,T.caminho-0.4,T.caminho));const fin=eio(p(t,T.entra-0.4,T.entra));
+    let y=lerp(0,-255,up)*(1-fin)+lerp(0,-80,fin)*fin;let s=lerp(1,0.5,up)*(1-fin)+lerp(1,1.05,fin)*fin;
+    lw.style.transform=`translateY(${y}px) scale(${lerp(1.3,1,q)*s})`;lw.style.opacity=q;lw.style.filter=`blur(${(1-q)*8}px)`;}
+  // C
+  if(scene('C',t)){const q=eo5(p(t,T.planos-0.3,T.planos+0.3));const kinds=[[T.carro2,'Carro'],[T.moto,'Moto'],[T.imovel,'Imóvel']];let kind='Carro',fl=0;
+    for(const [kt,k] of kinds){if(t>=kt-0.15){kind=k;}}
+    const flips=kinds.slice(1).map(k=>eio(p(t,k[0]-0.2,k[0]+0.15)));const rot=flips.reduce((a,b)=>a+b,0)*360;
+    const up=eio(p(t,T.plan-0.3,T.plan+0.2)),out=eio(p(t,T.parc-0.3,T.parc+0.1));
+    $('cc').style.transform=`rotateY(${lerp(-70,0,q)+rot}deg) translateY(${(1-q)*120-up*40-out*30}px) scale(${1-up*0.2-out*0.05})`;$('cc').style.opacity=q;
+    $('ccIcon').innerHTML=ICON[kind];$('ccKind').textContent=kind;const kt=document.getElementById('kindTxt');if(kt)kt.textContent=kind==='Imóvel'?'imóvel':kind.toLowerCase();
+    $('ccShine').style.left=lerp(-120,480,eio(p(t,T.consorcio,T.consorcio+0.8)))+'px';
+    const tq=p(t,T.plan-0.2,T.plan+0.3),to=p(t,T.parc-0.3,T.parc);$('tl').style.opacity=tq*(1-to);$('tlFill').style.width=(eio(p(t,T.plan,T.parc-0.3))*100)+'%';
+    document.querySelectorAll('.dt').forEach((d,i)=>{d.style.transform=`scale(${Math.max(0,bk(p(t,T.plan-0.1+i*0.2,T.plan+0.2+i*0.2)))})`;});
+    const wq=bk(p(t,T.parc-0.2,T.parc+0.2));$('wallet').style.transform=`scale(${Math.max(0,wq)})`;$('wallet').style.opacity=t>T.parc-0.2?1:0;
+    [...$('coins').children].forEach((c,i)=>{const cq=p(t,T.parc+0.1+i*0.15,T.parc+0.5+i*0.15);c.style.left=(20+i*20)+'px';c.style.top=lerp(-150,40,ei(cq))+'px';c.style.opacity=cq>0&&cq<1?1:0;});}
+  // D
+  if(scene('D',t)){const q=bk(p(t,T.nao-0.25,T.nao+0.15));$('cal').style.transform=`scale(${Math.max(0,q)}) rotate(${Math.sin(t*3)*1.5}deg)`;
+    const flipN=Math.floor(p(t,T.nao,T.depois)*6);$('calN').textContent=String(10+flipN);$('calN').textContent=t>T.depois?'16':String(17+flipN);
+    const ds=document.getElementById('dStrike');if(ds)ds.style.width=(eio(p(t,T.depois+0.1,T.depois+0.45))*115)+'%';}
+  // E
+  if(scene('E',t)){const q=eio(p(t,T.caminho-0.2,T.conq+0.4));road.style.strokeDashoffset=rL*(1-q);rd.style.opacity=q;rd.style.strokeDashoffset=-t*30;
+    const g=bk(p(t,T.conq,T.conq+0.4));$('eGoal').setAttribute('transform',`translate(270 530) scale(${Math.max(0,g)})`);}
+  // F
+  if(scene('F',t)){const b=bk(p(t,T.contato-0.25,T.contato+0.15));$('fBtn').style.transform=`scale(${Math.max(0,b)*(1-0.05*Math.sin(Math.PI*p(t,T.comece-0.1,T.comece+0.1)))})`;
+    const r=p(t,T.comece-0.05,T.comece+0.5);$('fRip').style.transform=`scale(${r*18})`;$('fRip').style.opacity=r>0?1-r:0;$('fTag').style.opacity=p(t,T.hoje,T.hoje+0.4);}
+  $('disc').style.display=t>T.entra?'block':'none';$('disc').style.opacity=p(t,T.entra,T.entra+0.5);
+  // stripes
+  let sw=null;for(const c of SW){if(t>c-0.45&&t<c+0.45)sw=c;}
+  $('sw').style.display=sw!==null?'block':'none';
+  if(sw!==null){const q=p(t,sw-0.45,sw+0.45);[...$('sw').children].forEach((s,i)=>{const lq=cl(q*1.3-i*0.08);s.style.top=(110+i*200)+'px';s.style.transform=`rotate(-28deg) translateX(${lerp(-1300,1300,eio(lq))}px)`;});}
+  // texts
+  TX.forEach((x,i)=>{const e=$('tx'+i);const vis=t>=x[0]&&t<x[1];e.style.display=vis?'block':'none';if(!vis)return;const q=p(t,x[0],x[0]+0.4),o=p(t,x[1]-0.25,x[1]);
+    e.style.opacity=q*(1-o);e.style.transform=`translateY(${(1-eo5(q))*28}px)`;e.style.filter=`blur(${(1-q)*6+o*6}px)`;});
+  $('root').style.opacity=Math.min(p(t,0,0.3),1-p(t,T.END-0.5,T.END));
+}
+window.render=render;
+</script></body></html>
