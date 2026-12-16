@@ -10,4 +10,4 @@ Narração: ElevenLabs (Jessica), enviada pelo usuário · Identidade: vermelho 
 | 9,4–17,5s | "Planos de consórcio… seu carro, sua moto ou seu imóvel, com planejamento e parcelas que cabem no seu bolso." | Carta de crédito gira mostrando Carro, Moto e Imóvel; linha do tempo Planeje, Participe, Contemple, Conquiste; carteira com moedas |
 | 17,5–20s | "Não deixe seus sonhos para depois." | Calendário "Hoje" virando; "depois" riscado |
 | 20–23,7s | "Embracon, o caminho inteligente para conquistar o que é seu." | As faixas varrem de novo; uma estrada é desenhada até a casa |
-| 23,7–29s | "Entra em contato e comece hoje mesmo." | Logo, "Comece hoje mesmo.", botão "Fale com um consultor" com toque, embracon.com.br, assinatura "Motion design por Lívia Sales · (85) 98787-1001", "Projeto conceitual · não oficial" |
+| 23,7–29s | "Entra em contato e comece hoje mesmo." | Logo, "Comece hoje mesmo.", botão "Fale com a sua consultora" com toque, embracon.com.br, "Sua consultora Embracon: Lívia Sales · (85) 98787-1001", "Projeto conceitual · não oficial" |
