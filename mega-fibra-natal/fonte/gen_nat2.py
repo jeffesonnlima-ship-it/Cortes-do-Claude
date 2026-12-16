@@ -134,7 +134,7 @@ for i in range(NP):
     ts=SP0+i*SPD; w_,pn=whoosh(0.35,800,6000,(-0.6 if i%2 else 0.6),(0.6 if i%2 else -0.6)); put(X,w_,ts-0.12,0.15,pn)
     put(X,bell([1568,2093] if i%2 else [1760,2349.3],0.05,1.0,4),ts+0.25,0.1)
 put(X,bell([1174.7,1568,1975.5,2349.3],0.07,2.0,2.0),SP0-0.5,0.25)
-for i in range(27): put(X,pop(1200+(i%5)*120,600,0.06),GRID0+0.2+i*0.07,0.1,((i*7)%10)/5-1)
+for i in range(28): put(X,pop(1200+(i%5)*120,600,0.06),GRID0+0.2+i*0.07,0.1,((i*7)%10)/5-1)
 put(X,bell([1568,1975.5,2349.3,3136],0.06,2.4,1.6),MF0,0.35); put(X,impact(1.0,0.4),MF0,0.2)
 put(X,bell([2093,2637,3136,4186],0.08,2.0,2.0),FEL-0.1,0.3)
 w=wave.open(d+'/vo.wav'); a=np.frombuffer(w.readframes(w.getnframes()),dtype='<i2').astype(float)/32768
