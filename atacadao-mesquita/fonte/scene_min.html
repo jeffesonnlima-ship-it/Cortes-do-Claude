@@ -1,0 +1,147 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<script src="words.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#F7F6F2;font-family:'Inter',sans-serif;color:#111}
+#root{position:absolute;inset:0;overflow:hidden;background:#F7F6F2}
+.abs{position:absolute}
+.D{font-family:'Inter Display','Inter';font-weight:800;letter-spacing:-1.6px;line-height:.98}
+.L{font-weight:600;letter-spacing:4px;text-transform:uppercase;font-size:12px;color:#8A8A85}
+.hl{background:linear-gradient(transparent 58%,#FFD60A 58%,#FFD60A 92%,transparent 92%);padding:0 4px}
+.card{position:absolute;background:#fff;border-radius:28px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 24px 60px rgba(20,20,10,.10);border:1px solid #EEEDE8}
+.cardY{background:#FFD60A;border-color:#F2C800}
+.cardK{background:#111;color:#fff;border-color:#111}
+.ghost{position:absolute;background:#fff;border-radius:22px;box-shadow:0 18px 40px rgba(20,20,10,.06);border:1px solid #EEEDE8;filter:blur(1.5px);opacity:.7}
+#track{position:absolute;left:0;top:0;height:960px}
+.slide{position:absolute;top:0;width:540px;height:960px}
+.ic{width:58px;height:58px;border-radius:18px;background:#FFF6CC;display:flex;align-items:center;justify-content:center;flex:none}
+.dotY{display:inline-block;width:10px;height:10px;border-radius:50%;background:#FFD60A;margin-right:8px;vertical-align:middle}
+.phone{position:absolute;left:115px;top:190px;width:310px;height:640px;border-radius:44px;background:#111;box-shadow:0 0 0 4px #111,0 30px 80px rgba(0,0,0,.25)}
+.scr{position:absolute;left:9px;top:9px;width:292px;height:622px;border-radius:36px;overflow:hidden;background:#fff;color:#111;font-size:11px}
+.btnS{flex:1;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+</style></head>
+<body><div id="root">
+<div id="ghosts" class="abs" style="inset:0"></div>
+<div id="track">
+ <div class="slide" style="left:0" id="s0">
+  <div class="card" id="a1" style="left:50px;top:300px;width:440px;height:170px;display:flex;align-items:center;padding:0 34px"><div><div class="L"><span class="dotY"></span>São Gonçalo</div><div class="D" style="font-size:86px;margin-top:6px">Alô,</div></div></div>
+  <div class="card cardK" id="a2" style="left:70px;top:495px;width:400px;height:150px;display:flex;align-items:center;padding:0 30px"><div class="D" style="font-size:40px;line-height:1.05">São Gonçalo<br><span style="color:#FFD60A">do Amarante!</span></div></div>
+ </div>
+ <div class="slide" style="left:540px" id="s1">
+  <div class="card" id="b1" style="left:50px;top:320px;width:440px;height:290px;padding:34px"><div class="L"><span class="dotY"></span>prepare-se</div><div class="D" style="font-size:56px;margin-top:18px">chegou uma<br><span class="hl">grande novidade</span></div></div>
+ </div>
+ <div class="slide" style="left:1080px" id="s2">
+  <div class="card cardY" id="c1" style="left:50px;top:270px;width:440px;height:250px;padding:34px"><div class="L" style="color:#6B5A00">venha aí</div><div class="D" style="font-size:66px;margin-top:14px">Mega<br>inauguração</div></div>
+  <div class="card cardK" id="c2" style="left:90px;top:545px;width:360px;height:110px;display:flex;align-items:center;gap:16px;padding:0 26px;overflow:hidden">
+    <svg id="c2cart" width="56" height="46" viewBox="0 0 60 50"><path d="M4 8 H12 L18 34 H48 L54 14 H15" fill="none" stroke="#FFD60A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="22" cy="42" r="5" fill="#FFD60A"/><circle cx="44" cy="42" r="5" fill="#FFD60A"/></svg>
+    <div class="D" style="font-size:30px;letter-spacing:-.8px">Atacadão Mesquita</div></div>
+ </div>
+ <div class="slide" style="left:1620px" id="s3">
+  <div class="abs L" id="d0" style="left:0;right:0;top:200px;text-align:center"><span class="dotY"></span>é isso mesmo</div>
+  <div class="card" id="d1" style="left:50px;top:250px;width:440px;height:120px;display:flex;align-items:center;gap:18px;padding:0 26px"><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linejoin="round"><path d="M3 10 L12 3 L21 10 V21 H3Z"/><path d="M9 21 V14 H15 V21"/></svg></div><div class="D" style="font-size:34px">Novo espaço</div></div>
+  <div class="card" id="d2" style="left:50px;top:390px;width:440px;height:120px;display:flex;align-items:center;gap:18px;padding:0 26px"><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linejoin="round"><path d="M3 12 L12 3 H21 V12 L12 21Z"/><circle cx="16.5" cy="7.5" r="1.5" fill="#111"/></svg></div><div class="D" style="font-size:30px">Muitas oportunidades</div></div>
+  <div class="card cardY" id="d3" style="left:50px;top:530px;width:440px;height:150px;display:flex;align-items:center;gap:18px;padding:0 26px"><div class="ic" style="background:#111"><span class="D" style="color:#FFD60A;font-size:30px">%</span></div><div class="D" style="font-size:36px;line-height:1.02">Preço baixo<br>de verdade</div></div>
+ </div>
+ <div class="slide" style="left:2160px" id="s4">
+  <div class="card" id="e1" style="left:95px;top:220px;width:350px;height:360px;overflow:hidden"><div style="height:70px;background:#111;color:#FFD60A;display:flex;align-items:center;justify-content:center" class="D"><span style="font-size:26px;letter-spacing:0">ANOTE AÍ</span></div>
+    <div id="eN" class="D" style="text-align:center;font-size:170px;letter-spacing:-8px;margin-top:10px">19</div><div class="D" style="text-align:center;font-size:30px">dezembro · <span class="hl">sábado</span></div></div>
+  <div class="card cardK" id="e2" style="left:70px;top:610px;width:400px;height:110px;display:flex;align-items:center;justify-content:center;text-align:center"><div><div class="L" style="color:#AAA">encontro marcado com a</div><div class="D" style="font-size:40px;color:#FFD60A;margin-top:4px">economia</div></div></div>
+ </div>
+ <div class="slide" style="left:2700px" id="s5">
+  <div class="card" id="f1" style="left:50px;top:200px;width:440px;height:330px;overflow:hidden">
+    <svg width="440" height="330" viewBox="0 0 440 330"><g stroke="#DEDBD0" stroke-width="22" stroke-linecap="round" fill="none"><path d="M-10 170 H450"/><path d="M200 -10 V340"/><path d="M-10 300 C90 270 180 230 200 170"/></g>
+      <path id="froute" d="M20 300 C90 270 180 230 200 170 L330 170" fill="none" stroke="#111" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round"/>
+      <g id="fpin"><path d="M330 168 C330 168 312 146 312 132 A18 18 0 0 1 348 132 C348 146 330 168 330 168Z" fill="#FFD60A" stroke="#111" stroke-width="3"/><circle cx="330" cy="132" r="6" fill="#111"/></g>
+      <g id="fcart"><path d="M4 8 H12 L18 34 H48 L54 14 H15" fill="#FFD60A" stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" transform="scale(.6)"/><circle cx="13" cy="25" r="3" fill="#111"/><circle cx="26" cy="25" r="3" fill="#111"/></g></svg></div>
+  <div class="card" id="f2" style="left:50px;top:555px;width:440px;height:170px;padding:28px 30px"><div class="L"><span class="dotY"></span>estamos te esperando</div><div class="D" style="font-size:30px;margin-top:12px;line-height:1.1">Av. Deputado Barros Pinho, <span class="hl">1298</span></div><div id="f2b" class="D" style="font-size:24px;margin-top:8px;color:#555">Bairro Palestina</div></div>
+ </div>
+ <div class="slide" style="left:3240px" id="s6">
+  <div class="card" id="g1" style="left:95px;top:230px;width:350px;height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px">
+    <img src="img/avatar.png" style="width:190px;height:190px;border-radius:50%;box-shadow:0 0 0 6px #FFD60A">
+    <div class="D" style="font-size:40px;text-align:center;line-height:1.02">Atacadão<br>Mesquita</div></div>
+  <div class="abs" id="g2" style="left:0;right:0;top:680px;text-align:center"><span class="L" style="color:#111">faça parte dessa </span><span class="D hl" style="font-size:22px">história</span></div>
+  <div class="card cardK" id="g3" style="left:90px;top:675px;width:360px;height:80px;display:flex;align-items:center;justify-content:center"><div class="D" style="font-size:28px;color:#FFD60A">Preço baixo de verdade</div></div>
+ </div>
+ <div class="slide" style="left:3780px" id="s7">
+  <div class="abs" id="iHead" style="left:0;right:0;top:80px;text-align:center"><div class="L"><span class="dotY"></span>siga no instagram</div><div class="D" style="font-size:32px;margin-top:8px;letter-spacing:-.8px">@atacadaomesquita</div></div>
+<div id="phone" class="phone"><div class="scr">
+    <div style="height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-weight:700;font-size:11px"><span>22:00</span><span>▮▮▮ 80</span></div>
+    <div style="height:40px;display:flex;align-items:center;gap:10px;padding:0 12px"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="font-weight:800;font-size:15px;flex:1">atacadaomesquita</span><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 17 V11 A6 6 0 0 1 18 11 V17 L20 19 H4Z M10 21 H14" fill="none" stroke="#111" stroke-width="2"/></svg><span style="font-weight:900;font-size:16px">⋮</span></div>
+    <div style="display:flex;align-items:center;gap:14px;padding:6px 14px">
+      <div style="width:82px;height:82px;border-radius:50%;padding:3px;background:conic-gradient(#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5,#FEDA75)"><img src="img/avatar.png" style="width:76px;height:76px;border-radius:50%;border:3px solid #fff"></div>
+      <div style="flex:1"><div style="font-weight:800;font-size:13px">atacadão mesquita</div><div style="display:flex;gap:14px;margin-top:6px"><div><b style="font-size:14px">821</b><div style="color:#555">posts</div></div><div><b style="font-size:14px">47,7 mil</b><div style="color:#555">seguidores</div></div><div><b style="font-size:14px">10</b><div style="color:#555">seguindo</div></div></div></div>
+    </div>
+    <div style="padding:4px 14px;line-height:1.45"><div style="color:#8a8a8a">Comunidade</div><div>Endereço: Rua genipo Fernandes 273 quintino Cunha</div><div>segunda a sexta de 8:00 as 21:00</div><div>sábado 8:0… <span style="color:#8a8a8a">mais</span></div></div>
+    <div style="display:flex;gap:6px;padding:8px 14px;position:relative">
+      <div id="bSeg" class="btnS" style="background:#0095F6;color:#fff">Seguir</div>
+      <div class="btnS" style="background:#EFEFEF">Mensagem</div>
+      <div class="btnS" style="flex:none;width:32px;background:#EFEFEF"><svg width="16" height="16" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4" fill="none" stroke="#111" stroke-width="2"/><path d="M3 20 C3 15 17 15 17 20 M19 8 V14 M16 11 H22" fill="none" stroke="#111" stroke-width="2"/></svg></div>
+    </div>
+    <div style="display:flex;gap:16px;padding:6px 14px">
+      <div style="text-align:center;width:64px"><img src="img/hl1.png" style="width:58px;height:58px;border-radius:50%;border:2px solid #ddd;padding:2px"><div style="font-size:10px;margin-top:3px">carreata mes</div></div>
+      <div style="text-align:center;width:64px"><img src="img/hl2.png" style="width:58px;height:58px;border-radius:50%;border:2px solid #ddd;padding:2px"><div style="font-size:10px;margin-top:3px">endereço e ...</div></div>
+    </div>
+    <div style="display:flex;justify-content:space-around;border-bottom:1px solid #eee;padding:8px 0;margin-top:4px"><svg width="18" height="18" viewBox="0 0 24 24"><g fill="#111"><rect x="3" y="3" width="5" height="5"/><rect x="10" y="3" width="5" height="5"/><rect x="17" y="3" width="5" height="5"/><rect x="3" y="10" width="5" height="5"/><rect x="10" y="10" width="5" height="5"/><rect x="17" y="10" width="5" height="5"/></g></svg><svg width="18" height="18" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="#999" stroke-width="2"/><path d="M10 8 L16 12 L10 16Z" fill="#999"/></svg><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="none" stroke="#999" stroke-width="2"/><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="#999" stroke-width="2"/></svg></div>
+    <div id="igGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px"><img src="img/g1.jpg" style="width:100%;aspect-ratio:3/4;object-fit:cover"><img src="img/g2.jpg" style="width:100%;aspect-ratio:3/4;object-fit:cover"><img src="img/g3.jpg" style="width:100%;aspect-ratio:3/4;object-fit:cover"></div>
+  </div></div>
+   </div>
+</div>
+<div id="finger" class="abs" style="width:34px;height:34px;margin:-17px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 3px #111,0 8px 18px rgba(0,0,0,.25);display:none;z-index:9"></div>
+<div id="ripple" class="abs" style="width:20px;height:20px;margin:-10px;border-radius:50%;border:4px solid #0095F6;display:none;z-index:8"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), p=(t,a,b)=>cl((t-a)/(b-a));
+const eio=v=>v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2, eo=v=>1-Math.pow(1-v,3), eo5=v=>1-Math.pow(1-v,5);
+const lerp=(a,b,v)=>a+(b-a)*v;
+function W(pref,after=0){const w=WD.find(w=>w[0]>=after&&w[2].toLowerCase().replace(/[^a-z0-9à-ú]/g,'').startsWith(pref));if(!w)throw new Error(pref);return w[0];}
+const T={alo:W('alô'),sao:W('são'),prep:W('prepare'),grande:W('grande'),venha:W('venha'),mega:W('mega'),atac:W('atacadão'),isso:W('isso'),novo:W('novo'),muitas:W('muitas'),preco:W('preço'),
+ anote:W('anote'),dia:W('dia'),sab:W('sábado'),encontro:W('encontro'),eco:W('economia'),estamos:W('estamos'),avenida:W('avenida'),num:W('1298'),bairro:W('bairro'),
+ atac2:W('atacadão',29),hist:W('história'),atac3:W('atacadão',35),pesso:W('pesso')};
+const IG0=39.6, END=46.0;
+const ST=[0,T.prep-0.25,T.venha-0.2,T.isso-0.25,T.anote-0.25,T.estamos-0.25,T.atac2-0.25,IG0];
+for(let i=0;i<9;i++){const g=document.createElement('div');g.className='ghost';const w=120+((i*53)%120),h=70+((i*37)%60);g.style.width=w+'px';g.style.height=h+'px';g.dataset.i=i;$('ghosts').appendChild(g);}
+const fr=$('froute'),frL=fr.getTotalLength();
+function inn(el,t,t0,dx=0,dy=60,dur=0.55){const q=eo5(p(t,t0,t0+dur));el.style.opacity=q;el.style.transform=`translate(${(1-q)*dx}px,${(1-q)*dy}px)`;return q;}
+function bob(el,t,i,amp=4){el.style.transform+=` translateY(${Math.sin(t*1.3+i)*amp}px)`;}
+function render(t){
+  // camera
+  let k=0;for(let i=0;i<ST.length;i++)if(t>=ST[i])k=i;
+  const tr=eio(p(t,ST[k],ST[k]+0.6));const x=-((k>0?k-1:0)+(k>0?tr:0))*540;
+  $('track').style.transform=`translateX(${x}px)`;
+  // ghosts drift (parallax with camera)
+  $('ghosts').querySelectorAll('.ghost').forEach(g=>{const i=+g.dataset.i;const gx=((i*173+x*0.25-t*12)%760+760)%760-120;g.style.left=gx+'px';g.style.top=(((i*211)%880)+Math.sin(t*0.6+i)*18)+'px';});
+  // s0
+  inn($('a1'),t,T.alo-0.15,0,70);bob($('a1'),t,0);inn($('a2'),t,T.sao-0.15,0,70);bob($('a2'),t,1);
+  // s1
+  inn($('b1'),t,T.prep-0.1,80,0);bob($('b1'),t,2);
+  // s2
+  inn($('c1'),t,T.venha+0.1,80,0);bob($('c1'),t,3);inn($('c2'),t,T.atac-0.15,0,60);bob($('c2'),t,4);
+  $('c2cart').style.transform=`translateX(${Math.sin(t*2)*6}px)`;
+  // s3
+  const d0=p(t,T.isso-0.1,T.isso+0.3);$('d0').style.opacity=d0;
+  [['d1',T.novo],['d2',T.muitas],['d3',T.preco]].forEach(([id,k2],i)=>{inn($(id),t,k2-0.2,320,0,0.6);bob($(id),t,5+i,3);});
+  // s4
+  inn($('e1'),t,T.dia-0.3,0,80);bob($('e1'),t,8);inn($('e2'),t,T.encontro-0.2,0,60);bob($('e2'),t,9);
+  // s5
+  inn($('f1'),t,T.estamos-0.05,0,60);inn($('f2'),t,T.avenida-0.2,0,60);bob($('f2'),t,10,3);
+  const rq=eio(p(t,T.avenida,T.num+0.3));const pt=fr.getPointAtLength(frL*rq);$('fcart').setAttribute('transform',`translate(${pt.x-18} ${pt.y-30})`);
+  fr.style.strokeDashoffset=-t*20;const pq=eo5(p(t,T.num+0.1,T.num+0.5));$('fpin').setAttribute('transform',`translate(0 ${(1-pq)*-60})`);$('fpin').style.opacity=pq;
+  $('f2b').style.opacity=p(t,T.bairro-0.1,T.bairro+0.3);
+  // s6
+  inn($('g1'),t,T.atac2-0.15,0,70);bob($('g1'),t,11);const h=p(t,T.hist-0.3,T.hist)*(1-p(t,T.atac3-0.3,T.atac3));$('g2').style.opacity=h;
+  inn($('g3'),t,T.pesso-0.2,0,40,0.45);
+  // s7 instagram
+  const ph=eo5(p(t,IG0+0.2,IG0+0.9));$('phone').style.transform=`translateY(${(1-ph)*120}px)`;$('phone').style.opacity=ph;$('iHead').style.opacity=p(t,IG0+0.3,IG0+0.8);
+  const tap=IG0+2.0;const s7=$('s7');const _tr=s7.style.transform;s7.style.transform='none';const rc=$('bSeg').getBoundingClientRect();s7.style.transform=_tr;
+  const bx=rc.left+rc.width/2, by=rc.top+rc.height/2;
+  const z=eio(p(t,tap-1.1,tap-0.4))*(1-eio(p(t,tap+1.3,tap+2.0)));s7.style.transformOrigin=`${bx}px ${by}px`;s7.style.transform=t>=ST[7]+0.6?`scale(${1+0.5*z})`:'none';
+  const f=$('finger'),r=$('ripple');const mv=eo(p(t,tap-0.8,tap-0.1));f.style.display=(t>tap-0.8&&t<tap+0.8)?'block':'none';
+  f.style.left=lerp(bx+150,bx,mv)+'px';f.style.top=lerp(by+220,by,mv)+'px';f.style.transform=`scale(${t>tap-0.06&&t<tap+0.12?0.78:1})`;f.style.opacity=1-p(t,tap+0.5,tap+0.8);
+  const rq2=p(t,tap,tap+0.5);r.style.display=rq2>0&&rq2<1?'block':'none';r.style.left=bx+'px';r.style.top=by+'px';r.style.transform=`scale(${1+rq2*4})`;r.style.opacity=1-rq2;
+  const sg=$('bSeg');if(t>=tap+0.05){sg.textContent='Seguindo ⌄';sg.style.background='#EFEFEF';sg.style.color='#111';}else{sg.textContent='Seguir';sg.style.background='#0095F6';sg.style.color='#fff';}
+  $('root').style.opacity=Math.min(p(t,0,0.25),1-p(t,END-0.5,END));
+}
+window.render=render;
+</script></body></html>

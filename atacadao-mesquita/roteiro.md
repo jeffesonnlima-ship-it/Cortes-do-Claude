@@ -13,3 +13,6 @@ Evento: sábado, 19/12, Av. Deputado Barros Pinho, 1298, Bairro Palestina, São 
 | 23,6–30,3s | "Estamos esperando por você na Avenida Deputado Barros Pinho, número 1298, bairro Palestina!" | Mapa em que o carrinho percorre a rua até o pin; endereço escrito |
 | 30,3–39,6s | "Atacadão Mesquita! Venha fazer parte dessa história… Preço baixo de verdade!" | Logo (foto de perfil) com raios e confete; FAÇA PARTE DESSA HISTÓRIA!; selo PREÇO BAIXO DE VERDADE! |
 | 39,6–46s | (só trilha) | Perfil do Instagram em tema claro, sem "Seguido por"; zoom e toque em "Seguir", que vira "Seguindo"; "Siga no Instagram @atacadaomesquita" |
+
+## Versão minimalista (46s)
+Mesmo texto e mesma narração, em visual limpo: fundo claro liso, amarelo só nos destaques, tudo em cards arredondados com sombra suave que deslizam lateralmente como um carrossel (uma tela por frase), cards fantasmas desfocados flutuando ao fundo, sem raios, balões nem confete. A trilha é mais leve, com whoosh suave na troca dos cards e gotas d'água quando cada card entra. Termina com o mesmo perfil do Instagram em tema claro e o toque em "Seguir".
