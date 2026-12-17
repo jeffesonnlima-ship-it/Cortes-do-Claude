@@ -1,0 +1,111 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<script src="edl.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#000;font-family:'Inter',sans-serif;color:#fff}
+#root{position:absolute;inset:0;overflow:hidden;background:#000}
+.abs{position:absolute}
+.lay{position:absolute;inset:0;overflow:hidden;display:none}
+.lay img{position:absolute}
+.D{font-family:'Inter Display','Inter';font-weight:800;letter-spacing:-1px;line-height:1}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,15,30,.35) 0%,rgba(0,15,30,0) 22%,rgba(0,15,30,0) 58%,rgba(0,15,30,.75) 100%);pointer-events:none}
+#tx{position:absolute;left:28px;right:28px;bottom:150px;display:none}
+#tx .l1{font-size:20px;font-weight:600;letter-spacing:1px}
+#tx .l2{font-size:44px;margin-top:6px}
+#tx .bar{width:60px;height:5px;border-radius:3px;background:#E8202B;margin-bottom:14px}
+#lab{position:absolute;left:24px;top:70px;display:none;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:rgba(0,44,69,.85);font-weight:800;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#lab i{width:10px;height:10px;border-radius:50%;background:#E8202B;box-shadow:0 0 0 4px rgba(232,32,43,.35)}
+#wm{position:absolute;right:20px;top:24px;width:130px;opacity:.9;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.snow{position:absolute;border-radius:50%;background:#fff}
+#intro,#sp,#end,#tx,#lab,#wm,#snow{z-index:10}#flash{z-index:20}
+</style></head>
+<body><div id="root">
+<div id="layers" style="position:absolute;inset:0;z-index:1"></div>
+<div class="shade" style="z-index:5"></div>
+<!-- intro -->
+<div id="intro" data-z="1" class="abs" style="left:0;right:0;top:250px;text-align:center;display:none">
+  <div style="font-size:14px;font-weight:700;letter-spacing:6px;text-transform:uppercase;color:#FFD9DB">registros</div>
+  <div class="D" style="font-size:78px;margin-top:10px;text-shadow:0 6px 30px rgba(0,0,0,.6)">Natal<br>Solidário</div>
+  <img src="logo_white.png" style="width:300px;margin-top:22px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))">
+  <div style="display:inline-block;margin-top:14px;padding:6px 18px;border-radius:999px;background:#E8202B;font-weight:900;font-size:22px;letter-spacing:3px">2026</div>
+</div>
+<!-- sponsors -->
+<div id="sp" data-z="1" class="abs" style="left:0;right:0;top:0;height:960px;display:none">
+  <div class="abs" style="left:0;right:0;top:170px;text-align:center"><div style="font-size:15px;font-weight:700;letter-spacing:5px;text-transform:uppercase;color:#FFD9DB">com o apoio dos nossos</div><div class="D" style="font-size:52px;margin-top:8px;text-shadow:0 4px 20px rgba(0,0,0,.6)">Patrocinadores</div></div>
+  <img id="spImg" src="spons.png" class="abs" style="left:10px;top:330px;width:520px;border-radius:18px;box-shadow:0 30px 70px rgba(0,0,0,.6)">
+  <div class="abs" style="left:0;right:0;top:620px;text-align:center;font-size:18px;font-weight:700;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.7)">e a todos que abraçaram essa iniciativa</div>
+</div>
+<!-- end -->
+<div id="end" data-z="1" class="abs" style="left:0;right:0;top:0;height:960px;display:none">
+  <div id="endCard" class="abs" style="left:45px;top:300px;width:450px;height:150px;border-radius:30px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 30px 70px rgba(0,0,0,.5)"><img src="logo_orig.png" style="width:390px"></div>
+  <div id="endSlogan" class="abs" style="left:0;right:0;top:480px;text-align:center;font-size:19px;font-weight:700;line-height:1.5;text-shadow:0 2px 12px rgba(0,0,0,.8)">conectando pessoas · aproximando histórias<br><span style="color:#FFD9DB">levando amor e solidariedade</span></div>
+  <div id="endFeliz" class="abs D" style="left:0;right:0;top:590px;text-align:center;font-size:72px;text-shadow:0 6px 30px rgba(0,0,0,.6)">Feliz Natal!</div>
+  <div id="endTag" class="abs" style="left:0;right:0;top:680px;text-align:center"><span style="display:inline-block;padding:6px 16px;border-radius:999px;background:#E8202B;font-weight:800;font-size:15px;letter-spacing:2px">NATAL SOLIDÁRIO 2026</span></div>
+</div>
+<div id="tx" data-z="1"><div class="bar"></div><div class="l1"></div><div class="l2 D"></div></div>
+<div id="lab" data-z="1"><i></i><span></span></div>
+<img id="wm" data-z="1" src="logo_white.png">
+<div id="snow" data-z="1" class="abs" style="inset:0;pointer-events:none"></div>
+<div id="flash" data-z="1"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), p=(t,a,b)=>cl((t-a)/(b-a));
+const eio=v=>v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2, eo=v=>1-Math.pow(1-v,3), eo5=v=>1-Math.pow(1-v,5);
+const lerp=(a,b,v)=>a+(b-a)*v;
+const S=EDL.segs, END=EDL.END, XF=0.35;
+// build items with absolute times
+const IT=[];
+S.forEach((s,si)=>{const n=s.items.length,d=(s.t1-s.t0)/n;s.items.forEach((it,i)=>{const a=s.t0+i*d,b=s.t0+(i+1)*d;
+  const L=document.createElement('div');L.className='lay';
+  const src=it.k==='seq'?`${it.src}/f${String((it.off||0)+1).padStart(4,'0')}.jpg`:it.src;
+  if(it.land){L.innerHTML=`<img class="bgI" src="${src}" style="inset:-40px;width:620px;height:1040px;object-fit:cover;filter:blur(22px) brightness(.55)"><img class="fgI" src="${src}" style="left:0;top:0;width:540px;height:960px;object-fit:contain">`;}
+  else L.innerHTML=`<img class="fgI" src="${src}" style="left:0;top:0;width:540px;height:960px;object-fit:cover">`;
+  $('layers').appendChild(L);IT.push({a,b,it,L,si,i,kb:[(si*7+i*3)%4]});});});
+for(let i=0;i<40;i++){const e=document.createElement('div');e.className='snow';const s=2+((i*37)%30)/10;e.style.width=e.style.height=s+'px';e.style.opacity=.35+((i*13)%10)/25;e.dataset.x=(i*97)%540;e.dataset.sp=20+((i*31)%40);e.dataset.ph=(i*.37)%1;$('snow').appendChild(e);}
+function render(t){
+  let z=1;
+  IT.forEach((o,k)=>{const vis=t>=o.a-XF&&t<o.b;o.L.style.display=vis?'block':'none';o.L.style.zIndex=k;if(!vis)return;
+    const fi=o.a<0.01?1:eo(p(t,o.a-XF,o.a));o.L.style.opacity=fi;
+    const q=p(t,o.a-XF,o.b);const kb=o.kb[0];const s0=[1.0,1.12,1.06,1.14][kb],s1=[1.12,1.0,1.16,1.04][kb];const dx=[0,10,-10,6][kb],dy=[-8,6,10,-12][kb];
+    const sc=o.it.k==='seq'?lerp(1.0,1.05,q):lerp(s0,s1,q);
+    if(o.it.k==='seq'){const n=Math.min(o.it.n,Math.max(1,(o.it.off||0)+Math.floor((t-o.a)*30)+1));const src=`${o.it.src}/f${String(n).padStart(4,'0')}.jpg`;o.L.querySelectorAll('img').forEach(im=>{if(!im.src.endsWith(src))im.src=src;});}
+    const fg=o.L.querySelector('.fgI');fg.style.transform=`scale(${sc}) translate(${dx*q}px,${dy*q}px)`;});
+  // current segment
+  const seg=S.find(s=>t>=s.t0&&t<s.t1)||S[S.length-1];
+  // intro
+  const iv=seg.kind==='intro';$('intro').style.display=iv?'block':'none';
+  if(iv){const q=eo5(p(t,0.3,1.2)),o=p(t,seg.t1-0.4,seg.t1);$('intro').style.opacity=q*(1-o);$('intro').style.transform=`scale(${lerp(1.15,1,q)})`;$('intro').style.filter=`blur(${(1-q)*8}px)`;}
+  // texts
+  let txShown=false;
+  if(seg.tx){for(const [l1,l2,tt] of seg.tx){if(t>=tt&&t<Math.min(seg.t1,tt+4.2)){txShown=true;const q=eo5(p(t,tt,tt+0.5)),o=p(t,Math.min(seg.t1,tt+4.2)-0.35,Math.min(seg.t1,tt+4.2));
+    $('tx').style.display='block';$('tx').querySelector('.l1').textContent=l1;$('tx').querySelector('.l2').textContent=l2;$('tx').style.opacity=q*(1-o);$('tx').style.transform=`translateY(${(1-q)*30}px)`;
+    $('tx').querySelector('.bar').style.width=(q*60)+'px';}}}
+  if(!txShown)$('tx').style.display='none';
+  // clip label
+  const lv=seg.kind==='clip'&&seg.lab;$('lab').style.display=lv?'flex':'none';
+  if(lv){$('lab').querySelector('span').textContent=seg.lab;const q=eo5(p(t,seg.t0+0.3,seg.t0+0.8)),o=p(t,seg.t1-0.4,seg.t1);$('lab').style.opacity=q*(1-o);$('lab').style.transform=`translateX(${(1-q)*-40}px)`;}
+  // sponsors
+  const sv=seg.kind==='spons';$('sp').style.display=sv?'block':'none';
+  if(sv){const q=eo5(p(t,seg.t0+0.2,seg.t0+1.0)),o=p(t,seg.t1-0.4,seg.t1);$('sp').style.opacity=1-o;$('spImg').style.transform=`translateY(${(1-q)*300}px) scale(${lerp(0.9,1,q)+0.03*p(t,seg.t0,seg.t1)})`;
+    IT.filter(x=>x.si===S.indexOf(seg)).forEach(x=>{x.L.querySelector('.fgI').style.filter='blur(6px) brightness(.45)';});}
+  else IT.forEach(x=>{if(x.L.style.display==='block')x.L.querySelector('.fgI').style.filter='none';});
+  // end
+  const ev=seg.kind==='end';$('end').style.display=ev?'block':'none';
+  if(ev){IT.filter(x=>x.si===S.indexOf(seg)).forEach(x=>{x.L.querySelector('.fgI').style.filter=`brightness(${1-0.45*p(t,seg.mega-0.3,seg.mega+0.5)})`;});
+    const c=eo5(p(t,seg.mega-0.2,seg.mega+0.5));$('endCard').style.opacity=c;$('endCard').style.transform=`scale(${lerp(0.8,1,c)})`;
+    const sl=p(t,seg.mega+1.5,seg.mega+2.2);$('endSlogan').style.opacity=sl;$('endSlogan').style.transform=`translateY(${(1-eo(sl))*20}px)`;
+    const f=eo5(p(t,seg.feliz-0.15,seg.feliz+0.4));$('endFeliz').style.opacity=f;$('endFeliz').style.transform=`scale(${lerp(1.4,1,f)})`;$('endTag').style.opacity=p(t,seg.feliz+0.4,seg.feliz+0.9);}
+  // watermark
+  $('wm').style.opacity=(seg.kind==='b'||seg.kind==='clip')?0.9:0;
+  // snow
+  $('snow').querySelectorAll('.snow').forEach(e=>{const y=((t*(+e.dataset.sp)+(+e.dataset.ph)*1000)%1000)-20;e.style.left=(+e.dataset.x+Math.sin(t*0.8+(+e.dataset.ph)*9)*16)+'px';e.style.top=y+'px';});
+  // flash before clips
+  let fl=0;for(const s of S){if(s.kind==='clip'||s.kind==='end'||s.kind==='spons'){const ft=s.t0;if(t>ft-0.1&&t<ft+0.3)fl=Math.max(fl,t<ft?p(t,ft-0.1,ft)*0.5:(1-eo(p(t,ft,ft+0.3)))*0.5);}}
+  $('flash').style.opacity=fl;
+  $('root').style.opacity=Math.min(p(t,0,0.5),1-p(t,END-0.8,END));
+}
+window.render=render;
+</script></body></html>
