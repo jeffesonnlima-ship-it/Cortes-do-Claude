@@ -1,5 +1,5 @@
 import numpy as np, wave, json, sys, re
-d=sys.argv[1]; SR=44100; D=112.0; N=int(SR*D)
+d=sys.argv[1]; SR=44100; D=116.0; N=int(SR*D)
 TL=json.load(open(d+'/timeline.json'))
 def W(i,k):
     l=TL[i]
@@ -121,7 +121,7 @@ put(M,padc([nt(m) for m in [55,62,67,71,74]],3.0,0.05,2.5,0.3),END-3.0,0.5); put
 # narration pieces
 w=wave.open(d+'/vo.wav'); va=np.frombuffer(w.readframes(w.getnframes()),dtype='<i2').astype(float)/32768
 for n in E['nar']:
-    seg=va[int(n['a']*SR):int(n['b']*SR)].copy(); f=int(0.02*SR); seg[:f]*=np.linspace(0,1,f); seg[-f:]*=np.linspace(1,0,f)
+    seg=va[int(n['a']*SR):int(n['b']*SR)].copy(); f=int(0.03*SR); seg[:f]*=np.linspace(0,1,f); seg[-f:]*=np.linspace(1,0,f)
     s=int(n['t']*SR); V[s:s+len(seg)]+=seg[:N-s]
 # clip audio
 C=np.zeros(N)
