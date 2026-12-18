@@ -26,3 +26,8 @@ Arquivos: registros-v2-natal-solidario-musica.mp4 e registros-v2-natal-solidario
 - Foto da menina "Dancing Queen" com o rapaz de cabelo azul (uniforme Mega Fibra): entrou **no lugar da 0150**, porque é a mesma menina.
 - Foto da bebê de vestido azul florido com pirulito: entrou **no lugar da 0088**, porque é a mesma bebê.
 - Trecho do vídeo 212435.mp4 (5,0–6,9s): criançada dançando e o pula-pula. O resto do vídeo ficou de fora: tem pessoa de jaqueta verde e preta (2,2–3,5s, 7,5–9,6s e na borda logo depois de 6,9s), além de pessoas que já aparecem (voluntárias, rapaz da escada, senhor do microfone, algodão-doce).
+
+**Música e encerramento (versão atual, 69s):**
+- Música trocada para "Praise" (Elevation Worship, feat. Brandon Lake, Chris Brown e Chandler Moore), enviada pelo usuário e com direitos autorais. Usado o começo da música (0–69s), com fade no final.
+- As trocas de cena foram ressincronizadas ao compasso da nova música (127 BPM, uma cena a cada 1,89s). As fotos, os trechos de vídeo e a ordem continuam os mesmos.
+- Encerramento (58–69s): logo da Mega Fibra, "Obrigado a todos que fizeram parte do Natal Solidário 2026", selo "Nossos patrocinadores" com as 28 logos entrando uma a uma, e "Feliz Natal!".

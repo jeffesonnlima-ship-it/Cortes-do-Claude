@@ -20,6 +20,8 @@ html,body{width:540px;height:960px;overflow:hidden;background:#000;font-family:'
 #flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:10;pointer-events:none}
 .snow{position:absolute;border-radius:50%;background:#fff}
 #vign{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.45) 100%);z-index:6;pointer-events:none}
+.otile{position:absolute;width:96px;height:68px;border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 0 0 1.5px rgba(191,224,255,.7),0 8px 18px rgba(0,0,0,.4);opacity:0}
+.otile img{position:absolute;left:5px;top:5px;width:86px;height:58px;object-fit:contain}
 </style></head>
 <body><div id="root">
 <div id="bgIntro"></div>
@@ -37,9 +39,11 @@ html,body{width:540px;height:960px;overflow:hidden;background:#000;font-family:'
 </div>
 <!-- outro -->
 <div id="outro" class="abs" style="left:0;right:0;top:0;height:960px;z-index:9;display:none">
-  <div id="oCard" class="abs" style="left:45px;top:300px;width:450px;height:150px;border-radius:30px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 30px 70px rgba(0,0,0,.45)"><img src="logo_orig.png" style="width:390px"></div>
-  <div id="oT1" class="abs" style="left:30px;right:30px;top:485px;text-align:center;font-size:20px;font-weight:600;line-height:1.45;color:#E6F2FF">Obrigado a todos que fizeram parte<br>do <b style="color:#fff">Natal Solidário 2026</b></div>
-  <div id="oT2" class="abs D" style="left:0;right:0;top:590px;text-align:center;font-size:66px">Feliz Natal!</div>
+  <div id="oCard" class="abs" style="left:100px;top:58px;width:340px;height:104px;border-radius:24px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 24px 60px rgba(0,0,0,.45)"><img src="logo_orig.png" style="width:290px"></div>
+  <div id="oT1" class="abs" style="left:30px;right:30px;top:186px;text-align:center;font-size:18px;font-weight:600;line-height:1.4;color:#E6F2FF">Obrigado a todos que fizeram parte<br>do <b style="color:#fff">Natal Solidário 2026</b></div>
+  <div id="oLab" class="abs" style="left:0;right:0;top:262px;text-align:center"><span style="display:inline-block;padding:5px 16px;border-radius:999px;background:#E8202B;font-weight:900;font-size:13px;letter-spacing:3px">NOSSOS PATROCINADORES</span></div>
+  <div id="oGrid" class="abs" style="inset:0"></div>
+  <div id="oT2" class="abs D" style="left:0;right:0;top:812px;text-align:center;font-size:58px">Feliz Natal!</div>
 </div>
 <div id="cap"><div class="c1"><div class="D" id="capA" style="font-size:34px"></div><div id="capB" style="font-size:14px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#BFE0FF;margin-top:4px"></div></div></div>
 <img id="wm" src="logo_white.png">
@@ -58,6 +62,8 @@ I.forEach((it,k)=>{const L=document.createElement('div');L.className='lay';L.sty
   $('layers').appendChild(L);it.L=L;});
 [[270,380,180],[270,380,280],[270,380,400]].forEach(([x,y,r],i)=>{const e=document.createElement('div');e.className='ring';e.style.cssText+=`left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px`;e.dataset.i=i;$('rings').appendChild(e);});
 for(let i=0;i<50;i++){const e=document.createElement('div');e.className='snow';const s=2+((i*37)%30)/10;e.style.width=e.style.height=s+'px';e.style.opacity=.3+((i*13)%10)/25;e.dataset.x=(i*97)%540;e.dataset.sp=22+((i*31)%40);e.dataset.ph=(i*.37)%1;$('snow').appendChild(e);}
+for(let i=0;i<28;i++){const d=document.createElement('div');d.className='otile';const c=i%5,r=Math.floor(i/5);const inRow=Math.min(5,28-r*5);const GX=(540-(5*96+4*9))/2;
+  d.style.left=(GX+(5-inRow)*(105)/2+c*105)+'px';d.style.top=(306+r*80)+'px';d.innerHTML=`<img src="logos/l${String(i+1).padStart(2,'0')}.jpg">`;$('oGrid').appendChild(d);}
 function render(t){
   const P0=TL.P0,OUT=TL.OUT,END=TL.END,bar=TL.bar;
   // intro
@@ -95,8 +101,10 @@ function render(t){
   const ov=t>OUT-0.3;$('outro').style.display=ov?'block':'none';
   if(ov){const bgq=p(t,OUT-0.3,OUT+0.3);$('bgIntro').style.opacity=bgq;$('layers').style.opacity=1-bgq;
     const c=eo5(p(t,OUT+0.1,OUT+0.8));$('oCard').style.opacity=c;$('oCard').style.transform=`scale(${lerp(0.8,1,c)})`;
-    const a=eo5(p(t,OUT+bar*0.6,OUT+bar*0.6+0.6));$('oT1').style.opacity=a;$('oT1').style.transform=`translateY(${(1-a)*20}px)`;
-    const f=eo5(p(t,OUT+bar*1.2,OUT+bar*1.2+0.5));$('oT2').style.opacity=f;$('oT2').style.transform=`scale(${lerp(1.4,1,f)})`;}
+    const a=eo5(p(t,OUT+bar*0.5,OUT+bar*0.5+0.6));$('oT1').style.opacity=a;$('oT1').style.transform=`translateY(${(1-a)*20}px)`;
+    const lb=eo5(p(t,OUT+bar*1.0,OUT+bar*1.0+0.5));$('oLab').style.opacity=lb;$('oLab').style.transform=`scale(${lerp(0.7,1,lb)})`;
+    $('oGrid').querySelectorAll('.otile').forEach((d,i)=>{const t0=OUT+bar*1.25+i*0.09;const q=p(t,t0,t0+0.45);const e=eo5(q);const bo=q<1?Math.sin(q*Math.PI)*0.08:0;d.style.opacity=e;d.style.transform=`translateY(${(1-e)*26}px) scale(${lerp(0.6,1,e)+bo})`;});
+    const f=eo5(p(t,OUT+bar*3.2,OUT+bar*3.2+0.5));$('oT2').style.opacity=f;$('oT2').style.transform=`scale(${lerp(1.4,1,f)})`;}
   else{$('bgIntro').style.opacity=1;$('layers').style.opacity=1;}
   // flash on 'flash' transitions and at P0
   let fl2=0;for(const it of I){if(it.tr==='flash'&&t>it.t0-0.08&&t<it.t0+0.3)fl2=Math.max(fl2,t<it.t0?p(t,it.t0-0.08,it.t0)*0.8:(1-eo(p(t,it.t0,it.t0+0.3)))*0.8);}
