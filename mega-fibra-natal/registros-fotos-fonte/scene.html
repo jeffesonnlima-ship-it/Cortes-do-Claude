@@ -1,0 +1,108 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<script src="tl.js"></script>
+<style>
+:root{--navy:#002C45;--blue:#0A4C78;--red:#E8202B}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#000;font-family:'Inter',sans-serif;color:#fff}
+#root{position:absolute;inset:0;overflow:hidden;background:#001A2C}
+.abs{position:absolute}
+.D{font-family:'Inter Display','Inter';font-weight:800;letter-spacing:-1px;line-height:1}
+.lay{position:absolute;inset:0;overflow:hidden;display:none}
+.lay img{position:absolute}
+#bgIntro{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#0E5A8C 0%,#0A4C78 30%,#002C45 65%,#00131F 100%)}
+.ring{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.18)}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,20,35,.35) 0%,rgba(0,20,35,0) 20%,rgba(0,20,35,0) 65%,rgba(0,20,35,.65) 100%);pointer-events:none;z-index:5}
+#wm{position:absolute;right:20px;top:22px;width:120px;z-index:8;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+#cap{position:absolute;left:0;right:0;bottom:120px;text-align:center;z-index:9;display:none}
+#cap .c1{display:inline-block;padding:10px 26px 12px;border-radius:999px;background:rgba(0,44,69,.88);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#band{position:absolute;inset:-300px;z-index:7;display:none;background:linear-gradient(90deg,#0A4C78,#002C45);}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:10;pointer-events:none}
+.snow{position:absolute;border-radius:50%;background:#fff}
+#vign{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.45) 100%);z-index:6;pointer-events:none}
+</style></head>
+<body><div id="root">
+<div id="bgIntro"></div>
+<div id="rings"></div>
+<div id="layers" class="abs" style="inset:0;z-index:2"></div>
+<div class="shade"></div><div id="vign"></div>
+<!-- intro -->
+<div id="intro" class="abs" style="left:0;right:0;top:0;height:960px;z-index:9">
+  <div id="iLab" class="abs" style="left:0;right:0;top:250px;text-align:center;font-size:14px;font-weight:700;letter-spacing:7px;color:#BFE0FF">REGISTROS</div>
+  <div id="iT1" class="abs D" style="left:0;right:0;top:285px;text-align:center;font-size:86px">Natal</div>
+  <div id="iT2" class="abs D" style="left:0;right:0;top:370px;text-align:center;font-size:62px">Solidário</div>
+  <img id="iLogo" src="logo_white.png" class="abs" style="left:110px;top:470px;width:320px">
+  <div id="iYear" class="abs" style="left:0;right:0;top:570px;text-align:center"><span style="display:inline-block;padding:6px 20px;border-radius:999px;background:#E8202B;font-weight:900;font-size:22px;letter-spacing:4px">2026</span></div>
+  <div id="iMsg" class="abs" style="left:40px;right:40px;top:660px;text-align:center;font-size:20px;font-weight:600;line-height:1.45;color:#E6F2FF">Juntos, fizemos o Natal de<br><b style="color:#fff">muitas famílias mais feliz</b></div>
+</div>
+<!-- outro -->
+<div id="outro" class="abs" style="left:0;right:0;top:0;height:960px;z-index:9;display:none">
+  <div id="oCard" class="abs" style="left:45px;top:300px;width:450px;height:150px;border-radius:30px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 30px 70px rgba(0,0,0,.45)"><img src="logo_orig.png" style="width:390px"></div>
+  <div id="oT1" class="abs" style="left:30px;right:30px;top:485px;text-align:center;font-size:20px;font-weight:600;line-height:1.45;color:#E6F2FF">Obrigado a todos que fizeram parte<br>do <b style="color:#fff">Natal Solidário 2026</b></div>
+  <div id="oT2" class="abs D" style="left:0;right:0;top:590px;text-align:center;font-size:66px">Feliz Natal!</div>
+</div>
+<div id="cap"><div class="c1"><div class="D" id="capA" style="font-size:34px"></div><div id="capB" style="font-size:14px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#BFE0FF;margin-top:4px"></div></div></div>
+<img id="wm" src="logo_white.png">
+<div id="band"></div>
+<div id="snow" class="abs" style="inset:0;z-index:8;pointer-events:none"></div>
+<div id="flash"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), p=(t,a,b)=>cl((t-a)/(b-a));
+const eio=v=>v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2, eo=v=>1-Math.pow(1-v,3), eo5=v=>1-Math.pow(1-v,5), ei=v=>v*v*v;
+const lerp=(a,b,v)=>a+(b-a)*v;
+const I=TL.items, TR=0.45;
+I.forEach((it,k)=>{const L=document.createElement('div');L.className='lay';L.style.zIndex=k+1;
+  L.innerHTML=it.land?`<img src="${it.src}" style="inset:-40px;width:620px;height:1040px;object-fit:cover;filter:blur(22px) brightness(.55)"><img class="fg" src="${it.src}" style="left:0;top:0;width:540px;height:960px;object-fit:contain">`:`<img class="fg" src="${it.src}" style="left:0;top:0;width:540px;height:960px;object-fit:cover">`;
+  $('layers').appendChild(L);it.L=L;});
+[[270,380,180],[270,380,280],[270,380,400]].forEach(([x,y,r],i)=>{const e=document.createElement('div');e.className='ring';e.style.cssText+=`left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px`;e.dataset.i=i;$('rings').appendChild(e);});
+for(let i=0;i<50;i++){const e=document.createElement('div');e.className='snow';const s=2+((i*37)%30)/10;e.style.width=e.style.height=s+'px';e.style.opacity=.3+((i*13)%10)/25;e.dataset.x=(i*97)%540;e.dataset.sp=22+((i*31)%40);e.dataset.ph=(i*.37)%1;$('snow').appendChild(e);}
+function render(t){
+  const P0=TL.P0,OUT=TL.OUT,END=TL.END,bar=TL.bar;
+  // intro
+  const iv=t<P0+0.3;$('intro').style.display=iv?'block':'none';$('bgIntro').style.display=(t<P0+0.5||t>OUT-0.2)?'block':'none';
+  $('rings').style.display=$('bgIntro').style.display;$('rings').querySelectorAll('.ring').forEach(r=>{const i=+r.dataset.i;const q=((t*0.25+i/3)%1);r.style.transform=`scale(${0.6+q*0.9})`;r.style.opacity=(1-q)*0.8;});
+  if(iv){const io=p(t,P0-0.35,P0+0.1);
+    const s=(id,t0,dy=30,blur=true)=>{const q=eo5(p(t,t0,t0+0.6));const e=$(id);e.style.opacity=q*(1-io);e.style.transform=`translateY(${(1-q)*dy}px) scale(${1+io*0.15})`;if(blur)e.style.filter=`blur(${(1-q)*8+io*8}px)`;};
+    const d=TL.down;s('iLab',0.3,20);s('iT1',d-0.05,50);s('iT2',d+0.35,50);s('iLogo',d+TL.bar*0.5,30);s('iYear',d+TL.bar*0.8,20);s('iMsg',d+TL.bar+0.3,20);}
+  // photos
+  I.forEach((it,k)=>{const vis=t>=it.t0-0.02&&t<it.t1+TR;it.L.style.display=vis?'block':'none';if(!vis)return;
+    const q=p(t,it.t0,it.t0+TR),e=eio(q);const L=it.L;const fg=L.querySelector('.fg');
+    let tr='',op=1,clip='none',fl='none';
+    switch(it.tr){
+      case 'fadezoom':op=e;tr=`scale(${lerp(1.15,1,e)})`;break;
+      case 'slideL':tr=`translateX(${(1-e)*540}px)`;break;
+      case 'slideR':tr=`translateX(${(1-e)*-540}px)`;break;
+      case 'slideU':tr=`translateY(${(1-e)*960}px)`;break;
+      case 'circle':clip=`circle(${e*120}% at 50% 50%)`;break;
+      case 'wipe':clip=`polygon(0 0, ${e*160}% 0, ${e*160-60}% 100%, 0 100%)`;break;
+      case 'zoomblur':op=e;tr=`scale(${lerp(1.6,1,eo5(q))})`;fl=`blur(${(1-q)*14}px)`;break;
+      case 'flash':op=1;break;}
+    L.style.opacity=op;L.style.transform=tr;L.style.clipPath=clip;L.style.filter=fl;
+    const kq=p(t,it.t0,it.t1+TR);const kb=it.kb;const s0=[1.0,1.12,1.06,1.14][kb],s1=[1.12,1.0,1.16,1.04][kb];const dx=[0,12,-12,6][kb],dy=[-10,8,10,-12][kb];
+    fg.style.transform=`scale(${lerp(s0,s1,kq)}) translate(${dx*kq}px,${dy*kq}px)`;});
+  // band for wipe transitions
+  const wi=I.find(it=>it.tr==='wipe'&&t>=it.t0&&t<it.t0+TR);$('band').style.display=wi?'block':'none';
+  if(wi){const e=eio(p(t,wi.t0,wi.t0+TR));const x=lerp(-200,1100,e);$('band').style.clipPath=`polygon(${x}px 0, ${x+120}px 0, ${x-60}px 1560px, ${x-180}px 1560px)`;}
+  // captions
+  let cv=false;for(const [a,b,A,B] of TL.caps){if(t>=a&&t<b){cv=true;const q=eo5(p(t,a,a+0.5)),o=p(t,b-0.4,b);$('cap').style.display='block';$('capA').textContent=A;$('capB').textContent=B;$('cap').style.opacity=q*(1-o);$('cap').style.transform=`translateY(${(1-q)*30}px)`;}}
+  if(!cv)$('cap').style.display='none';
+  // watermark
+  $('wm').style.opacity=(t>P0+0.3&&t<OUT-0.2)?0.9:0;
+  // outro
+  const ov=t>OUT-0.3;$('outro').style.display=ov?'block':'none';
+  if(ov){const bgq=p(t,OUT-0.3,OUT+0.3);$('bgIntro').style.opacity=bgq;$('layers').style.opacity=1-bgq;
+    const c=eo5(p(t,OUT+0.1,OUT+0.8));$('oCard').style.opacity=c;$('oCard').style.transform=`scale(${lerp(0.8,1,c)})`;
+    const a=eo5(p(t,OUT+bar*0.6,OUT+bar*0.6+0.6));$('oT1').style.opacity=a;$('oT1').style.transform=`translateY(${(1-a)*20}px)`;
+    const f=eo5(p(t,OUT+bar*1.2,OUT+bar*1.2+0.5));$('oT2').style.opacity=f;$('oT2').style.transform=`scale(${lerp(1.4,1,f)})`;}
+  else{$('bgIntro').style.opacity=1;$('layers').style.opacity=1;}
+  // flash on 'flash' transitions and at P0
+  let fl2=0;for(const it of I){if(it.tr==='flash'&&t>it.t0-0.08&&t<it.t0+0.3)fl2=Math.max(fl2,t<it.t0?p(t,it.t0-0.08,it.t0)*0.8:(1-eo(p(t,it.t0,it.t0+0.3)))*0.8);}
+  if(t>P0-0.1&&t<P0+0.35)fl2=Math.max(fl2,t<P0?p(t,P0-0.1,P0)*0.7:(1-eo(p(t,P0,P0+0.35)))*0.7);
+  $('flash').style.opacity=fl2;
+  $('snow').querySelectorAll('.snow').forEach(e=>{const y=((t*(+e.dataset.sp)+(+e.dataset.ph)*1000)%1000)-20;e.style.left=(+e.dataset.x+Math.sin(t*0.8+(+e.dataset.ph)*9)*16)+'px';e.style.top=y+'px';});
+  $('root').style.opacity=Math.min(p(t,0,0.6),1-p(t,END-0.9,END));
+}
+window.render=render;
+</script></body></html>
