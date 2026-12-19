@@ -1,0 +1,314 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#000;font-family:'Inter',sans-serif}
+#root{position:absolute;inset:0;overflow:hidden;background:#F3F4F7}
+.abs{position:absolute}
+.D{font-family:'Inter Display','Inter';font-weight:800;letter-spacing:-1.2px;line-height:1}
+.bg{position:absolute;inset:0}
+#bgL{background:radial-gradient(ellipse at 50% 45%,#FAFBFD 0%,#F1F2F6 55%,#E2E4EA 100%)}
+#bgD{background:radial-gradient(ellipse at 50% 40%,#16204A 0%,#0B1030 45%,#05071A 100%);display:none}
+#bgG{background:linear-gradient(160deg,#2A5BFF 0%,#3B3FE0 45%,#6B3BF5 80%,#8A4DFF 100%);display:none}
+.streak{position:absolute;top:-100px;width:60px;height:1160px;filter:blur(18px);opacity:.35}
+.sc{position:absolute;inset:0;display:none;perspective:900px}
+.cam{position:absolute;inset:0;transform-style:preserve-3d}
+.c{position:absolute;left:0;right:0;text-align:center}
+.blue{color:#2A5BFF}.vio{color:#7B4DFF}
+.glass{background:rgba(255,255,255,.82);border-radius:18px;box-shadow:0 18px 40px rgba(20,30,80,.14),0 0 0 1px rgba(255,255,255,.9) inset}
+.dglass{background:linear-gradient(160deg,rgba(40,52,110,.9),rgba(16,22,56,.92));border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 0 1px rgba(120,150,255,.25) inset;color:#fff}
+.pill{display:inline-block;border-radius:999px;padding:10px 22px;font-weight:800}
+.card{position:absolute;width:300px;height:190px;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#0D1B4C 0%,#2238C9 52%,#7B4DFF 100%);box-shadow:0 30px 60px rgba(20,25,90,.45);color:#fff}
+.card .sheen{position:absolute;inset:-50%;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%)}
+.card .wm{position:absolute;left:20px;top:18px;font-family:'Inter Display';font-weight:800;font-size:24px;letter-spacing:-.8px}
+.card .chip{position:absolute;left:22px;top:70px;width:44px;height:34px;border-radius:7px;background:linear-gradient(135deg,#F7DE9A,#C99A3E);box-shadow:inset 0 0 0 1px rgba(120,80,20,.35)}
+.card .chip:before{content:'';position:absolute;left:14px;top:0;bottom:0;width:16px;border-left:1px solid rgba(120,80,20,.4);border-right:1px solid rgba(120,80,20,.4)}
+.card .chip:after{content:'';position:absolute;left:0;right:0;top:16px;border-top:1px solid rgba(120,80,20,.4)}
+.card .num{position:absolute;left:22px;top:122px;font-size:17px;font-weight:600;letter-spacing:2.5px}
+.card .nm{position:absolute;left:22px;bottom:16px;font-size:11px;font-weight:700;letter-spacing:2px;opacity:.85}
+.card .tp{position:absolute;right:20px;bottom:15px;font-size:11px;font-weight:800;letter-spacing:2px;opacity:.9}
+.card svg.nfc{position:absolute;right:22px;top:20px}
+.star{display:inline-block;width:.42em;height:.42em;background:#33D6FF;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);vertical-align:.55em;margin-left:2px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:50;pointer-events:none}
+#tap{position:absolute;width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.35);box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:40;display:none;margin:-22px 0 0 -22px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;width:330px}
+.ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff}
+.bar{height:8px;border-radius:5px;background:#E3E6F0;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#2A5BFF,#7B4DFF);border-radius:5px}
+.bub{position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 8px 20px rgba(30,40,110,.15),inset 0 0 0 1px #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:#2A5BFF}
+.orb{position:absolute;border-radius:50%;border:1.5px solid rgba(42,91,255,.18)}
+.tok{position:absolute;width:120px;height:120px;border-radius:34px;background:linear-gradient(145deg,#4F7BFF,#2A3FD9 60%,#5B2FD6);box-shadow:0 26px 40px rgba(42,63,217,.45),inset 0 4px 10px rgba(255,255,255,.45),inset 0 -8px 14px rgba(0,0,40,.35);display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Inter Display';font-weight:900;font-size:58px}
+.sphere{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9FB6FF,#2A5BFF 45%,#1A1F8F 100%)}
+.fcard{position:absolute;left:120px;width:300px;height:150px;border-radius:22px;padding:22px 24px;color:#fff;backface-visibility:hidden}
+</style></head>
+<body><div id="root">
+<div id="bgL" class="bg"></div>
+<div id="bgD" class="bg"><div class="streak" style="left:70px;background:#2A5BFF"></div><div class="streak" style="left:390px;background:#7B4DFF"></div><div class="streak" style="left:250px;background:#33D6FF;opacity:.15"></div></div>
+<div id="bgG" class="bg"></div>
+<div id="wipe" class="abs" style="left:0;right:0;bottom:0;height:0;background:linear-gradient(160deg,#2A5BFF 0%,#3B3FE0 45%,#6B3BF5 100%);z-index:3"></div>
+
+<!-- S1 -->
+<div id="s1" class="sc"><div class="cam">
+  <div id="s1a" class="c D" style="top:395px;font-size:52px;color:#121826">seu dinheiro,</div>
+  <div id="s1b" class="c D" style="top:455px;font-size:52px;color:#121826">do seu <span class="blue">jeito</span></div>
+  <svg id="s1u" class="abs" style="left:272px;top:510px" width="150" height="24" viewBox="0 0 150 24"><path id="s1p" d="M4 14 C40 4 80 6 146 10 M30 20 C60 14 100 14 128 16" fill="none" stroke="#2A5BFF" stroke-width="4" stroke-linecap="round" stroke-dasharray="320" stroke-dashoffset="320"/></svg>
+</div></div>
+<!-- S2 -->
+<div id="s2" class="sc"><div class="cam">
+  <div id="s2i" class="abs" style="left:190px;top:330px;width:160px;height:160px;border-radius:50%;background:#fff;box-shadow:0 24px 50px rgba(30,40,110,.18);display:flex;align-items:center;justify-content:center">
+    <svg width="90" height="90" viewBox="0 0 90 90"><defs><linearGradient id="gck" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B86FF"/><stop offset="1" stop-color="#5B2FD6"/></linearGradient></defs><path d="M14 48 L36 68 L78 22" fill="none" stroke="url(#gck)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <svg id="s2r" class="abs" style="left:170px;top:310px" width="200" height="200"><circle cx="100" cy="100" r="96" fill="none" stroke="#2A5BFF" stroke-width="2.5" stroke-dasharray="604" stroke-dashoffset="604" transform="rotate(-90 100 100)" id="s2c"/></svg>
+  <svg id="s2t" class="abs" style="left:120px;top:250px" width="300" height="300"><defs><path id="arc" d="M45 150 A105 105 0 0 1 255 150"/></defs><text font-family="Inter Display" font-weight="800" font-size="25" fill="#121826" letter-spacing="1"><textPath href="#arc" startOffset="50%" text-anchor="middle" id="s2tp">sem anuidade</textPath></text></svg>
+</div></div>
+<!-- S3 -->
+<div id="s3" class="sc" style="z-index:4"><div class="cam">
+  <div id="s3a" class="c" style="top:250px;font-size:22px;font-weight:600;color:#DDE5FF">conheça o novo</div>
+  <div id="s3b" class="c D" style="top:282px;font-size:64px;color:#fff"></div>
+  <div id="s3card" class="card" style="left:120px;top:420px"><div class="sheen"></div><div class="wm">credicard<span class="star"></span></div>
+    <svg class="nfc" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M7 6c3 4 3 10 0 14M12 3.5c4.5 5.5 4.5 13.5 0 19M17 1.5c6 7 6 16 0 23"/></svg>
+    <div class="chip"></div><div class="num">•••• •••• •••• 2026</div><div class="nm">SEU NOME AQUI</div><div class="tp">CRÉDITO</div></div>
+</div></div>
+<!-- S4 -->
+<div id="s4" class="sc"><div class="cam">
+  <div class="orb" id="o1" style="left:150px;top:290px;width:240px;height:240px"></div>
+  <div class="orb" id="o2" style="left:95px;top:235px;width:350px;height:350px"></div>
+  <div id="s4t" class="tok" style="left:210px;top:350px">%</div>
+  <div class="bub" id="b0">$</div><div class="bub" id="b1">↗</div><div class="bub" id="b2">★</div><div class="bub" id="b3">$</div><div class="bub" id="b4">↗</div>
+  <div id="s4l" class="c D" style="top:640px;font-size:34px;color:#121826">até <span class="blue">5% de cashback</span></div>
+</div></div>
+<!-- S5 -->
+<div id="s5" class="sc"><div class="cam" id="s5cam">
+  <div id="s5h" class="abs D" style="left:105px;top:250px;font-size:26px;color:#121826">Suas compras</div>
+</div></div>
+<!-- S6 -->
+<div id="s6" class="sc"><div class="cam">
+  <div id="s6p" class="glass abs" style="left:100px;top:330px;width:340px;height:230px;padding:26px">
+    <div style="font-size:14px;font-weight:600;color:#6B7280">Limite disponível</div>
+    <div id="s6n" class="D" style="font-size:44px;color:#121826;margin-top:10px">R$ 0</div>
+    <div class="bar" style="margin-top:22px"><i id="s6b" style="width:0"></i></div>
+    <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:12px;font-weight:600;color:#9CA3AF"><span>usado R$ 0</span><span>total R$ 12.500</span></div>
+    <div style="margin-top:18px;font-size:13px;font-weight:700;color:#2A5BFF">● limite liberado na hora</div>
+  </div>
+  <div class="sphere" id="sp1" style="width:150px;height:150px;left:-40px;top:120px;filter:blur(6px)"></div>
+  <div class="sphere" id="sp2" style="width:190px;height:190px;left:400px;top:640px;filter:blur(9px)"></div>
+  <div class="sphere" id="sp3" style="width:70px;height:70px;left:430px;top:220px;filter:blur(2px)"></div>
+</div></div>
+<!-- S7 -->
+<div id="s7" class="sc"><div class="cam" id="s7cam">
+  <div id="s7h" class="c D" style="top:250px;font-size:30px;color:#121826">aprovação <span class="blue">na hora</span></div>
+  <div id="s7l" class="abs" style="left:118px;top:362px;width:3px;height:0;background:#2A5BFF;border-radius:2px"></div>
+</div></div>
+<!-- S8 -->
+<div id="s8" class="sc"><div class="cam">
+  <div id="s8a" class="abs" style="left:150px;top:400px"><span class="pill" style="font-size:30px;background:#fff;color:#0B1030">aproxime</span></div>
+  <div id="s8b" class="abs" style="left:180px;top:470px"><span class="pill" style="font-size:30px;background:rgba(255,255,255,.18);color:#fff">e pague</span></div>
+  <svg id="s8r" class="abs" style="left:96px;top:420px" width="44" height="44" viewBox="0 0 44 44"><path d="M6 38 L36 8 M14 8 H36 V30" fill="none" stroke="#33D6FF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div></div>
+<!-- S9 -->
+<div id="s9" class="sc"><div class="cam">
+  <div id="s9pos" class="abs dglass" style="left:170px;top:470px;width:200px;height:300px;border-radius:28px">
+    <div style="margin:22px;height:110px;border-radius:14px;background:#0A0F2C;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px"><div style="font-size:12px;color:#9FB0E0;font-weight:600">TOTAL</div><div class="D" style="font-size:30px">R$ 89,90</div></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 22px"></div></div>
+  <div id="s9w" class="abs" style="left:270px;top:430px"></div>
+  <div id="s9card" class="card" style="left:120px;top:200px"><div class="sheen"></div><div class="wm">credicard<span class="star"></span></div><svg class="nfc" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M7 6c3 4 3 10 0 14M12 3.5c4.5 5.5 4.5 13.5 0 19M17 1.5c6 7 6 16 0 23"/></svg><div class="chip"></div><div class="num">•••• •••• •••• 2026</div><div class="nm">SEU NOME AQUI</div><div class="tp">CRÉDITO</div></div>
+  <div id="s9ok" class="abs" style="left:0;right:0;top:800px;text-align:center"><span class="pill" style="font-size:22px;background:#33D6FF;color:#06102E">✓ aprovado</span></div>
+</div></div>
+<!-- S10 -->
+<div id="s10" class="sc"><div class="cam">
+  <div id="s10h" class="c D" style="top:230px;font-size:30px;color:#fff">cartão <span style="color:#33D6FF">virtual</span></div>
+  <div id="s10s" class="abs" style="left:40px;right:40px;top:960px;height:430px;border-radius:30px;background:linear-gradient(160deg,#2A5BFF,#5B3BF0);box-shadow:0 -20px 60px rgba(0,0,0,.4);color:#fff;padding:26px">
+    <div style="width:60px;height:5px;border-radius:3px;background:rgba(255,255,255,.5);margin:0 auto 24px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.14);border-radius:16px;padding:16px 18px">
+      <div><div style="font-weight:800;font-size:18px">Gerar cartão virtual</div><div style="font-size:12px;opacity:.75;margin-top:4px">para compras online</div></div>
+      <div id="s10tg" style="width:60px;height:34px;border-radius:20px;background:rgba(255,255,255,.3);position:relative"><div id="s10k" style="position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff"></div></div></div>
+    <div id="s10n" style="margin-top:26px;text-align:center;font-size:30px;font-weight:700;letter-spacing:3px;opacity:0">•••• 8841</div>
+    <div id="s10c" style="margin-top:10px;text-align:center;font-size:13px;opacity:0">CVV dinâmico · muda a cada compra</div>
+  </div>
+</div></div>
+<!-- S11 -->
+<div id="s11" class="sc"><div class="cam">
+  <div id="s11g" class="abs" style="left:120px;top:250px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(51,214,255,.45),rgba(42,91,255,0) 65%)"></div>
+  <svg id="s11i" class="abs" style="left:190px;top:300px" width="160" height="190" viewBox="0 0 160 190"><defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6E92FF"/><stop offset="1" stop-color="#4A2BD0"/></linearGradient></defs>
+    <path id="s11sh" d="M42 86 V58 a38 38 0 0 1 76 0 V86" fill="none" stroke="#9FB6FF" stroke-width="16" stroke-linecap="round"/>
+    <rect x="16" y="80" width="128" height="100" rx="30" fill="url(#gl)"/>
+    <circle id="s11kh" cx="80" cy="122" r="12" fill="#fff"/><rect id="s11kb" x="74" y="122" width="12" height="28" rx="6" fill="#fff"/>
+    <path id="s11ck" d="M52 130 L72 148 L110 110" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
+  <div id="s11t" class="c D" style="top:560px;font-size:34px;color:#fff">compras online<br><span style="color:#33D6FF">seguras</span></div>
+</div></div>
+<!-- S12 -->
+<div id="s12" class="sc"><div class="cam" id="s12cam"></div></div>
+<!-- S13 -->
+<div id="s13" class="sc"><div class="cam">
+  <div id="s13a" class="c" style="top:330px;font-size:26px;font-weight:700;color:#E4EAFF">parcele em até</div>
+  <div id="s13n" class="c D" style="top:372px;font-size:190px;color:#fff;letter-spacing:-8px">12x</div>
+  <div id="s13b" class="c" style="top:590px"><span class="pill" style="font-size:18px;background:rgba(255,255,255,.2);color:#fff">nas suas compras favoritas</span></div>
+</div></div>
+<!-- S14 -->
+<div id="s14" class="sc"><div class="cam">
+  <div id="s14p" class="dglass abs" style="left:85px;top:370px;width:370px;height:200px;padding:26px">
+    <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:#AFC0F0"><span>Você economizou</span><span style="color:#33D6FF">cashback</span></div>
+    <div id="s14n" class="D" style="font-size:46px;margin-top:12px">R$ 0,00</div>
+    <div style="margin-top:24px;height:8px;border-radius:5px;background:rgba(255,255,255,.15);position:relative"><i id="s14b" style="position:absolute;left:0;top:0;bottom:0;width:0;border-radius:5px;background:linear-gradient(90deg,#33D6FF,#7B4DFF)"></i><b id="s14k" style="position:absolute;top:-6px;width:20px;height:20px;border-radius:50%;background:#fff;margin-left:-10px;left:0;box-shadow:0 0 14px #33D6FF"></b></div>
+  </div>
+</div></div>
+<!-- S15 -->
+<div id="s15" class="sc"><div class="cam">
+  <div id="s15t" class="c D" style="top:230px;font-size:36px;color:#121826">o cartão que<br><span class="blue">trabalha</span> por você</div>
+  <div id="s15sh" class="abs" style="left:140px;top:640px;width:260px;height:30px;border-radius:50%;background:rgba(20,30,90,.25);filter:blur(14px)"></div>
+  <div id="s15card" class="card" style="left:120px;top:400px"><div class="sheen" id="s15sn"></div><div class="wm">credicard<span class="star"></span></div><svg class="nfc" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M7 6c3 4 3 10 0 14M12 3.5c4.5 5.5 4.5 13.5 0 19M17 1.5c6 7 6 16 0 23"/></svg><div class="chip"></div><div class="num">•••• •••• •••• 2026</div><div class="nm">SEU NOME AQUI</div><div class="tp">CRÉDITO</div></div>
+</div></div>
+<!-- S16 -->
+<div id="s16" class="sc"><div class="cam">
+  <div id="s16r" class="abs" style="left:270px;top:480px;width:0;height:0;border-radius:50%;border:3px solid rgba(42,91,255,.5)"></div>
+  <div id="s16b" class="c" style="top:450px"><span class="pill" style="font-size:30px;padding:18px 40px;background:linear-gradient(135deg,#2A5BFF,#7B4DFF);color:#fff;box-shadow:0 16px 36px rgba(42,91,255,.4)">Peça o seu</span></div>
+</div></div>
+<!-- S17 -->
+<div id="s17" class="sc"><div class="cam">
+  <div id="s17w" class="c D" style="top:390px;font-size:70px;color:#0D1B4C;letter-spacing:-3px">credicard<span class="star" style="background:#2A5BFF"></span></div>
+  <div id="s17gl" class="abs" style="left:0;top:380px;width:120px;height:100px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);mix-blend-mode:screen;display:none"></div>
+  <div id="s17p" class="abs glass" style="left:170px;top:500px;height:46px;width:200px;border-radius:999px;display:flex;align-items:center;padding:0 18px;gap:10px;overflow:hidden">
+    <i style="width:10px;height:10px;border-radius:50%;background:#2A5BFF;flex:none"></i><span id="s17u" style="font-size:16px;font-weight:600;color:#121826;white-space:nowrap"></span></div>
+  <div id="s17f" class="c" style="top:900px;font-size:10px;font-weight:600;color:#9CA3AF;letter-spacing:1px">PEÇA CONCEITUAL · CARTÃO FICTÍCIO</div>
+</div></div>
+
+<div id="tap"></div>
+<div id="flash"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),p=(t,a,b)=>cl((t-a)/(b-a)),lerp=(a,b,v)=>a+(b-a)*v;
+const ex=v=>v>=1?1:1-Math.pow(2,-10*v), ei=v=>v*v*v, eio=v=>v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2;
+const back=v=>{const c=1.9;return 1+(c+1)*Math.pow(v-1,3)+c*Math.pow(v-1,2)};
+// entrada/saida padrao
+function A(el,t,t0,t1,o={}){
+  if(typeof el==='string')el=$(el);
+  const di=o.di||0.3,dout=o.do||0.22;
+  const q=ex(p(t,t0,t0+di)), r=o.noOut?0:ei(p(t,t1-dout,t1));
+  const s=lerp(o.s0??1.3,1,q)*lerp(1,o.s1??0.86,r);
+  const rx=lerp(o.rx??14,0,q), ry=lerp(o.ry??0,0,q);
+  const dx=lerp(o.dx??0,0,q)+r*(o.ox??0), dy=lerp(o.dy??0,0,q)+r*(o.oy??-60);
+  el.style.opacity=q*(1-r);
+  el.style.filter=`blur(${(1-q)*(o.b??18)+r*18}px)`;
+  el.style.transform=`translate(${dx}px,${dy}px) perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${s})`+(o.tf||'');
+  return q;
+}
+const SC=[ // id, t0, t1, bg
+ ['s1',0.00,1.35,'L'],['s2',1.35,2.75,'L'],['s3',2.55,4.62,'W'],['s4',4.62,6.15,'L'],['s5',6.15,7.75,'L'],['s6',7.75,9.35,'L'],['s7',9.35,11.0,'L'],
+ ['s8',11.12,12.75,'D'],['s9',12.75,14.35,'D'],['s10',14.35,15.95,'D'],['s11',15.95,17.45,'D'],['s12',17.45,19.30,'D'],
+ ['s13',19.33,21.0,'G'],['s14',21.0,22.70,'D'],['s15',22.73,25.0,'L'],['s16',25.0,26.35,'L'],['s17',26.35,30.0,'L']];
+window.SCN=SC;
+// ---------- build dynamic content
+// S1 nothing. S3 letters
+const W3='Credicard';$('s3b').innerHTML=[...W3].map(ch=>`<span style="display:inline-block">${ch}</span>`).join('');
+// S5 rows
+const R5=[['Mercado','#22C55E','M','R$ 230,40','+R$ 4,60'],['Farmácia','#F43F5E','F','R$ 58,90','+R$ 1,17'],['Streaming','#7B4DFF','S','R$ 39,90','+R$ 0,79'],['Combustível','#F59E0B','C','R$ 180,00','+R$ 3,60']];
+R5.forEach((r,i)=>{const d=document.createElement('div');d.className='glass row abs';d.id='r5'+i;d.style.left='105px';d.style.top=(300+i*78)+'px';
+  d.innerHTML=`<div class="ic" style="background:${r[1]}">${r[2]}</div><div style="flex:1"><div style="font-weight:700;font-size:15px;color:#121826">${r[0]}</div><div style="font-size:12px;color:#6B7280;margin-top:2px">${r[3]}</div></div><span id="c5${i}" class="pill" style="font-size:12px;padding:6px 12px;background:#E8EEFF;color:#2A5BFF">${r[4]}</span>`;$('s5cam').appendChild(d);});
+// S7 steps
+const R7=[['Compra','R$ 450,00'],['Análise','em segundos'],['Aprovado','pronto pra usar']];
+R7.forEach((r,i)=>{const d=document.createElement('div');d.className='glass row abs';d.id='r7'+i;d.style.left='140px';d.style.top=(340+i*90)+'px';d.style.width='290px';
+  d.innerHTML=`<div class="ic" style="background:linear-gradient(135deg,#4F7BFF,#5B2FD6)">${i+1}</div><div style="flex:1"><div style="font-weight:700;font-size:15px;color:#121826">${r[0]}</div><div style="font-size:12px;color:#6B7280">${r[1]}</div></div><div id="k7${i}" style="width:26px;height:26px;border-radius:50%;border:3px solid #C7D2FE;border-top-color:#2A5BFF"></div>`;
+  $('s7cam').appendChild(d);
+  const dot=document.createElement('div');dot.className='abs';dot.id='d7'+i;dot.style.cssText=`left:112px;top:${362+i*90}px;width:15px;height:15px;border-radius:50%;background:#2A5BFF;box-shadow:0 0 0 5px rgba(42,91,255,.18)`;$('s7cam').appendChild(dot);});
+// S9 keypad
+const kp=$('s9pos').children[1];for(let i=0;i<9;i++){const k=document.createElement('div');k.style.cssText='height:30px;border-radius:9px;background:rgba(255,255,255,.1)';kp.appendChild(k);}
+for(let i=0;i<3;i++){const w=document.createElement('div');w.className='abs';w.id='w9'+i;w.style.cssText='left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;border:3px solid #33D6FF';$('s9w').appendChild(w);}
+// S12 flip cards
+const R12=[['anuidade','zero','0'],['cashback','em tudo','%'],['app','completo','▦'],['Pix','no crédito','◆']];
+R12.forEach((r,i)=>{const d=document.createElement('div');d.className='fcard dglass';d.id='f12'+i;d.style.top=(250+i*120)+'px';
+  d.innerHTML=`<div style="display:flex;align-items:center;gap:16px"><div class="ic" style="width:56px;height:56px;border-radius:16px;font-size:26px;background:linear-gradient(135deg,#33D6FF,#2A5BFF)">${r[2]}</div><div><div style="font-size:15px;color:#AFC0F0;font-weight:600">${r[0]}</div><div class="D" style="font-size:32px">${r[1]}</div></div></div>`;
+  d.style.left='70px';$('s12cam').appendChild(d);});
+// S4 bubbles positions on orbits
+// ---------- render
+function sh(id,on){$(id).style.display=on?'block':'none';}
+function tapAt(t,x,y,t0,t1,tc){const v=t>=t0&&t<t1;sh('tap',v);if(!v)return;const q=ex(p(t,t0,t0+0.25)),r=p(t,t1-0.12,t1);
+  const press=t>tc&&t<tc+0.18?1-Math.sin(p(t,tc,tc+0.18)*Math.PI)*0.25:1;
+  $('tap').style.left=lerp(x+90,x,q)+'px';$('tap').style.top=lerp(y+140,y,q)+'px';$('tap').style.opacity=q*(1-r);$('tap').style.transform=`scale(${press})`;}
+function render(t){
+  // backgrounds
+  const cur=SC.find(s=>t>=s[1]&&t<s[2])||SC[SC.length-1];
+  sh('bgD',cur[3]==='D'||(t>10.75&&t<11.12));sh('bgG',cur[3]==='G');
+  $('bgD').style.opacity=t<11.12?p(t,10.75,11.05):1;
+  $('bgD').querySelectorAll('.streak').forEach((e,i)=>{e.style.transform=`translateX(${Math.sin(t*0.6+i*2)*60}px)`;});
+  let tapUsed=false;sh('tap',false);
+  SC.forEach(([id,a,b])=>{const on=t>=a-0.02&&t<b+0.02;sh(id,on);if(on){const cam=$(id).firstElementChild;cam.style.transform=`scale(${lerp(1,1.05,p(t,a,b))})`;}});
+  // S1
+  if(t<1.4){A('s1a',t,0.08,1.0,{s0:1.35});A('s1b',t,0.16,1.0,{s0:1.35});$('s1p').style.strokeDashoffset=320*(1-eio(p(t,0.3,0.75)));A('s1u',t,0.28,1.0,{s0:1,rx:0,b:0});}
+  // S2
+  if(t>1.3&&t<2.8){const q=back(p(t,1.38,1.68));const r=ei(p(t,2.45,2.72));const e=$('s2i');e.style.transform=`scale(${Math.max(0,q)*(1-r*0.4)})`;e.style.opacity=1-r;e.style.filter=`blur(${r*14}px)`;
+    $('s2c').style.strokeDashoffset=604*(1-eio(p(t,1.45,2.1)));$('s2r').style.transform=`rotate(${t*40}deg)`;$('s2r').style.opacity=1-r;
+    $('s2t').style.opacity=p(t,1.5,1.75)*(1-r);$('s2tp').setAttribute('letter-spacing',lerp(14,1,ex(p(t,1.5,2.0))));}
+  // wipe
+  const wq=t<2.3?0:t<2.75?ei(p(t,2.3,2.75)):1;$('wipe').style.height=(t<4.62?wq*960:0)+'px';
+  if(t>=4.2&&t<4.62){const z=eio(p(t,4.2,4.58));$('wipe').style.transform=`scale(${lerp(1,0.3,z)})`;$('wipe').style.borderRadius=lerp(0,40,z)+'px';$('wipe').style.filter=`blur(${z*10}px)`;$('wipe').style.transformOrigin='50% 55%';$('s3').style.transform=`scale(${lerp(1,0.3,z)})`;$('s3').style.filter=`blur(${z*10}px)`;$('s3').style.transformOrigin='50% 55%';}
+  else{$('wipe').style.transform='none';$('wipe').style.borderRadius=0;$('wipe').style.filter='none';$('s3').style.transform='none';$('s3').style.filter='none';}
+  // S3
+  if(t>2.5&&t<4.65){A('s3a',t,2.72,5,{noOut:true,s0:1.2});[...$('s3b').children].forEach((c,i)=>{const q=ex(p(t,2.8+i*0.035,3.1+i*0.035));c.style.opacity=q;c.style.transform=`translateY(${(1-q)*40}px) scale(${lerp(1.6,1,q)})`;c.style.filter=`blur(${(1-q)*8}px)`;});
+    const q=ex(p(t,3.05,3.55));const e=$('s3card');e.style.opacity=p(t,3.05,3.2);e.style.transform=`perspective(900px) rotateY(${lerp(95,-8,q)+Math.sin(p(t,3.55,4.6)*Math.PI)*6}deg) rotateX(${lerp(20,4,q)}deg) translateY(${lerp(60,0,q)}px)`;
+    e.querySelector('.sheen').style.transform=`translateX(${lerp(-60,60,p(t,3.4,4.2))}%)`;}
+  // S4
+  if(t>4.6&&t<6.2){const q=back(p(t,4.65,4.98));const r=ei(p(t,5.95,6.15));const e=$('s4t');e.style.transform=`scale(${Math.max(0,q)*(1-r*0.6)}) rotate(${(1-p(t,4.65,5.1))*-20}deg)`;e.style.opacity=1-r;e.style.filter=`blur(${r*14}px)`;
+    ['o1','o2'].forEach((o,i)=>{const z=ex(p(t,4.7+i*0.08,5.2));$(o).style.transform=`scale(${lerp(0.4,1,z)*(1-r*0.5)})`;$(o).style.opacity=z*(1-r);});
+    for(let i=0;i<5;i++){const rad=i%2?175:120,ang=t*(i%2?0.6:-0.8)+i*1.26;const z=ex(p(t,4.8+i*0.05,5.2+i*0.05));const b=$('b'+i);b.style.left=(270+Math.cos(ang)*rad*lerp(0.3,1,z)-27)+'px';b.style.top=(410+Math.sin(ang)*rad*lerp(0.3,1,z)-27)+'px';b.style.opacity=z*(1-r);b.style.transform=`scale(${lerp(0.4,1,z)})`;b.style.filter=`blur(${(1-z)*8+r*10}px)`;}
+    A('s4l',t,5.0,6.15,{s0:1.2});}
+  // S5
+  if(t>6.1&&t<7.8){A('s5h',t,6.2,7.75,{s0:1.15,oy:-120});for(let i=0;i<4;i++)A('r5'+i,t,6.25+i*0.13,7.75,{s0:1.0,dy:50,rx:20,oy:-200});
+    const tc=7.1;tapAt(t,400,402,6.85,7.55,tc);const c=$('c51');const lit=t>tc;c.style.background=lit?'#2A5BFF':'#E8EEFF';c.style.color=lit?'#fff':'#2A5BFF';$('r51').style.boxShadow=lit?'0 18px 40px rgba(42,91,255,.35),0 0 0 2px #2A5BFF':'';}
+  // S6
+  if(t>7.7&&t<9.4){A('s6p',t,7.8,9.35,{s0:1.2,rx:18});const v=Math.round(12500*eio(p(t,8.0,8.9))/10)*10;$('s6n').textContent='R$ '+v.toLocaleString('pt-BR');$('s6b').style.width=(eio(p(t,8.0,8.9))*100)+'%';
+    [['sp1',-1],['sp2',1],['sp3',0.5]].forEach(([s,k],i)=>{const q=ex(p(t,7.8+i*0.08,8.3));$(s).style.transform=`translate(${(1-q)*k*-160+Math.sin(t*1.3+i)*10}px,${(1-q)*k*120+Math.cos(t+i)*12}px)`;$(s).style.opacity=q*(1-p(t,9.15,9.35));});}
+  // S7
+  if(t>9.3&&t<11.05){const r=ei(p(t,10.6,11.0));A('s7h',t,9.4,11.0,{s0:1.15});$('s7l').style.height=(eio(p(t,9.6,10.5))*190)+'px';$('s7l').style.opacity=1-r;
+    for(let i=0;i<3;i++){const t0=9.55+i*0.3;A('r7'+i,t,t0,11.0,{s0:0.6,rx:0,b:12,oy:-120});const dq=back(p(t,t0,t0+0.25));$('d7'+i).style.transform=`scale(${Math.max(0,dq)})`;$('d7'+i).style.opacity=1-r;
+      const k=$('k7'+i);const done=t>t0+0.35;k.style.border=done?'none':'3px solid #C7D2FE';k.style.borderTopColor=done?'':'#2A5BFF';k.style.background=done?'#2A5BFF':'transparent';k.innerHTML=done?'<svg width="26" height="26" viewBox="0 0 26 26"><path d="M7 13.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>':'';k.style.transform=done?`scale(${lerp(1.4,1,ex(p(t,t0+0.35,t0+0.55)))})`:`rotate(${t*720}deg)`;}
+    // dip to dark: cena sobe e desbota
+    $('s7').style.opacity=1-p(t,10.75,11.0);}
+  else $('s7').style.opacity=1;
+  // S8
+  if(t>11.1&&t<12.8){A('s8a',t,11.15,12.75,{s0:1.6,dx:-160,dy:180,rx:0,b:26});A('s8b',t,11.25,12.75,{s0:1.6,dx:-160,dy:180,rx:0,b:26});A('s8r',t,11.2,12.75,{s0:2,dx:-60,dy:60,rx:0});
+    const sw=p(t,11.85,12.05);$('s8r').style.transform+=` translateY(${sw*70}px) rotate(${sw*90}deg)`;
+    const a=$('s8a').firstElementChild,b=$('s8b').firstElementChild;a.style.background=sw>.5?'rgba(255,255,255,.18)':'#fff';a.style.color=sw>.5?'#fff':'#0B1030';b.style.background=sw>.5?'#fff':'rgba(255,255,255,.18)';b.style.color=sw>.5?'#0B1030':'#fff';}
+  // S9
+  if(t>12.7&&t<14.4){A('s9pos',t,12.8,14.35,{s0:1.2,dy:120,rx:20});const q=eio(p(t,12.95,13.5));const e=$('s9card');e.style.opacity=p(t,12.8,13.0)*(1-p(t,14.15,14.35));
+    e.style.transform=`translateY(${lerp(-260,190,q)}px) perspective(900px) rotateX(${lerp(-30,58,q)}deg) scale(${lerp(1.2,0.78,q)})`;e.style.filter=`blur(${(1-p(t,12.8,13.1))*14+p(t,14.15,14.35)*14}px)`;
+    for(let i=0;i<3;i++){const w=p(t,13.45+i*0.16,14.05+i*0.16);$('w9'+i).style.transform=`scale(${lerp(0.2,1.8,ex(w))})`;$('w9'+i).style.opacity=(w>0&&w<1)?(1-w):0;}
+    A('s9ok',t,13.6,14.35,{s0:0.4,rx:0,b:10});}
+  // S10
+  if(t>14.3&&t<16.0){A('s10h',t,14.4,15.95,{s0:1.2});const q=ex(p(t,14.45,14.95));const r=ei(p(t,15.75,15.95));$('s10s').style.transform=`translateY(${lerp(0,-560,q)+r*500}px) scale(${1+eio(p(t,15.2,15.75))*0.06})`;$('s10s').style.filter=`blur(${(1-q)*10+r*16}px)`;
+    const tc=15.1;tapAt(t,445,520,14.85,15.5,tc);const on=eio(p(t,tc,tc+0.15));$('s10k').style.left=lerp(4,30,on)+'px';$('s10tg').style.background=on>.5?'#33D6FF':'rgba(255,255,255,.3)';
+    $('s10n').style.opacity=p(t,15.25,15.45);$('s10n').style.filter=`blur(${(1-p(t,15.25,15.45))*8}px)`;$('s10c').style.opacity=p(t,15.35,15.55)*0.8;}
+  // S11
+  if(t>15.9&&t<17.5){const q=back(p(t,16.0,16.35));const r=ei(p(t,17.25,17.45));$('s11i').style.transform=`scale(${Math.max(0,q)*(1-r*0.5)})`;$('s11i').style.opacity=1-r;$('s11i').style.filter=`blur(${(1-p(t,16.0,16.2))*12+r*14}px)`;
+    const m=eio(p(t,16.55,16.8));$('s11sh').style.transform=`translateY(${-m*14}px)`;$('s11kh').style.opacity=1-m;$('s11kb').style.opacity=1-m;$('s11ck').style.strokeDashoffset=100*(1-eio(p(t,16.7,16.95)));
+    const g=p(t,16.7,17.2);$('s11g').style.transform=`scale(${0.6+Math.sin(g*Math.PI)*0.6+0.2})`;$('s11g').style.opacity=(t>16.7?0.5+Math.sin(g*Math.PI)*0.5:0)*(1-r);
+    A('s11t',t,16.2,17.45,{s0:1.2});}
+  // S12 flips
+  if(t>17.4&&t<19.35){for(let i=0;i<4;i++){const t0=17.5+i*0.42;const q=ex(p(t,t0,t0+0.38));const r=ei(p(t,19.05,19.3));const e=$('f12'+i);
+      e.style.opacity=p(t,t0,t0+0.08)*(1-r);e.style.transform=`perspective(900px) rotateX(${lerp(-100,0,q)}deg) rotateY(${-14+Math.sin(t+i)*3}deg) rotateZ(-4deg) translateY(${r*-120}px)`;e.style.filter=`blur(${r*16}px)`;}
+    $('s12cam').style.transform=`translateY(${lerp(40,-20,p(t,17.45,19.3))}px) scale(${lerp(1,1.06,p(t,17.45,19.3))})`;}
+  // S13
+  if(t>19.3&&t<21.05){A('s13a',t,19.4,21.0,{s0:1.2});const q=ex(p(t,19.45,19.8));$('s13n').textContent=Math.max(1,Math.round(12*eio(p(t,19.45,20.25))))+'x';$('s13n').style.opacity=q*(1-ei(p(t,20.78,21.0)));$('s13n').style.transform=`scale(${lerp(1.8,1,q)*lerp(1,1.5,ei(p(t,20.78,21.0)))})`;$('s13n').style.filter=`blur(${(1-q)*20+ei(p(t,20.78,21.0))*20}px)`;
+    A('s13b',t,20.0,21.0,{s0:0.6,rx:0});}
+  // S14
+  if(t>21.0&&t<22.75){A('s14p',t,21.05,23,{s0:1.2,rx:16,noOut:true});const v=1248.9*eio(p(t,21.2,22.1));$('s14n').textContent='R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});const w=eio(p(t,21.2,22.1))*82;$('s14b').style.width=w+'%';$('s14k').style.left=w+'%';
+    const z=ei(p(t,22.2,22.7));$('s14').firstElementChild.style.transform=`scale(${lerp(1,2.4,z)})`;$('s14').style.filter=`blur(${z*12}px)`;}
+  else $('s14').style.filter='none';
+  // S15
+  if(t>22.7&&t<25.05){A('s15t',t,22.85,25.0,{s0:1.2});const q=ex(p(t,22.78,23.4));const e=$('s15card');const r=ei(p(t,24.8,25.0));e.style.opacity=p(t,22.78,22.9)*(1-r);
+    e.style.transform=`translateY(${lerp(80,0,q)+Math.sin(t*2)*6}px) perspective(900px) rotateY(${lerp(-70,-18,q)+p(t,23.4,25)*30}deg) rotateX(${lerp(30,8,q)}deg) scale(${lerp(0.7,1.12,q)*(1-r*0.3)})`;e.style.filter=`blur(${(1-q)*14+r*14}px)`;
+    $('s15sn').style.transform=`translateX(${lerp(-70,70,p(t,23.6,24.4))}%)`;$('s15sh').style.opacity=q*(1-r);}
+  // S16
+  if(t>24.95&&t<26.4){A('s16b',t,25.05,26.35,{s0:0.5,rx:0,b:14});const tc=25.65;tapAt(t,300,480,25.3,26.1,tc);const pr=t>tc&&t<tc+0.18?1-Math.sin(p(t,tc,tc+0.18)*Math.PI)*0.07:1;$('s16b').firstElementChild.style.display='inline-block';$('s16b').firstElementChild.style.transform=`scale(${pr})`;
+    const rq=p(t,tc,tc+0.6);const rs=ex(rq)*320;$('s16r').style.width=$('s16r').style.height=rs+'px';$('s16r').style.left=(270-rs/2)+'px';$('s16r').style.top=(483-rs/2)+'px';$('s16r').style.opacity=rq>0&&rq<1?1-rq:0;}
+  // S17
+  if(t>26.3){const q=ex(p(t,26.45,26.95));$('s17w').style.opacity=q;$('s17w').style.transform=`translateY(${lerp(-60,0,q)}px) scale(${lerp(1.4,1,q)})`;$('s17w').style.filter=`blur(${(1-q)*18}px)`;
+    const pq=ex(p(t,26.9,27.25));$('s17p').style.opacity=pq;$('s17p').style.width=lerp(46,220,pq)+'px';$('s17p').style.left=(270-lerp(46,220,pq)/2)+'px';
+    const txt='peça pelo app';const n=Math.floor(cl((t-27.2)/0.055,0,txt.length));$('s17u').textContent=txt.slice(0,n);
+    const g=p(t,28.2,28.75);sh('s17gl',g>0&&g<1);$('s17gl').style.left=lerp(60,420,g)+'px';
+    $('s17f').style.opacity=p(t,27.6,28.0);}
+  // flashes
+  let fl=0;for(const [tf,d] of [[4.6,0.25],[19.31,0.3],[22.72,0.3]]){if(t>tf-0.05&&t<tf+d)fl=Math.max(fl,t<tf?p(t,tf-0.05,tf):1-ex(p(t,tf,tf+d)));}
+  $('flash').style.opacity=fl;
+  $('root').style.opacity=Math.min(p(t,0,0.12)*0+1,1-p(t,29.55,30.0));
+}
+window.render=render;
+</script></body></html>
