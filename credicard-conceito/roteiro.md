@@ -32,3 +32,15 @@ Paleta: fundo claro #F3F4F7 · azul elétrico #2A5BFF · violeta #7B4DFF · cian
 | 26,35–30 | logotipo · pílula digitando "peça pelo app" · glint · fade | impacto, pop, digitação, brilho |
 
 Arquivo: credicard-conceito-30s.mp4 (1080×1920, 30 fps, 30 s)
+
+---
+## Versão 2 (credicard-conceito-v2.mp4, 42,6 s)
+- **Animações mais suaves**: cada cena ficou mais longa (introdução de 1,35 s → 3 s; cenas de 2 a 2,8 s; final de 4,2 s). As entradas e saídas duram de 0,6 a 0,9 s, com aceleração mais suave e um desfoque leve (10 px no máximo, antes eram 18 px).
+- **Efeitos sonoros novos, baixados**: bolhas, gotas, splashes e água corrente, todos CC0 (ver `sfx-cc0/CREDITOS.md`). Uso:
+  - whooshes feitos com bolhas filtradas (o filtro abre e fecha);
+  - splash grave nas trocas de ato;
+  - splash invertido como subida antes dos flashes;
+  - gotas afinadas em escala nas confirmações e nas viradas de card;
+  - pops de bolha nos toques e na digitação;
+  - cama de bolhas bem baixa no fundo (um pouco mais alta no ato escuro).
+- Paleta azul e branco mantida.
