@@ -44,3 +44,22 @@ Arquivo: credicard-conceito-30s.mp4 (1080×1920, 30 fps, 30 s)
   - pops de bolha nos toques e na digitação;
   - cama de bolhas bem baixa no fundo (um pouco mais alta no ato escuro).
 - Paleta azul e branco mantida.
+
+---
+## Versão 3 (credicard-conceito-v3.mp4, 42,6 s): estudo de movimento → som
+Mesma animação da v2. Saíram a cama de água e os splashes. As bolhas ficaram **só nos movimentos e nas transições**, e cada tipo de ação ganhou um som próprio:
+
+| Movimento na tela | Som |
+|---|---|
+| Elemento entra ou sai com desfoque | 1 bolha, com afinação e lado variando, mais um "abrir/fechar" de interface bem baixo |
+| Transição grande (wipe, flash, entrar e sair do ato escuro) | cacho de 4 a 5 bolhas subindo de tom + impacto macio |
+| Rabisco sob "jeito" | risco de caneta |
+| Check, cadeado e confirmações | toque de vidro / confirmação |
+| **Cartão entrando, girando, aproximando** | **cartão deslizando, sendo colocado e abrindo em leque** |
+| Cards 3D virando (anuidade, cashback, app, Pix) | cartão sendo colocado + nota subindo a cada virada |
+| Cashback, economia, 12x | fichas e moedas empilhando |
+| Contadores (limite, 12x) | tic de interface, subindo de tom |
+| Toques do dedo, toggles | clique, toggle, switch |
+| Pagamento por aproximação | cartão encostando + bipe + confirmação |
+| Cadeado abrindo | clique metálico leve |
+| Logotipo final, pílula e brilho | cacho de bolhas + vidro, digitação em cliques miúdos, vidro no brilho |
