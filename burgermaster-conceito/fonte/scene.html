@@ -1,0 +1,294 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#000;font-family:'Inter',sans-serif}
+#root{position:absolute;inset:0;overflow:hidden;background:#FFF6F0}
+.abs{position:absolute}
+.D{font-family:'Inter Display','Inter';font-weight:800;letter-spacing:-1px;line-height:1}
+#bgC{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#FFFFFF 0%,#FFF4EC 55%,#FBE3D6 100%)}
+#bgR{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#F0353D 0%,#E3262E 40%,#B5121B 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55}
+.sc{position:absolute;inset:0;display:none}
+.c{position:absolute;left:0;right:0;text-align:center}
+.red{color:#E3262E}.org{color:#FF8A1F}
+#cap{position:absolute;left:0;right:0;top:92px;text-align:center;z-index:30}
+#cap .t{font-family:'Inter Display';font-weight:800;font-size:36px;letter-spacing:-1px;color:#1E1412;line-height:1.08}
+#phone{position:absolute;left:135px;top:236px;width:270px;height:556px;border-radius:44px;background:#1B1414;box-shadow:0 40px 80px rgba(120,20,20,.28),0 0 0 2px #3A2A2A inset;z-index:20;display:none}
+#screen{position:absolute;left:10px;top:10px;width:250px;height:536px;border-radius:34px;overflow:hidden;background:#fff}
+#notch{position:absolute;left:95px;top:18px;width:80px;height:22px;border-radius:12px;background:#1B1414;z-index:9}
+.scr{position:absolute;inset:0;background:#fff;display:none;overflow:hidden}
+.sb{height:44px}
+.chip{display:inline-block;padding:6px 11px;border-radius:999px;font-size:10px;font-weight:700;background:#FFF0E6;color:#B5121B;margin-right:5px}
+.btn{border-radius:14px;background:linear-gradient(135deg,#F0353D,#C8141D);color:#fff;font-weight:800;text-align:center;box-shadow:0 8px 18px rgba(227,38,46,.35)}
+.pcard{position:absolute;width:150px;height:186px;border-radius:22px;background:#fff;box-shadow:0 22px 44px rgba(140,30,20,.20);padding:12px;z-index:25}
+.pcard .im{height:96px;border-radius:16px;background:linear-gradient(160deg,#FFF1E4,#FFE0CC);display:flex;align-items:center;justify-content:center}
+.pcard .n{font-weight:800;font-size:14px;color:#1E1412;margin-top:9px}
+.pcard .p{font-weight:800;font-size:14px;color:#E3262E;margin-top:4px}
+.pcard .plus{position:absolute;right:12px;bottom:12px;width:28px;height:28px;border-radius:10px;background:#E3262E;color:#fff;font-weight:900;font-size:20px;line-height:27px;text-align:center}
+.row{display:flex;align-items:center;gap:10px}
+.li{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:#FFF8F3;margin:0 14px 8px}
+.li .ic{width:44px;height:44px;border-radius:12px;background:#FFE9DA;display:flex;align-items:center;justify-content:center}
+.opt{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:2px solid #F3E3DA;margin:0 14px 9px;background:#fff}
+.opt .rd{width:18px;height:18px;border-radius:50%;border:2px solid #D9C5BA;flex:none;position:relative}
+.opt.on{border-color:#E3262E;background:#FFF3EE}.opt.on .rd{border-color:#E3262E}.opt.on .rd:after{content:'';position:absolute;inset:3px;border-radius:50%;background:#E3262E}
+.pico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;flex:none}
+#tap{position:absolute;width:40px;height:40px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.4);box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:60;display:none;margin:-20px 0 0 -20px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:80;pointer-events:none}
+#wipe{position:absolute;inset:0;z-index:50;display:none;background:radial-gradient(ellipse at 50% 40%,#F0353D 0%,#E3262E 40%,#B5121B 100%)}
+.conf{position:absolute;width:8px;height:14px;border-radius:2px}
+.step{display:flex;gap:12px;align-items:flex-start;margin:0 18px;height:70px;position:relative}
+.step .dot{width:30px;height:30px;border-radius:50%;background:#F3E3DA;display:flex;align-items:center;justify-content:center;flex:none;z-index:2}
+.step .tx{padding-top:3px}.step .a{font-weight:800;font-size:14px;color:#B9A79E}.step .b{font-size:11px;color:#B9A79E;margin-top:3px}
+.step.done .dot,.step.act .dot{background:#E3262E}.step.done .a,.step.act .a{color:#1E1412}.step.done .b,.step.act .b{color:#7A6A63}
+</style></head>
+<body><div id="root">
+<div id="bgC"></div>
+<div id="bgR"><div class="blob" style="left:-80px;top:80px;width:300px;height:300px;background:#FF8A1F"></div><div class="blob" style="left:330px;top:620px;width:320px;height:320px;background:#FF8A1F"></div></div>
+
+<!-- INTRO -->
+<div id="intro" class="sc" style="display:block;z-index:40">
+  <div id="iB" class="abs" style="left:170px;top:250px;width:200px;height:200px"></div>
+  <div id="iW" class="c D" style="top:480px;font-size:60px;color:#fff;letter-spacing:-2.5px"></div>
+  <div id="iT" class="c" style="top:560px;font-size:20px;font-weight:600;color:#FFE3D2">seu lanche a <b style="color:#fff">um toque</b></div>
+</div>
+<div id="iRev" class="abs" style="inset:0;z-index:15;display:none;background:radial-gradient(ellipse at 50% 45%,#FFFFFF 0%,#FFF4EC 55%,#FBE3D6 100%)"></div>
+
+<div id="cap"><div class="t" id="capT"></div></div>
+
+<!-- cards flutuantes -->
+<div id="cards"></div>
+
+<!-- PHONE -->
+<div id="phone"><div id="screen">
+  <!-- HOME -->
+  <div id="sHome" class="scr">
+    <div class="sb"></div>
+    <div style="padding:0 16px"><div style="font-size:10px;color:#9A8880;font-weight:600">Entregar em</div><div style="font-size:12px;font-weight:800;color:#1E1412;margin-top:2px">Rua das Flores, 120 <span class="red">▾</span></div>
+      <div class="D" style="font-size:21px;color:#1E1412;margin-top:12px;letter-spacing:-.5px">O que vai ser<br>hoje? <span class="red">●</span></div>
+      <div style="margin-top:12px;height:36px;border-radius:12px;background:#F6EFEA;display:flex;align-items:center;padding:0 12px;font-size:11px;color:#A8968E;font-weight:600">⌕&nbsp; Buscar lanches, bebidas…</div>
+      <div style="margin-top:12px;white-space:nowrap"><span class="chip" style="background:#E3262E;color:#fff">Hambúrguer</span><span class="chip">Batatas</span><span class="chip">Bebidas</span><span class="chip">Combos</span></div>
+      <div id="hBan" style="margin-top:12px;height:100px;border-radius:18px;background:linear-gradient(120deg,#E3262E,#FF8A1F);position:relative;overflow:hidden;color:#fff;padding:14px">
+        <div style="font-size:10px;font-weight:700;opacity:.9">SÓ HOJE</div><div class="D" style="font-size:20px;margin-top:4px">Combo Master<br>-20%</div><div id="hBanI" class="abs" style="right:-6px;top:10px;width:96px;height:96px"></div></div>
+      <div style="margin-top:12px;font-weight:800;font-size:13px;color:#1E1412">Mais pedidos</div>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <div style="flex:1;border-radius:14px;background:#FFF8F3;padding:8px"><div id="hM1" style="height:62px;display:flex;justify-content:center"></div><div style="font-size:11px;font-weight:800;color:#1E1412">Burger Master</div><div style="font-size:11px;font-weight:800" class="red">R$ 29,90</div></div>
+        <div style="flex:1;border-radius:14px;background:#FFF8F3;padding:8px"><div id="hM2" style="height:62px;display:flex;justify-content:center"></div><div style="font-size:11px;font-weight:800;color:#1E1412">Batata Grande</div><div style="font-size:11px;font-weight:800" class="red">R$ 14,90</div></div></div>
+    </div>
+    <div style="position:absolute;left:0;right:0;bottom:0;height:56px;background:#fff;box-shadow:0 -6px 16px rgba(0,0,0,.05);display:flex;justify-content:space-around;align-items:center;font-size:18px;color:#C9B7AE"><span class="red">⌂</span><span>⌕</span><span>▤</span><span>◯</span></div>
+  </div>
+  <!-- DETAIL -->
+  <div id="sDet" class="scr">
+    <div style="height:210px;background:linear-gradient(160deg,#FFE7D6,#FFD2B8);display:flex;align-items:center;justify-content:center;position:relative"><div id="dI" style="width:170px;height:170px;margin-top:20px"></div><div style="position:absolute;left:14px;top:48px;width:30px;height:30px;border-radius:50%;background:#fff;text-align:center;line-height:30px;font-weight:800;color:#1E1412">‹</div>
+      <div style="position:absolute;right:14px;top:48px;width:34px;height:34px;border-radius:50%;background:#fff;text-align:center;line-height:34px;font-size:15px">🛍<b id="dBadge" style="position:absolute;right:-4px;top:-4px;width:18px;height:18px;border-radius:50%;background:#E3262E;color:#fff;font-size:10px;line-height:18px;display:none">1</b></div></div>
+    <div style="padding:14px 16px">
+      <div class="D" style="font-size:22px;color:#1E1412">Burger Master</div>
+      <div style="font-size:11px;color:#8A7870;margin-top:6px;line-height:1.4">Pão brioche, blend 180g, cheddar duplo, alface e molho da casa.</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><div class="D red" style="font-size:20px">R$ 29,90</div><div style="display:flex;gap:10px;align-items:center;font-weight:800;color:#1E1412"><span style="width:26px;height:26px;border-radius:8px;background:#F6EFEA;text-align:center;line-height:26px">−</span>1<span style="width:26px;height:26px;border-radius:8px;background:#E3262E;color:#fff;text-align:center;line-height:26px">+</span></div></div>
+      <div style="margin-top:14px;font-weight:800;font-size:12px;color:#1E1412">Combine com</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <div id="dA1" style="flex:1;border-radius:12px;background:#FFF8F3;padding:7px;display:flex;align-items:center;gap:6px;border:2px solid transparent"><div id="dA1i" style="width:34px;height:34px"></div><div style="font-size:10px;font-weight:800;color:#1E1412;line-height:1.2">Batata G<br><span class="red">+ R$ 14,90</span></div></div>
+        <div id="dA2" style="flex:1;border-radius:12px;background:#FFF8F3;padding:7px;display:flex;align-items:center;gap:6px;border:2px solid transparent"><div id="dA2i" style="width:34px;height:34px"></div><div style="font-size:10px;font-weight:800;color:#1E1412;line-height:1.2">Refri 500<br><span class="red">+ R$ 7,90</span></div></div></div>
+    </div>
+    <div id="dBtn" class="btn abs" style="left:16px;right:16px;bottom:18px;height:48px;line-height:48px;font-size:14px">Adicionar · R$ 29,90</div>
+  </div>
+  <!-- CART -->
+  <div id="sCart" class="scr">
+    <div class="sb"></div><div class="D" style="font-size:22px;color:#1E1412;padding:0 16px 14px">Sua sacola</div>
+    <div class="li" id="cl0"><div class="ic" id="ci0"></div><div style="flex:1"><div style="font-weight:800;font-size:12px;color:#1E1412">Burger Master</div><div style="font-size:10px;color:#8A7870">1 un.</div></div><b class="red" style="font-size:12px">R$ 29,90</b></div>
+    <div class="li" id="cl1"><div class="ic" id="ci1"></div><div style="flex:1"><div style="font-weight:800;font-size:12px;color:#1E1412">Batata Grande</div><div style="font-size:10px;color:#8A7870">1 un.</div></div><b class="red" style="font-size:12px">R$ 14,90</b></div>
+    <div class="li" id="cl2"><div class="ic" id="ci2"></div><div style="flex:1"><div style="font-weight:800;font-size:12px;color:#1E1412">Refri 500ml</div><div style="font-size:10px;color:#8A7870">1 un.</div></div><b class="red" style="font-size:12px">R$ 7,90</b></div>
+    <div id="cTot" style="margin:14px 18px 0;font-size:12px;color:#8A7870;line-height:2">
+      <div style="display:flex;justify-content:space-between"><span>Subtotal</span><span>R$ 52,70</span></div>
+      <div style="display:flex;justify-content:space-between"><span>Entrega</span><span style="color:#16A34A;font-weight:800">Grátis</span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:800;color:#1E1412;font-size:15px;border-top:1px dashed #E8D8CF;margin-top:4px;padding-top:4px"><span>Total</span><span id="cTv">R$ 52,70</span></div></div>
+    <div id="cBtn" class="btn abs" style="left:16px;right:16px;bottom:18px;height:48px;line-height:48px;font-size:14px">Fazer pedido</div>
+  </div>
+  <!-- PAY -->
+  <div id="sPay" class="scr">
+    <div class="sb"></div><div class="D" style="font-size:22px;color:#1E1412;padding:0 16px 4px">Pagamento</div><div style="font-size:11px;color:#8A7870;padding:0 16px 14px">Escolha como prefere pagar</div>
+    <div class="opt" id="o0"><div class="pico" style="background:#14B8A6">PIX</div><div style="flex:1"><div style="font-weight:800;font-size:12px;color:#1E1412">Pix</div><div style="font-size:10px;color:#8A7870">aprovação na hora</div></div><div class="rd"></div></div>
+    <div class="opt" id="o1"><div class="pico" style="background:#1E1412">▭</div><div style="flex:1"><div style="font-weight:800;font-size:12px;color:#1E1412">Cartão de crédito</div><div style="font-size:10px;color:#8A7870">•••• 2026</div></div><div class="rd"></div></div>
+    <div class="opt" id="o2"><div class="pico" style="background:#FF8A1F">VR</div><div style="flex:1"><div style="font-weight:800;font-size:12px;color:#1E1412">Vale-refeição</div><div style="font-size:10px;color:#8A7870">na entrega</div></div><div class="rd"></div></div>
+    <div class="opt" id="o3"><div class="pico" style="background:#16A34A">$</div><div style="flex:1"><div style="font-weight:800;font-size:12px;color:#1E1412">Dinheiro</div><div style="font-size:10px;color:#8A7870">troco para R$ 60</div></div><div class="rd"></div></div>
+    <div id="pBtn" class="btn abs" style="left:16px;right:16px;bottom:18px;height:48px;line-height:48px;font-size:14px"><span id="pBt">Pagar R$ 52,70</span></div>
+  </div>
+  <!-- CONFIRM -->
+  <div id="sOk" class="scr" style="background:linear-gradient(170deg,#fff,#FFF1E8)">
+    <div id="okR1" class="abs" style="left:65px;top:150px;width:120px;height:120px;border-radius:50%;border:2px solid rgba(227,38,46,.25)"></div>
+    <div id="okC" class="abs" style="z-index:3;left:80px;top:165px;width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,#F0353D,#C8141D);box-shadow:0 14px 30px rgba(227,38,46,.4)"><svg width="90" height="90" viewBox="0 0 90 90"><path id="okP" d="M27 46 L40 59 L64 33" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="60" stroke-dashoffset="60"/></svg></div>
+    <div id="okT" class="c D" style="top:300px;font-size:22px;color:#1E1412">Pedido confirmado!</div>
+    <div id="okS" class="c" style="top:332px;font-size:12px;color:#8A7870">Pedido #4821 · pago com Pix</div>
+    <div id="okE" class="c" style="top:380px"><span style="display:inline-block;padding:9px 16px;border-radius:999px;background:#FFE9DA;color:#B5121B;font-weight:800;font-size:12px">⏱ chega em 25–35 min</span></div>
+    <div id="conf"></div>
+  </div>
+  <!-- TRACK -->
+  <div id="sTrk" class="scr">
+    <div class="sb"></div><div class="D" style="font-size:22px;color:#1E1412;padding:0 18px 4px">Seu pedido</div><div style="font-size:11px;color:#8A7870;padding:0 18px 20px">#4821 · previsão 19h42</div>
+    <div id="tLineBg" class="abs" style="left:32px;top:132px;width:3px;height:210px;background:#F3E3DA"></div>
+    <div id="tLine" class="abs" style="left:32px;top:132px;width:3px;height:0;background:#E3262E"></div>
+    <div class="step" id="st0"><div class="dot">✓</div><div class="tx"><div class="a">Pedido recebido</div><div class="b">19h07</div></div></div>
+    <div class="step" id="st1"><div class="dot">✓</div><div class="tx"><div class="a">Preparando</div><div class="b">seu lanche está na chapa</div></div></div>
+    <div class="step" id="st2"><div class="dot">✓</div><div class="tx"><div class="a">Saiu para entrega</div><div class="b">o entregador está a caminho</div></div></div>
+    <div class="step" id="st3"><div class="dot">✓</div><div class="tx"><div class="a">Entregue</div><div class="b">bom apetite!</div></div></div>
+    <div id="tBtn" class="abs" style="left:16px;right:16px;bottom:18px;height:48px;border-radius:14px;border:2px solid #E3262E;color:#E3262E;font-weight:800;font-size:14px;text-align:center;line-height:44px">Ver no mapa</div>
+  </div>
+  <!-- MAP -->
+  <div id="sMap" class="scr" style="background:#F3ECE6">
+    <svg id="mapS" class="abs" style="left:0;top:0" width="250" height="536" viewBox="0 0 250 536">
+      <rect x="0" y="0" width="250" height="536" fill="#F1EAE3"/>
+      <rect x="140" y="140" width="80" height="90" rx="8" fill="#D9EEC9"/><rect x="18" y="300" width="70" height="60" rx="8" fill="#D9EEC9"/>
+      <path d="M180 0 C170 80 240 120 250 160 L250 0 Z" fill="#CFE6F5"/>
+      <g stroke="#FFFFFF" stroke-width="14" fill="none" stroke-linecap="round"><path d="M0 120 H250"/><path d="M0 260 H250"/><path d="M0 400 H250"/><path d="M40 0 V536"/><path d="M120 0 V536"/><path d="M200 0 V536"/><path d="M0 500 L250 330"/></g>
+      <g stroke="#E9E0D8" stroke-width="5" fill="none"><path d="M0 190 H250"/><path d="M0 330 H250"/><path d="M80 0 V536"/><path d="M160 0 V536"/></g>
+      <path id="route" d="M40 120 H120 V260 H200 V440" fill="none" stroke="#E3262E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1000" stroke-dashoffset="1000"/>
+      <g id="pinR" transform="translate(40 120)"><circle r="16" fill="#fff" stroke="#E3262E" stroke-width="3"/><text y="5" text-anchor="middle" font-size="14" font-weight="900" fill="#E3262E" font-family="Inter">B</text></g>
+      <g id="pinH" transform="translate(200 440)"><circle id="pinHr" r="16" fill="rgba(255,138,31,.25)"/><circle r="12" fill="#FF8A1F" stroke="#fff" stroke-width="3"/><path d="M-5 2 L0 -4 L5 2 V6 H-5 Z" fill="#fff"/></g>
+      <g id="moto"><circle r="15" fill="#E3262E" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="-5" cy="4" r="3"/><circle cx="6" cy="4" r="3"/><path d="M-5 4 L0 -3 H5 L6 4 M0 -3 L-2 -6"/></g></g>
+    </svg>
+    <div id="mEta" class="abs" style="left:50%;top:48px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.12);font-weight:800;font-size:12px;color:#1E1412;white-space:nowrap">chega em <span id="mEtaN" class="red">12 min</span></div>
+    <div id="mSheet" class="abs" style="left:10px;right:10px;bottom:10px;height:110px;border-radius:20px;background:#fff;box-shadow:0 -6px 24px rgba(0,0,0,.12);padding:14px">
+      <div style="display:flex;gap:10px;align-items:center"><div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#FF8A1F,#E3262E);color:#fff;font-weight:900;text-align:center;line-height:42px">J</div><div style="flex:1"><div style="font-weight:800;font-size:13px;color:#1E1412">João está a caminho</div><div style="font-size:10px;color:#8A7870">moto vermelha · ★ 4,9</div></div><div style="width:34px;height:34px;border-radius:50%;background:#FFE9DA;text-align:center;line-height:34px;color:#E3262E;font-weight:900">✆</div></div>
+      <div style="margin-top:14px;height:6px;border-radius:4px;background:#F3E3DA"><i id="mBar" style="display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#FF8A1F,#E3262E)"></i></div></div>
+    <div id="mNot" class="abs" style="left:10px;right:10px;top:-90px;border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 12px 30px rgba(0,0,0,.18);padding:11px;display:flex;gap:10px;align-items:center">
+      <div style="width:36px;height:36px;border-radius:10px;background:#E3262E;color:#fff;font-weight:900;text-align:center;line-height:36px;font-size:16px">B</div><div><div style="font-size:10px;color:#8A7870;font-weight:700">BURGERMASTER · agora</div><div style="font-size:12px;font-weight:800;color:#1E1412">Seu pedido chegou! Bom apetite</div></div></div>
+  </div>
+  <div id="notch"></div>
+</div></div>
+
+<div id="wipe"></div>
+<!-- END -->
+<div id="end" class="sc" style="z-index:55">
+  <div id="eB" class="abs" style="left:190px;top:270px;width:160px;height:160px"></div>
+  <div id="eW" class="c D" style="top:450px;font-size:58px;color:#fff;letter-spacing:-2.5px">Burgermaster</div>
+  <div id="eP" class="c" style="top:540px"><span style="display:inline-block;padding:15px 34px;border-radius:999px;background:#fff;color:#C8141D;font-weight:900;font-size:22px;box-shadow:0 14px 30px rgba(80,0,0,.3)">Baixe o app</span></div>
+  <div id="eS" class="c" style="top:620px;font-size:14px;font-weight:600;color:#FFE3D2">disponível para iOS e Android</div>
+  <div id="eF" class="c" style="top:905px;font-size:10px;font-weight:600;color:rgba(255,255,255,.6);letter-spacing:1px">MARCA FICTÍCIA · PEÇA CONCEITUAL</div>
+</div>
+<div id="tap"></div>
+<div id="flash"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),p=(t,a,b)=>cl((t-a)/(b-a)),lerp=(a,b,v)=>a+(b-a)*v;
+const eo=v=>1-Math.pow(1-v,4), ei=v=>v*v*v, eio=v=>v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2;
+const back=v=>{const c=1.5;return 1+(c+1)*Math.pow(v-1,3)+c*Math.pow(v-1,2)};
+let GID=0;
+function burger(){const g='g'+(GID++);return `<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><linearGradient id="${g}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB84D"/><stop offset="1" stop-color="#E88A2A"/></linearGradient><linearGradient id="${g}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A3E1D"/><stop offset="1" stop-color="#4E230F"/></linearGradient></defs>
+<ellipse cx="50" cy="88" rx="38" ry="5" fill="rgba(80,20,0,.15)"/>
+<rect x="12" y="68" width="76" height="16" rx="8" fill="url(#${g}a)"/>
+<rect x="10" y="55" width="80" height="14" rx="7" fill="url(#${g}b)"/>
+<path d="M12 55 L88 55 L80 62 L72 56 L64 64 L56 56 L48 63 L40 56 L30 62 L20 56 Z" fill="#FFC928"/>
+<path d="M9 50 Q15 44 21 50 Q27 44 33 50 Q39 44 45 50 Q51 44 57 50 Q63 44 69 50 Q75 44 81 50 Q87 44 91 50 L90 56 L10 56 Z" fill="#5BBE3A"/>
+<path d="M10 48 Q10 14 50 14 Q90 14 90 48 Z" fill="url(#${g}a)"/>
+<path d="M22 30 Q35 18 52 18" stroke="rgba(255,255,255,.45)" stroke-width="4" fill="none" stroke-linecap="round"/>
+<g fill="#FFF3D9"><ellipse cx="34" cy="28" rx="2.6" ry="1.4" transform="rotate(-20 34 28)"/><ellipse cx="50" cy="23" rx="2.6" ry="1.4"/><ellipse cx="64" cy="29" rx="2.6" ry="1.4" transform="rotate(20 64 29)"/><ellipse cx="44" cy="36" rx="2.6" ry="1.4"/><ellipse cx="58" cy="38" rx="2.6" ry="1.4" transform="rotate(15 58 38)"/><ellipse cx="72" cy="38" rx="2.6" ry="1.4"/><ellipse cx="28" cy="40" rx="2.6" ry="1.4"/></g></svg>`;}
+function fries(){return `<svg viewBox="0 0 100 100" width="100%" height="100%"><ellipse cx="50" cy="92" rx="30" ry="4" fill="rgba(80,20,0,.15)"/>
+<g fill="#FFCC33" stroke="#E8A317" stroke-width="1"><rect x="28" y="16" width="8" height="46" rx="2" transform="rotate(-10 32 40)"/><rect x="38" y="10" width="8" height="50" rx="2"/><rect x="48" y="14" width="8" height="48" rx="2" transform="rotate(6 52 38)"/><rect x="58" y="12" width="8" height="50" rx="2" transform="rotate(12 62 38)"/><rect x="44" y="20" width="8" height="44" rx="2" transform="rotate(-4 48 42)"/><rect x="33" y="22" width="8" height="40" rx="2" transform="rotate(4 37 42)"/></g>
+<path d="M24 42 L76 42 L70 90 L30 90 Z" fill="#E3262E"/><path d="M24 42 Q50 58 76 42 L75 50 Q50 66 25 50 Z" fill="#C8141D"/>
+<path d="M40 64 Q50 56 60 64 Q50 78 40 64 Z" fill="#fff"/><text x="50" y="70" text-anchor="middle" font-size="9" font-weight="900" fill="#E3262E" font-family="Inter">B</text></svg>`;}
+function soda(){return `<svg viewBox="0 0 100 100" width="100%" height="100%"><ellipse cx="50" cy="93" rx="24" ry="4" fill="rgba(80,20,0,.15)"/>
+<rect x="56" y="4" width="6" height="30" rx="3" fill="#FF8A1F" transform="rotate(14 59 19)"/>
+<path d="M30 30 L70 30 L65 90 L35 90 Z" fill="#E3262E"/><path d="M32 52 L68 52 L67 66 L33 66 Z" fill="#fff"/><text x="50" y="63" text-anchor="middle" font-size="10" font-weight="900" fill="#E3262E" font-family="Inter">COLA</text>
+<rect x="26" y="24" width="48" height="9" rx="4.5" fill="#fff" stroke="#F1D8CC"/><path d="M38 36 L40 86" stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-linecap="round"/></svg>`;}
+function combo(){return `<div style="position:relative;width:100%;height:100%"><div style="position:absolute;left:0;top:18%;width:62%;height:70%">${burger()}</div><div style="position:absolute;right:0;top:0;width:44%;height:70%">${soda()}</div><div style="position:absolute;right:16%;bottom:0;width:40%;height:56%">${fries()}</div></div>`;}
+// preencher ilustrações
+$('iB').innerHTML=burger();$('eB').innerHTML=burger();$('hBanI').innerHTML=combo();$('hM1').innerHTML=burger();$('hM2').innerHTML=fries();$('dI').innerHTML=burger();$('dA1i').innerHTML=fries();$('dA2i').innerHTML=soda();
+$('ci0').innerHTML=`<div style="width:34px;height:34px">${burger()}</div>`;$('ci1').innerHTML=`<div style="width:34px;height:34px">${fries()}</div>`;$('ci2').innerHTML=`<div style="width:34px;height:34px">${soda()}</div>`;
+$('iW').innerHTML=[...'Burgermaster'].map(c=>`<span style="display:inline-block">${c}</span>`).join('');
+const PC=[['Burger Master','R$ 29,90',burger,18,300,-8],['Batata Grande','R$ 14,90',fries,372,286,7],['Refri 500ml','R$ 7,90',soda,24,610,6],['Combo Master','R$ 39,90',combo,366,628,-6]];
+PC.forEach((c,i)=>{const d=document.createElement('div');d.className='pcard';d.id='pc'+i;d.innerHTML=`<div class="im"><div style="width:84px;height:84px">${c[2]()}</div></div><div class="n">${c[0]}</div><div class="p">${c[1]}</div><div class="plus">+</div>`;d.style.left=c[3]+'px';d.style.top=c[4]+'px';$('cards').appendChild(d);});
+for(let i=0;i<26;i++){const e=document.createElement('div');e.className='conf';e.style.background=['#E3262E','#FF8A1F','#FFC928','#F0353D'][i%4];e.dataset.x=(i*53)%250;e.dataset.r=(i*37)%360;e.dataset.s=0.7+((i*13)%10)/10;$('conf').appendChild(e);}
+// ---------- tempos
+const T={home:3.5,det:9.6,cart:12.9,pay:15.9,ok:19.7,trk:22.1,map:26.3,out:33.7,END:38.5};
+const SCR=[['sHome',3.2,T.det],['sDet',T.det,T.cart],['sCart',T.cart,T.pay],['sPay',T.pay,T.ok],['sOk',T.ok,T.trk],['sTrk',T.trk,T.map],['sMap',T.map,T.out+1]];
+const CAPS=[[3.7,6.0,'peça em <span class="red">poucos toques</span>'],[6.2,9.4,'seus favoritos<br><span class="red">a um toque</span>'],[9.8,12.7,'monte seu <span class="red">pedido</span>'],[13.1,15.7,'revise e <span class="red">confirme</span>'],
+ [16.1,19.5,'pague do <span class="red">seu jeito</span>'],[19.9,21.9,'pronto, <span class="red">pedido feito!</span>'],[22.3,26.1,'acompanhe <span class="red">pelo app</span>'],[26.5,33.4,'veja o entregador<br><span class="red">chegando até você</span>']];
+window.TOTAL=T.END;
+function sh(id,on){$(id).style.display=on?'block':'none';}
+function A(el,t,t0,t1,o={}){if(typeof el==='string')el=$(el);const di=o.di||0.6,dout=o.do||0.45;const q=eo(p(t,t0,t0+di)),r=o.noOut?0:ei(p(t,t1-dout,t1));
+  el.style.opacity=q*(1-r);el.style.filter=`blur(${(1-q)*(o.b??10)+r*10}px)`;
+  el.style.transform=`translate(${lerp(o.dx??0,0,q)+r*(o.ox??0)}px,${lerp(o.dy??24,0,q)+r*(o.oy??-30)}px) scale(${lerp(o.s0??1.12,1,q)*lerp(1,o.s1??0.94,r)})`+(o.tf||'');return q;}
+// tap em coordenadas do canvas; tela começa em (145,246) quando o phone está em escala 1
+function tap(t,x,y,t0,tc,t1){const v=t>=t0&&t<t1;if(!v)return false;sh('tap',true);const q=eo(p(t,t0,t0+0.4)),r=p(t,t1-0.25,t1);
+  const pr=t>tc&&t<tc+0.22?1-Math.sin(p(t,tc,tc+0.22)*Math.PI)*0.28:1;$('tap').style.left=lerp(x+70,x,q)+'px';$('tap').style.top=lerp(y+120,y,q)+'px';$('tap').style.opacity=q*(1-r);$('tap').style.transform=`scale(${pr})`;return true;}
+function press(el,t,tc){const s=t>tc&&t<tc+0.25?1-Math.sin(p(t,tc,tc+0.25)*Math.PI)*0.05:1;$(el).style.transform=`scale(${s})`;}
+function render(t){
+  sh('tap',false);
+  // ---------- INTRO (0–3.5)
+  const iv=t<3.9;sh('intro',iv);sh('bgR',t<3.9||t>T.out);
+  if(iv){const q=back(p(t,0.25,0.95));const out=eio(p(t,2.9,3.6));
+    $('iB').style.transform=`translateY(${(1-cl(q))*40-out*60}px) scale(${Math.max(0,q)*(1-out*0.3)}) rotate(${(1-p(t,0.25,1.0))*-14+Math.sin(t*2)*2}deg)`;$('iB').style.filter=`blur(${(1-p(t,0.25,0.6))*10+out*12}px)`;$('iB').style.opacity=1-out;
+    [...$('iW').children].forEach((c,i)=>{const a=0.85+i*0.045,qq=eo(p(t,a,a+0.5));c.style.opacity=qq*(1-out);c.style.transform=`translateY(${(1-qq)*36-out*40}px) scale(${lerp(1.4,1,qq)})`;c.style.filter=`blur(${(1-qq)*8+out*10}px)`;});
+    A('iT',t,1.8,3.55,{s0:1.1});}
+  // revelação creme (círculo crescendo)
+  const rv=p(t,2.95,3.75);sh('iRev',rv>0&&rv<1);$('iRev').style.clipPath=`circle(${eio(rv)*120}% at 50% 40%)`;
+  // ---------- legenda
+  let cv=null;for(const c of CAPS)if(t>=c[0]&&t<c[1])cv=c;$('cap').style.display=cv?'block':'none';
+  if(cv){if($('capT').dataset.k!==String(cv[0])){$('capT').innerHTML=cv[2];$('capT').dataset.k=cv[0];}A('cap',t,cv[0],cv[1],{s0:1.1,dy:20,oy:-20});}
+  // ---------- PHONE
+  const pv=t>3.2&&t<T.out+0.9;sh('phone',pv);
+  if(pv){const q=eo(p(t,3.25,4.25)),r=eio(p(t,T.out-0.1,T.out+0.8));
+    const sc3=eio(p(t,6.0,6.8))*(1-eio(p(t,9.0,9.7)));   // encolhe enquanto os cards saem
+    const zm=eio(p(t,T.map,T.map+1.2))*(1-r);
+    const s=lerp(0.86,1,q)*(1-sc3*0.14)*(1+zm*0.05)*(1-r*0.25);
+    const ry=lerp(-28,0,q)+Math.sin(t*0.7)*3;const rx=lerp(18,0,q)+Math.cos(t*0.5)*2;
+    $('phone').style.transform=`translateY(${lerp(260,0,q)+r*620+zm*-10}px) perspective(1200px) rotateY(${ry}deg) rotateX(${rx}deg) scale(${s})`;$('phone').style.filter=`blur(${(1-p(t,3.25,3.8))*10+r*8}px)`;$('phone').style.opacity=p(t,3.25,3.5);}
+  // telas
+  SCR.forEach(([id,a,b])=>{const on=t>=a-0.01&&t<b+0.6;sh(id,on);if(!on)return;const qi=a<=T.home+0.01?1:eo(p(t,a,a+0.6)),qo=eio(p(t,b,b+0.6));
+    $(id).style.transform=`translateX(${(1-qi)*250-qo*80}px)`;$(id).style.filter=`blur(${(1-qi)*6+qo*6}px)`;$(id).style.opacity=1-qo;$(id).style.zIndex=Math.round(a*10);});
+  // HOME
+  if(t<T.det+0.6){$('hBanI').style.transform=`rotate(${Math.sin(t*1.5)*4}deg) scale(${1+Math.sin(t*2)*0.03})`;}
+  // CARDS (6.0–9.4)
+  PC.forEach((c,i)=>{const e=$('pc'+i);const a=6.1+i*0.18;const v=t>a&&t<9.6;e.style.display=v?'block':'none';if(!v)return;const q=eo(p(t,a,a+0.9)),r=ei(p(t,9.0,9.55));
+    const cx=270-75,cy=480-93;const x=lerp(cx-c[3],0,q)+(cx-c[3])*r,y=lerp(cy-c[4],0,q)+(cy-c[4])*r;
+    e.style.transform=`translate(${x}px,${y+Math.sin(t*1.6+i)*6}px) rotate(${c[5]*q}deg) scale(${lerp(0.3,1,q)*lerp(1,0.3,r)})`;e.style.opacity=p(t,a,a+0.2)*(1-r);e.style.filter=`blur(${(1-q)*8+r*8+(i===2?1.5:0)}px)`;});
+  // DETAIL
+  if(t>T.det-0.1&&t<T.cart+0.7){$('dI').style.transform=`translateY(${Math.sin(t*1.8)*4}px) rotate(${lerp(-12,0,eo(p(t,T.det+0.2,T.det+1.2)))}deg) scale(${lerp(0.6,1,back(p(t,T.det+0.2,T.det+1.0)))})`;
+    const c1=10.75,c2=11.55,c3=12.15;
+    // botões
+    if(!tap(t,270,742,10.35,c1,10.95))if(!tap(t,212,676,11.2,c2,11.75))tap(t,330,676,11.85,c3,12.45);
+    press('dBtn',t,c1);$('dA1').style.borderColor=t>c2?'#E3262E':'transparent';$('dA2').style.borderColor=t>c3?'#E3262E':'transparent';
+    const n=t>c3?3:t>c2?2:t>c1?1:0;$('dBadge').style.display=n?'block':'none';$('dBadge').textContent=n;
+    const bb=[c1,c2,c3].find(x=>t>x&&t<x+0.35);$('dBadge').style.transform=`scale(${bb?1+Math.sin(p(t,bb,bb+0.35)*Math.PI)*0.6:1})`;
+    $('dBtn').textContent=n===0?'Adicionar · R$ 29,90':n===1?'Adicionado ✓':`Ver sacola (${n}) · R$ ${n===2?'44,80':'52,70'}`;$('dBtn').style.background=n===1?'linear-gradient(135deg,#FF8A1F,#F06A10)':'';}
+  // CART
+  if(t>T.cart-0.1&&t<T.pay+0.7){for(let i=0;i<3;i++){const e=$('cl'+i),q=eo(p(t,T.cart+0.3+i*0.15,T.cart+0.9+i*0.15));e.style.opacity=q;e.style.transform=`translateY(${(1-q)*20}px)`;}
+    const q=eo(p(t,T.cart+0.8,T.cart+1.4));$('cTot').style.opacity=q;const cc=15.1;tap(t,270,742,14.6,cc,15.5);press('cBtn',t,cc);}
+  // PAY
+  if(t>T.pay-0.1&&t<T.ok+0.7){for(let i=0;i<4;i++){const e=$('o'+i),q=eo(p(t,T.pay+0.3+i*0.12,T.pay+0.9+i*0.12));e.style.opacity=q;e.style.transform=`translateX(${(1-q)*30}px)`;}
+    const taps=[[16.9,1,385],[17.7,2,437],[18.5,0,333]];let sel=-1;taps.forEach(([tc,o])=>{if(t>tc)sel=o;});
+    for(let i=0;i<4;i++)$('o'+i).classList.toggle('on',i===sel);
+    let used=false;for(const [tc,o,y] of taps){if(!used&&t>tc-0.5&&t<tc+0.3){used=tap(t,300,y+20,tc-0.5,tc,tc+0.3);}}
+    if(!used)tap(t,270,742,18.85,19.15,19.6);press('pBtn',t,19.15);
+    $('pBt').textContent=t>19.15?(t>19.45?'Pago ✓':'Processando…'):'Pagar R$ 52,70';}
+  // CONFIRM
+  if(t>T.ok-0.1&&t<T.trk+0.7){const q=back(p(t,T.ok+0.3,T.ok+0.9));$('okC').style.transform=`scale(${Math.max(0,q)})`;$('okP').style.strokeDashoffset=60*(1-eio(p(t,T.ok+0.7,T.ok+1.1)));
+    const rr=p(t,T.ok+0.6,T.ok+1.8);$('okR1').style.transform=`scale(${lerp(0.7,1.7,eo(rr))})`;$('okR1').style.opacity=rr>0?1-rr:0;
+    A('okT',t,T.ok+0.8,99,{noOut:true,s0:1.1});A('okS',t,T.ok+0.95,99,{noOut:true,s0:1});A('okE',t,T.ok+1.1,99,{noOut:true,s0:0.8});
+    [...$('conf').children].forEach((e,i)=>{const tt=t-(T.ok+0.75)-((i*7)%10)*0.03;if(tt<0){e.style.opacity=0;return;}const x=+e.dataset.x,vy=-260-((i*29)%120),vx=((i*41)%160-80);
+      e.style.opacity=1-p(tt,1.2,1.8);e.style.left=(125+vx*tt*0.9)+'px';e.style.top=(210+vy*tt+300*tt*tt)+'px';e.style.transform=`rotate(${+e.dataset.r+tt*400}deg) scale(${e.dataset.s})`;});}
+  // TRACK
+  if(t>T.trk-0.1&&t<T.map+0.7){const sts=[22.6,23.5,24.5];for(let i=0;i<4;i++){const e=$('st'+i);const q=eo(p(t,T.trk+0.3+i*0.12,T.trk+0.9+i*0.12));e.style.opacity=q;
+      e.classList.toggle('done',i<3&&t>sts[i]+0.3&&i<2);e.classList.toggle('act',i===2&&t>sts[2]);const d=e.querySelector('.dot');d.style.color=(i<2&&t>sts[i]+0.3)||(i===2&&t>sts[2])?'#fff':'transparent';
+      const pop=i<3&&t>sts[i]&&t<sts[i]+0.4?1+Math.sin(p(t,sts[i],sts[i]+0.4)*Math.PI)*0.35:1;d.style.transform=`scale(${pop})`;if(i===2&&t>sts[2])d.style.boxShadow=`0 0 0 ${4+Math.sin(t*5)*4}px rgba(227,38,46,.2)`;}
+    $('tLine').style.height=(eio(p(t,22.4,24.7))*140)+'px';const tc=25.55;tap(t,270,742,25.1,tc,25.95);$('tBtn').style.background=t>tc?'#FFF0E6':'#fff';}
+  // MAP
+  if(t>T.map-0.1&&t<T.out+1){const rt=$('route');const L=rt.getTotalLength();const dq=eio(p(t,26.8,27.7));rt.style.strokeDashoffset=1000-dq*L;rt.setAttribute('stroke-dasharray',`${L} 1000`);rt.style.strokeDashoffset=L*(1-dq);
+    const mq=eio(p(t,27.6,31.8));const pt=rt.getPointAtLength(mq*L);$('moto').setAttribute('transform',`translate(${pt.x} ${pt.y}) scale(${t<27.6?eo(p(t,27.2,27.6)):1})`);
+    const eta=Math.max(1,Math.round(12*(1-mq)));$('mEtaN').textContent=t>31.8?'chegou!':eta+' min';$('mBar').style.width=(mq*100)+'%';
+    A('mEta',t,26.7,99,{noOut:true,s0:0.8,dy:-10});const sq=eo(p(t,26.9,27.6));$('mSheet').style.transform=`translateY(${(1-sq)*140}px)`;
+    const hr=(t*1.2)%1;$('pinHr').setAttribute('r',12+hr*(t>31.8?26:14));$('pinHr').style.opacity=1-hr;
+    const nq=eo(p(t,31.9,32.5));$('mNot').style.top=lerp(-90,44,nq)+'px';$('mNot').style.filter=`blur(${(1-nq)*6}px)`;
+    $('mapS').style.transform=`scale(${1+eio(p(t,26.3,33.6))*0.08})`;$('mapS').style.transformOrigin='60% 60%';}
+  // ---------- FINAL (wipe vermelho a partir do celular)
+  const wq=p(t,T.out,T.out+0.9);sh('wipe',wq>0);$('wipe').style.clipPath=`circle(${eio(wq)*130}% at 50% 55%)`;
+  const ev=t>T.out+0.5;sh('end',ev);
+  if(ev){const q=back(p(t,T.out+0.7,T.out+1.4));$('eB').style.transform=`scale(${Math.max(0,q)}) rotate(${(1-p(t,T.out+0.7,T.out+1.5))*-12+Math.sin(t*2)*2}deg)`;$('eB').style.filter=`blur(${(1-p(t,T.out+0.7,T.out+1.0))*10}px)`;
+    A('eW',t,T.out+1.0,99,{noOut:true,s0:1.2,dy:30});A('eP',t,T.out+1.6,99,{noOut:true,s0:0.6,dy:0});A('eS',t,T.out+2.0,99,{noOut:true,s0:1});$('eF').style.opacity=p(t,T.out+2.4,T.out+2.9);
+    const pr=t>36.4&&t<36.7?1-Math.sin(p(t,36.4,36.7)*Math.PI)*0.06:1;$('eP').firstElementChild.style.display='inline-block';$('eP').firstElementChild.style.transform=`scale(${pr})`;}
+  $('flash').style.opacity=0;
+  $('root').style.opacity=1-p(t,T.END-0.6,T.END);
+}
+window.render=render;
+</script></body></html>
